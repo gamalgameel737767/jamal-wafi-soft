@@ -1,0 +1,689 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تسجيل مورد - جمال الوافي سوفت</title>
+<style>
+  :root {
+    --purple-header: #4b0082;   /* RGB(75, 0, 130) */
+    --purple-body: #5a148c;     /* RGB(90, 20, 140) */
+    --purple-label: #6e28a0;    /* RGB(110, 40, 160) */
+    --green-verse: #19552d;     /* RGB(25, 85, 45) */
+    --green-border: #0f3c1e;    /* RGB(15, 60, 30) */
+    --btn-save: #1e6ebe;        /* RGB(30, 110, 190) */
+    --btn-close: #c83232;       /* RGB(200, 50, 50) */
+    --gold-accent: #fbbf24;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tahoma", "Tajawal", "Cairo", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #1e102d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 14px;
+    color: #ffffff;
+  }
+
+  .window-frame {
+    width: 100%;
+    max-width: 780px;
+    background: var(--purple-body);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    border: 2px solid #7c3aed;
+  }
+
+  /* 1. رأس الصفحة البنفسجي الداكن */
+  .window-header {
+    background: var(--purple-header);
+    color: #ffffff;
+    text-align: center;
+    padding: 15px 14px;
+    position: relative;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .window-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .sync-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fde68a;
+  }
+
+  /* 2. لوحة المنتصف */
+  .panel-center {
+    padding: 20px 24px 24px;
+  }
+
+  /* الصف الأول: كود المورد (يمين) + الآية القرآنية (وسط) + التاريخ (يسار) */
+  .top-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 185px;
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 680px) {
+    .top-row {
+      grid-template-columns: 1fr;
+    }
+    .verse-box {
+      order: -1;
+    }
+  }
+
+  .mini-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .lbl-box {
+    background: var(--purple-label);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+
+  .verse-box {
+    background: var(--green-verse);
+    border: 1.5px solid var(--green-border);
+    color: #ffffff;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.55;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .form-block {
+    margin-bottom: 14px;
+  }
+
+  .form-block .lbl-box {
+    margin-bottom: 5px;
+  }
+
+  .grid-2-balances {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 580px) {
+    .grid-2-balances {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"] {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input[readonly] {
+    background: #f1f5f9;
+    color: #1e293b;
+    cursor: default;
+  }
+
+  input:focus:not([readonly]) {
+    border-color: var(--gold-accent);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+  }
+
+  /* أزرار الحفظ والإغلاق / العودة في الأسفل */
+  .actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    min-width: 150px;
+    height: 42px;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 18px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-save {
+    background: var(--btn-save);
+  }
+
+  .btn-close {
+    background: var(--btn-close);
+  }
+
+  /* جدول مختصر بالموردين المسجلين للتحقق الفوري */
+  .list-section {
+    width: 100%;
+    max-width: 780px;
+    margin-top: 14px;
+    background: #ffffff;
+    color: #172033;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .list-header h2 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--purple-header);
+  }
+
+  .search-mini {
+    max-width: 240px;
+    height: 34px !important;
+    font-size: 13px !important;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+  }
+
+  th {
+    background: #f3e8ff;
+    color: var(--purple-header);
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 999;
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    border-right: 4px solid var(--gold-accent);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="window-frame">
+  <!-- 1. رأس الصفحة -->
+  <div class="window-header">
+    <h1>تسجيل مورد</h1>
+    <div class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</div>
+  </div>
+
+  <!-- 2. لوحة المنتصف -->
+  <div class="panel-center">
+    <!-- الصف الأول: كود المورد + الآية القرآنية + التاريخ -->
+    <div class="top-row">
+      <div class="mini-group">
+        <div class="lbl-box">كود المورد</div>
+        <input type="text" id="txtId" readonly />
+      </div>
+
+      <div class="verse-box">
+        إن الله يرزق من يشاء<br />بغير حساب
+      </div>
+
+      <div class="mini-group">
+        <div class="lbl-box">التاريخ</div>
+        <input type="date" id="txtDate" />
+      </div>
+    </div>
+
+    <!-- اسم المورد -->
+    <div class="form-block">
+      <div class="lbl-box">اسم المورد</div>
+      <input type="text" id="txtName" placeholder="أدخل اسم المورد..." autocomplete="off" />
+    </div>
+
+    <!-- رقم الهاتف -->
+    <div class="form-block">
+      <div class="lbl-box">رقم الهاتف</div>
+      <input type="text" id="txtPhone" placeholder="أدخل رقم هاتف المورد..." autocomplete="off" />
+    </div>
+
+    <!-- الرصيد الافتتاحي + مبلغ دين سابق -->
+    <div class="grid-2-balances">
+      <div class="form-block" style="margin-bottom:0;">
+        <div class="lbl-box">الرصيد الإفتتاحي</div>
+        <input type="number" id="txtBalance" value="0" step="any" />
+      </div>
+
+      <div class="form-block" style="margin-bottom:0;">
+        <div class="lbl-box">مبلغ دين سابق</div>
+        <input type="number" id="txtPrevDebt" value="0" step="any" />
+      </div>
+    </div>
+
+    <!-- أزرار الحفظ والعودة للصفحة الرئيسية -->
+    <div class="actions-row">
+      <button type="button" class="action-btn btn-save" id="btnSave" onclick="saveSupplierData()">حفظ</button>
+      <button type="button" class="action-btn btn-close" id="btnClose" onclick="goBackHome()">خروج / عودة للرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<!-- قائمة الموردين المسجلين -->
+<div class="list-section">
+  <div class="list-header">
+    <h2>سجل الموردين المسجلين (<span id="supCount">0</span>)</h2>
+    <input type="text" id="supSearch" class="search-mini" placeholder="بحث باسم المورد أو الكود..." oninput="renderSuppliersTable()" />
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>كود المورد</th>
+          <th>اسم المورد</th>
+          <th>رقم الهاتف</th>
+          <th>الرصيد الإفتتاحي</th>
+          <th>مبلغ دين سابق</th>
+          <th>إجمالي الرصيد المستحق</th>
+          <th>التاريخ</th>
+        </tr>
+      </thead>
+      <tbody id="suppliersTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!Array.isArray(parsed.suppliers)) parsed.suppliers = [];
+    if (!Array.isArray(parsed.supplierAccounts)) parsed.supplierAccounts = [];
+    if (!parsed.store) parsed.store = { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 };
+    return parsed;
+  } catch (e) {
+    return { updatedAt: 0, suppliers: [], supplierAccounts: [], store: { currency: "ريال" } };
+  }
+}
+
+let db = loadState();
+let isSyncing = false;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const badge = document.getElementById("cloudSyncStatus");
+  if (badge) badge.textContent = text;
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function fmt(num) {
+  const n = Number(num || 0);
+  const cur = db.store?.currency ? ` ${db.store.currency}` : "";
+  return `${n.toLocaleString("ar-EG", { maximumFractionDigits: 2 })}${cur}`;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (تم الحفظ محلياً)");
+    if (notifyUser) showToast("تم الحفظ محلياً وسيتم الرفع تلقائياً عند توفر الإنترنت");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("تم الحفظ محلياً وسحابياً ✓");
+    return true;
+  } catch (err) {
+    setCloudStatus("محفوظ محلياً (تعذر الوصول للسحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      if (!Array.isArray(remote.suppliers)) remote.suppliers = [];
+      if (!Array.isArray(remote.supplierAccounts)) remote.supplierAccounts = [];
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshFormId();
+        renderSuppliersTable();
+        setCloudStatus("متزامن مع السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function fetchNextSupplierId() {
+  if (!Array.isArray(db.suppliers) || db.suppliers.length === 0) return 1;
+  const maxId = db.suppliers.reduce((max, s) => Math.max(max, Number(s.id || 0)), 0);
+  return maxId + 1;
+}
+
+function isSupplierExists(name) {
+  const target = normalizeArabic(name);
+  return (db.suppliers || []).some(s => normalizeArabic(s.name) === target);
+}
+
+function refreshFormId() {
+  document.getElementById("txtId").value = fetchNextSupplierId();
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+async function saveSupplierData() {
+  const txtName = document.getElementById("txtName");
+  const txtPhone = document.getElementById("txtPhone");
+  const txtBalance = document.getElementById("txtBalance");
+  const txtPrevDebt = document.getElementById("txtPrevDebt");
+  const txtDate = document.getElementById("txtDate");
+
+  const name = (txtName.value || "").trim();
+  const phone = (txtPhone.value || "").trim();
+  const date = (txtDate.value || getTodayISO()).trim();
+
+  if (!name) {
+    showToast("الرجاء إدخال اسم المورد!");
+    txtName.focus();
+    return;
+  }
+
+  if (isSupplierExists(name)) {
+    showToast(`اسم المورد (${name}) مسجل مسبقاً في قاعدة البيانات!`);
+    txtName.focus();
+    txtName.select();
+    return;
+  }
+
+  const openingBalance = Number(txtBalance.value || 0) || 0;
+  const previousDebt = Number(txtPrevDebt.value || 0) || 0;
+  const totalInitialBalance = openingBalance + previousDebt;
+  const nextId = fetchNextSupplierId();
+
+  let createdBy = "النظام";
+  try {
+    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (sess && sess.name) createdBy = sess.name;
+  } catch (e) {}
+
+  const supplierRecord = {
+    id: nextId,
+    name,
+    phone,
+    opening_balance: openingBalance,
+    previous_debt: previousDebt,
+    balance: totalInitialBalance,
+    date,
+    createdBy
+  };
+
+  db.suppliers.push(supplierRecord);
+
+  if (!Array.isArray(db.supplierAccounts)) db.supplierAccounts = [];
+  if (openingBalance !== 0) {
+    db.supplierAccounts.push({
+      supplier_id: nextId,
+      supplier_name: name,
+      invoice_no: "رصيد افتتاحي",
+      amount: openingBalance,
+      type: "رصيد افتتاحي",
+      date
+    });
+  }
+  if (previousDebt !== 0) {
+    db.supplierAccounts.push({
+      supplier_id: nextId,
+      supplier_name: name,
+      invoice_no: "دين سابق",
+      amount: previousDebt,
+      type: "دين سابق",
+      date
+    });
+  }
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  renderSuppliersTable();
+  showToast(`تم حفظ بيانات المورد (${name}) بنجاح محلياً وسحابياً!`);
+
+  // إعادة تهيئة الحقول لإدخال مورد جديد مباشرة (مطابق لكود الجافا)
+  refreshFormId();
+  txtName.value = "";
+  txtPhone.value = "";
+  txtBalance.value = "0";
+  txtPrevDebt.value = "0";
+  txtName.focus();
+
+  await pushToCloud(true);
+}
+
+function renderSuppliersTable() {
+  const q = normalizeArabic(document.getElementById("supSearch").value || "");
+  const list = (db.suppliers || []).filter(s => {
+    if (!q) return true;
+    return normalizeArabic(s.name).includes(q) ||
+           String(s.id || "").includes(q) ||
+           String(s.phone || "").includes(q);
+  });
+
+  document.getElementById("supCount").textContent = (db.suppliers || []).length;
+  const tbody = document.getElementById("suppliersTableBody");
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">لا يوجد موردون مسجلون حالياً</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = [...list].reverse().map(s => {
+    const openBal = Number(s.opening_balance || 0);
+    const prevDebt = Number(s.previous_debt || 0);
+    const totalBal = s.balance !== undefined ? Number(s.balance) : (openBal + prevDebt);
+    return `
+      <tr>
+        <td><strong>${s.id || "-"}</strong></td>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.phone || "-"}</td>
+        <td>${fmt(openBal)}</td>
+        <td style="color:#b91c1c; font-weight:700;">${fmt(prevDebt)}</td>
+        <td style="color:#4b0082; font-weight:800;">${fmt(totalBal)}</td>
+        <td>${s.date || "-"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function goBackHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+// حركة المؤشر عند الضغط على Enter (مطابقة تماماً لكود الجافا)
+function bindEnterNavigation() {
+  const txtName = document.getElementById("txtName");
+  const txtPhone = document.getElementById("txtPhone");
+  const txtBalance = document.getElementById("txtBalance");
+  const txtPrevDebt = document.getElementById("txtPrevDebt");
+
+  txtName.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      txtPhone.focus();
+    }
+  });
+
+  txtPhone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      txtBalance.focus();
+      txtBalance.select();
+    }
+  });
+
+  txtBalance.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      txtPrevDebt.focus();
+      txtPrevDebt.select();
+    }
+  });
+
+  txtPrevDebt.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveSupplierData();
+    }
+  });
+}
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud();
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(function initSupplierPage() {
+  document.getElementById("txtDate").value = getTodayISO();
+  refreshFormId();
+  renderSuppliersTable();
+  bindEnterNavigation();
+  document.getElementById("txtName").focus();
+  pullFromCloud();
+})();
+</script>
+</body>
+</html>
