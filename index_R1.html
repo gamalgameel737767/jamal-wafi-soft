@@ -1,0 +1,1658 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>جمال الوافي سوفت — لوحة التحكم والصلاحيات</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#093256" />
+<style>
+  :root {
+    --bg: #d9e6ea;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #64748b;
+    --primary: #006699;
+    --primary-dark: #093256;
+    --accent: #0ea5a4;
+    --purple: #781e78;
+    --success: #28a745;
+    --warning: #b45309;
+    --danger: #b91c1c;
+    --border: #b4c8c8;
+    --radius: 12px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* شاشة الدخول والتسجيل الأول */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+  }
+
+  .login-box {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+  }
+
+  .brand-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .brand-header h1 {
+    margin: 0;
+    font-size: 22px;
+    color: var(--primary-dark);
+  }
+
+  .brand-header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mode-btn {
+    padding: 8px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  #appShell, #customerPortal {
+    display: none;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  }
+
+  .topbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .role-pill {
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sync-pill {
+    background: rgba(14, 165, 164, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* شريط أزرار المبيعات والعملاء في الأعلى */
+  .sales-top-strip {
+    background: #e6f0f5;
+    border-bottom: 1px solid #bfd3dc;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sales-strip-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-left: 4px;
+  }
+
+  .top-quick-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .top-quick-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    opacity: 0.94;
+  }
+
+  .top-quick-btn.locked-role,
+  .top-quick-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(45%);
+  }
+
+  .sub-nav {
+    background: var(--card);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sub-nav-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sub-nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .section-panel {
+    display: none;
+  }
+
+  .section-panel.active {
+    display: block;
+  }
+
+  /* لوحة التحكم الرئيسية المستوحاة من الصورة */
+  .launcher-board {
+    background: #eef4f6;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .launcher-banner {
+    background: #1b2228;
+    color: #ffffff;
+    padding: 14px 18px;
+    text-align: center;
+    border-bottom: 3px solid var(--primary);
+  }
+
+  .launcher-banner h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .launcher-banner .verse {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  .launcher-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 16px;
+    padding: 18px;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .launcher-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .launcher-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .launcher-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    min-height: 290px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+  }
+
+  .center-logo-mark {
+    width: 78px;
+    height: 64px;
+    border: 4px solid #172033;
+    border-top: none;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 0 8px 6px;
+  }
+
+  .center-logo-mark::before,
+  .center-logo-mark::after {
+    content: "";
+    width: 12px;
+    height: 44px;
+    background: #172033;
+    display: block;
+  }
+
+  .center-brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .center-sub-note {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .iface-btn {
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  .iface-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    opacity: 0.94;
+  }
+
+  .iface-btn:disabled,
+  .iface-btn.locked-role {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(45%);
+  }
+
+  /* ألوان أزرار العمود الأيمن */
+  .c-sales     { background: #3b4856; }
+  .c-receipt   { background: #3c5a27; }
+  .c-redeem    { background: #6f46a8; }
+  .c-custdebt  { background: #2c629c; }
+  .c-saleret   { background: #2b8a57; }
+  .c-expenses  { background: #d96b1c; }
+  .c-itemmove  { background: #1c589c; }
+  .c-itemcats  { background: #8da9c4; color: #172033; }
+
+  /* ألوان أزرار العمود الأيسر */
+  .c-purch     { background: #4a3b2c; }
+  .c-payment   { background: #7d252b; }
+  .c-suppliers { background: #3b3396; }
+  .c-regitems  { background: #176b78; }
+  .c-supdebt   { background: #b8921c; }
+  .c-purret    { background: #9e2a2b; }
+  .c-profits   { background: #196f78; }
+  .c-stockana  { background: #964b5c; }
+
+  /* أزرار الأسفل */
+  .c-cardsdb   { background: #b58c38; width: 100%; max-width: 340px; }
+  .c-exit      { background: #7d252b; }
+
+  /* شبكة اختيار أزرار الموظف من قبل المدير */
+  .perms-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 8px 0 12px;
+  }
+
+  .perms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .perms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 8px;
+  }
+
+  .perm-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .perm-item input {
+    width: auto;
+    margin: 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.14);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-light { background: #e2e8f0; color: var(--ink); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+  }
+
+  th {
+    background: #f8fafc;
+    color: var(--primary-dark);
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 999;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= شاشة الدخول والتسجيل الأول ================= -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="brand-header">
+      <div class="brand-badge" id="cloudLoginBadge">متزامن سحابياً + أوفلاين</div>
+      <h1 id="loginBrandTitle">جمال الوافي سوفت</h1>
+      <p id="loginBrandSub">إدارة الدخول والصلاحيات وتشغيل واجهات النظام</p>
+    </div>
+
+    <div id="setupAdminBox" style="display:none;">
+      <div style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:10px; border-radius:9px; font-size:12px; margin-bottom:12px;">
+        <strong>تهيئة النظام لأول مرة:</strong> لا توجد أي كلمات مرور مسبقة. قم بتسجيل حساب الأدمن الأول مع كلمة مرور، وسيتم تفريغ أي بيانات سابقة ورفع الإعداد للسحابة تلقائياً.
+      </div>
+      <div class="field">
+        <label>اسم الأدمن الأول</label>
+        <input type="text" id="firstAdminName" placeholder="أدخل اسم الأدمن..." />
+      </div>
+      <div class="field">
+        <label>كلمة مرور الأدمن</label>
+        <input type="password" id="firstAdminPass" placeholder="أنشئ كلمة مرور قوية..." />
+      </div>
+      <div class="field">
+        <label>تأكيد كلمة مرور الأدمن</label>
+        <input type="password" id="firstAdminPassConfirm" placeholder="أعد إدخال كلمة المرور..." />
+      </div>
+      <button class="btn btn-success" style="width:100%; padding:11px;" onclick="registerFirstAdmin()">تسجيل الأدمن وبدء النظام</button>
+    </div>
+
+    <div id="memberLoginBox" style="display:none;">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="tabStaffLogin" onclick="switchAuthTab('staff')">دخول موظف / إدارة</button>
+        <button type="button" class="mode-btn" id="tabCustomerLogin" onclick="switchAuthTab('customer')">دخول زبون (استعلام)</button>
+      </div>
+
+      <div id="staffAuthForm">
+        <div class="field">
+          <label>اسم المستخدم (أدمن / مدير عام / موظف)</label>
+          <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم..." />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" placeholder="أدخل كلمة المرور..." />
+        </div>
+        <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="handleStaffLogin()">دخول إلى النظام</button>
+      </div>
+
+      <div id="customerAuthForm" style="display:none;">
+        <div class="field">
+          <label>اسم الزبون أو رقم كرت الهدية</label>
+          <input type="text" id="customerLookupInput" placeholder="مثال: CRD-1001 أو اسم الزبون..." />
+        </div>
+        <button class="btn btn-accent" style="width:100%; padding:11px;" onclick="handleCustomerPortalEnter()">دخول بوابة الزبون</button>
+      </div>
+
+      <div style="margin-top:12px; font-size:12px; color:var(--muted); background:#f8fafc; padding:9px; border-radius:9px; text-align:center;">
+        النظام مهيأ ومقفل ضد تسجيل أدمن جديد تلقائياً. الدخول للموظفين المسجلين أو استعلام الزبائن فقط.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= بوابة الزبون ================= -->
+<div id="customerPortal">
+  <header class="topbar">
+    <div class="topbar-right">
+      <strong id="custPortalStoreName">جمال الوافي سوفت</strong>
+      <span class="role-pill">بوابة الزبون</span>
+    </div>
+    <div class="btn-row" style="margin:0;">
+      <button class="btn btn-sm btn-accent" onclick="pullFromCloud(true)">تحديث البيانات</button>
+      <button class="btn btn-sm btn-danger" onclick="logout()">خروج</button>
+    </div>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h3 class="card-title">استعلام رصيد كرت الهدية وكشف الحساب</h3>
+      <div class="field">
+        <label>بحث بالاسم أو رقم الكرت</label>
+        <input type="text" id="custSearchBox" placeholder="أدخل اسم الزبون أو رقم الكرت..." oninput="renderCustomerPortal()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>الاسم</th><th>رقم الكرت</th><th>رصيد الهدايا التراكمي</th><th>الرصيد الآجل المستحق</th></tr>
+          </thead>
+          <tbody id="customerPortalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= واجهة لوحة التحكم والصلاحيات ================= -->
+<div id="appShell">
+  <header class="topbar">
+    <div class="topbar-right">
+      <strong id="topStoreTitle">جمال الوافي سوفت</strong>
+      <span class="role-pill" id="activeUserLabel">المستخدم</span>
+      <span class="sync-pill" id="cloudSyncStatus">متصل بالسحابة</span>
+    </div>
+    <div class="btn-row" style="margin:0;">
+      <button class="btn btn-sm btn-success" onclick="manualCloudSync()">مزامنة سحابية</button>
+      <button class="btn btn-sm btn-accent" onclick="exportBackupJSON()">تصدير نسخة JSON</button>
+      <label class="btn btn-sm btn-light" style="margin:0; cursor:pointer;">
+        استيراد JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+      </label>
+      <button class="btn btn-sm btn-danger" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <!-- أزرار المبيعات والعملاء والكروت في الأعلى -->
+  <div class="sales-top-strip" id="salesTopStrip">
+    <span class="sales-strip-label">وصول سريع للمبيعات والعملاء:</span>
+    <button type="button" class="top-quick-btn c-sales" data-iface="sales" onclick="openInterface('sales')">فواتير المبيعات</button>
+    <button type="button" class="top-quick-btn c-saleret" data-iface="sales-returns" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
+    <button type="button" class="top-quick-btn c-receipt" data-iface="vouchers" onclick="openInterface('vouchers')">سندات قبض</button>
+    <button type="button" class="top-quick-btn c-custdebt" data-iface="debts" onclick="openInterface('debts')">بحث ديون العملاء</button>
+    <button type="button" class="top-quick-btn c-redeem" data-iface="giftcards" onclick="openInterface('giftcards')">استبدال الكروت</button>
+    <button type="button" class="top-quick-btn c-cardsdb" style="max-width:none; padding:6px 12px; font-size:12px;" data-iface="giftcards-db" onclick="openInterface('giftcards-db')">قاعدة البيانات (الكروت والهدايا)</button>
+  </div>
+
+  <div class="sub-nav">
+    <button type="button" class="sub-nav-btn active" data-panel="launcher" onclick="switchPanel('launcher')">لوحة التحكم الرئيسية</button>
+    <button type="button" class="sub-nav-btn" data-panel="staff" onclick="switchPanel('staff')">الموظفون والصلاحيات</button>
+    <button type="button" class="sub-nav-btn" data-panel="settings" onclick="switchPanel('settings')">الإعدادات والمدير العام</button>
+  </div>
+
+  <main class="container">
+    <!-- لوحة أزرار الواجهات المنفصلة حسب الصورة -->
+    <section id="panel-launcher" class="section-panel active">
+      <div class="launcher-board">
+        <div class="launcher-banner">
+          <h2 id="boardWelcomeTitle">مرحباً بك في نظام جمال الوافي سوفت</h2>
+          <div class="verse">قال تعالى (( وقل اعملوا فسيرى الله عملكم ورسوله والمؤمنون ))</div>
+        </div>
+
+        <div class="launcher-grid">
+          <!-- العمود الأيسر (حسب الصورة) -->
+          <div class="launcher-col">
+            <button type="button" class="iface-btn c-purch" data-iface="purchases" data-url="./purchases.html" onclick="openInterface('purchases')">فواتير مشتريات</button>
+            <button type="button" class="iface-btn c-payment" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">سندات صرف</button>
+            <button type="button" class="iface-btn c-suppliers" data-iface="suppliers" data-url="./suppliers.html" onclick="openInterface('suppliers')">تسجيل الموردين</button>
+            <button type="button" class="iface-btn c-regitems" data-iface="inventory" data-url="./inventory.html" onclick="openInterface('inventory')">تسجيل الأصناف</button>
+            <button type="button" class="iface-btn c-supdebt" data-iface="supplier-debts" data-url="./supplier-debts.html" onclick="openInterface('supplier-debts')">بحث ديون الموردين</button>
+            <button type="button" class="iface-btn c-purret" data-iface="purchase-returns" data-url="./purchase-returns.html" onclick="openInterface('purchase-returns')">فواتير مرتجع مشتريات</button>
+            <button type="button" class="iface-btn c-profits" data-iface="profits" data-url="./profits.html" onclick="openInterface('profits')">حساب الارباح</button>
+            <button type="button" class="iface-btn c-stockana" data-iface="stock-analysis" data-url="./stock-analysis.html" onclick="openInterface('stock-analysis')">الجرد والتحليل</button>
+            <button type="button" class="iface-btn c-exit" onclick="handleBoardExit()">الخروج</button>
+          </div>
+
+          <!-- الوسط: شعار النظام وقاعدة بيانات الكروت والهدايا -->
+          <div class="launcher-center">
+            <div class="center-logo-mark" aria-hidden="true"></div>
+            <div class="center-brand-name" id="centerBrandLabel">جمال سوفت</div>
+            <div class="center-sub-note">كل زر يفتح واجهته المستقلة مع حفظ محلي مشترك ومزامنة سحابية عند توفر الإنترنت</div>
+            <button type="button" class="iface-btn c-cardsdb" data-iface="giftcards-db" data-url="./giftcards-db.html" onclick="openInterface('giftcards-db')">
+              قاعدة البيانات (الكروت والهدايا)
+            </button>
+          </div>
+
+          <!-- العمود الأيمن (حسب الصورة) -->
+          <div class="launcher-col">
+            <button type="button" class="iface-btn c-sales" data-iface="sales" data-url="./sales.html" onclick="openInterface('sales')">فواتير المبيعات</button>
+            <button type="button" class="iface-btn c-receipt" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">سندات قبض</button>
+            <button type="button" class="iface-btn c-redeem" data-iface="giftcards" data-url="./giftcards.html" onclick="openInterface('giftcards')">استبدال الكروت</button>
+            <button type="button" class="iface-btn c-custdebt" data-iface="debts" data-url="./debts.html" onclick="openInterface('debts')">بحث ديون العملاء</button>
+            <button type="button" class="iface-btn c-saleret" data-iface="sales-returns" data-url="./sales-returns.html" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
+            <button type="button" class="iface-btn c-expenses" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">المصروفات والرواتب</button>
+            <button type="button" class="iface-btn c-itemmove" data-iface="item-movements" data-url="./item-movements.html" onclick="openInterface('item-movements')">حركة الأصناف</button>
+            <button type="button" class="iface-btn c-itemcats" data-iface="item-categories" data-url="./item-categories.html" onclick="openInterface('item-categories')">أكواد وفئات الأصناف</button>
+            <button type="button" class="iface-btn c-exit" onclick="handleBoardExit()">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الموظفون وحسابات الدخول والأدوار وتخصيص الأزرار -->
+    <section id="panel-staff" class="section-panel">
+      <div class="card">
+        <h3 class="card-title" id="staffFormTitle">إضافة موظف وضبط الاسم والوظيفة وكلمة المرور والأزرار المسموحة</h3>
+        <input type="hidden" id="editStaffIndex" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>اسم الموظف</label>
+            <input type="text" id="stName" placeholder="الاسم الثلاثي..." />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف</label>
+            <input type="text" id="stPhone" placeholder="770000000" />
+          </div>
+          <div class="field">
+            <label>اسم الدخول للنظام (إلزامي)</label>
+            <input type="text" id="stUsername" placeholder="اسم دخول الموظف..." />
+          </div>
+          <div class="field">
+            <label id="stPassLabel">كلمة مرور الموظف (إلزامي)</label>
+            <input type="password" id="stPassword" placeholder="كلمة مرور الموظف..." />
+          </div>
+          <div class="field">
+            <label>الوظيفة / الدور الوظيفي</label>
+            <input type="text" id="stRole" list="jobTitlesDatalist" placeholder="مثال: محاسب مبيعات، أمين مخزن..." />
+          </div>
+          <div class="field">
+            <label>قالب الصلاحيات السريع</label>
+            <select id="stAccessRole" onchange="applyRolePresetToCheckboxes(this.value)">
+              <option value="cashier">مبيعات / كاشير</option>
+              <option value="purchaser">مشتريات ومخزون</option>
+              <option value="gm">مدير عام (كل الأزرار)</option>
+              <option value="custom">تخصيص يدوي للأزرار</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الراتب الأساسي الشهري</label>
+            <input type="number" id="stSalary" min="0" step="any" />
+          </div>
+        </div>
+
+        <div class="perms-box">
+          <div class="perms-header">
+            <strong style="font-size:13px; color:var(--primary-dark);">الأزرار المسموح ظهورها لهذا الموظف:</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-light" onclick="toggleAllStaffButtons(true)">تحديد الكل</button>
+              <button type="button" class="btn btn-sm btn-light" onclick="toggleAllStaffButtons(false)">إلغاء الكل</button>
+            </div>
+          </div>
+          <div class="perms-grid" id="staffButtonsChecklist"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveStaffBtn" onclick="saveStaff()">حفظ الموظف وحساب دخوله</button>
+          <button type="button" class="btn btn-light" id="cancelEditStaffBtn" style="display:none;" onclick="resetStaffForm()">إلغاء التعديل</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">قائمة الموظفين وحسابات الدخول والأزرار المفعلة</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الوظيفة</th>
+                <th>اسم الدخول</th>
+                <th>عدد الأزرار المسموحة</th>
+                <th>الراتب الأساسي</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- الإعدادات والمدير العام -->
+    <section id="panel-settings" class="section-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">ضبط اسم وكلمة مرور المدير العام</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            يتم ضبط اسم وكلمة مرور المدير العام هنا بواسطة الأدمن، وبعدها يدخل المدير العام لإدارة الموظفين وصلاحياتهم.
+          </p>
+          <div class="field">
+            <label>اسم المدير العام</label>
+            <input type="text" id="gmNameInput" placeholder="أدخل اسم المدير العام..." />
+          </div>
+          <div class="field">
+            <label>كلمة مرور المدير العام الجديدة</label>
+            <input type="password" id="gmPassInput" placeholder="أدخل كلمة مرور المدير العام..." />
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:8px; color:var(--danger); cursor:pointer;">
+              <input type="checkbox" id="clearOldDataOnGmSave" style="width:auto;" />
+              <span>تفريغ أي بيانات محفوظة سابقاً عند اعتماد المدير العام</span>
+            </label>
+          </div>
+          <button class="btn btn-success" onclick="saveGeneralManager()">اعتماد اسم وكلمة مرور المدير العام</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">بيانات المتجر وتحديث كلمة مرور الأدمن</h3>
+          <div class="field">
+            <label>اسم المتجر / المنشأة</label>
+            <input type="text" id="cfgStoreName" placeholder="اسم المتجر..." />
+          </div>
+          <div class="field">
+            <label>رمز العملة</label>
+            <input type="text" id="cfgCurrency" placeholder="مثال: ريال" />
+          </div>
+          <div class="field">
+            <label>قاعدة تقريب الأسعار التلقائي (0 = بدون تقريب)</label>
+            <input type="number" id="cfgRoundStep" min="0" step="any" />
+          </div>
+          <button class="btn btn-primary" onclick="saveStoreSettings()">حفظ بيانات المتجر</button>
+
+          <hr style="margin:14px 0; border:none; border-top:1px solid #e2e8f0;" />
+          <div class="field">
+            <label>تغيير كلمة مرور الأدمن الحالي</label>
+            <input type="password" id="newAdminPassInput" placeholder="كلمة مرور الأدمن الجديدة..." />
+          </div>
+          <button class="btn btn-warning" onclick="changeAdminPassword()">تحديث كلمة مرور الأدمن</button>
+
+          <hr style="margin:14px 0; border:none; border-top:1px solid #e2e8f0;" />
+          <button class="btn btn-danger" onclick="factoryResetLock()">تفريغ كامل وإعادة فتح تسجيل أدمن جديد</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<datalist id="jobTitlesDatalist">
+  <option value="مبيعات"></option>
+  <option value="كاشير"></option>
+  <option value="مشتريات"></option>
+  <option value="أمين مخزن"></option>
+  <option value="محاسب"></option>
+  <option value="مدير عام"></option>
+</datalist>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+const MODEL_COUNT = 20;
+
+const INTERFACE_CATALOG = [
+  { key: "sales",            label: "فواتير المبيعات",          url: "./sales.html" },
+  { key: "sales-returns",    label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
+  { key: "vouchers",         label: "السندات والمصروفات",      url: "./vouchers.html" },
+  { key: "debts",            label: "بحث ديون العملاء",        url: "./debts.html" },
+  { key: "giftcards",        label: "استبدال الكروت",          url: "./giftcards.html" },
+  { key: "giftcards-db",     label: "قاعدة الكروت والهدايا",   url: "./giftcards-db.html" },
+  { key: "item-movements",   label: "حركة الأصناف",            url: "./item-movements.html" },
+  { key: "item-categories",  label: "أكواد وفئات الأصناف",     url: "./item-categories.html" },
+  { key: "purchases",        label: "فواتير مشتريات",          url: "./purchases.html" },
+  { key: "purchase-returns", label: "فواتير مرتجع مشتريات",    url: "./purchase-returns.html" },
+  { key: "suppliers",        label: "تسجيل الموردين",          url: "./suppliers.html" },
+  { key: "supplier-debts",   label: "بحث ديون الموردين",       url: "./supplier-debts.html" },
+  { key: "inventory",        label: "تسجيل الأصناف",           url: "./inventory.html" },
+  { key: "stock-analysis",   label: "الجرد والتحليل",           url: "./stock-analysis.html" },
+  { key: "profits",          label: "حساب الارباح",            url: "./profits.html" }
+];
+
+const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.key, item.url]));
+
+const ROLE_PRESETS = {
+  admin: INTERFACE_CATALOG.map(i => i.key),
+  gm: INTERFACE_CATALOG.map(i => i.key),
+  cashier: ["sales", "sales-returns", "vouchers", "debts", "giftcards", "giftcards-db", "item-movements", "item-categories"],
+  purchaser: ["purchases", "purchase-returns", "suppliers", "supplier-debts", "inventory", "stock-analysis", "item-movements", "item-categories"],
+  custom: []
+};
+
+function hashPass(str) {
+  let h = 2166136261;
+  const s = String(str || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+function createDefaultGiftModels() {
+  return Array.from({ length: MODEL_COUNT }, (_, idx) => ({
+    modelIndex: idx,
+    cardAmount: 0,
+    giftAmount: 0
+  }));
+}
+
+function createEmptyState() {
+  return {
+    updatedAt: 0,
+    initialized: false,
+    admin: null,
+    generalManager: null,
+    store: {
+      name: "جمال الوافي سوفت",
+      currency: "ريال",
+      roundStep: 0,
+      giftTemplate: 1
+    },
+    giftCardModels: createDefaultGiftModels(),
+    customers: [],
+    products: [],
+    sales: [],
+    purchases: [],
+    vouchers: [],
+    debts: [],
+    giftCards: [],
+    giftRedemptions: [],
+    staff: []
+  };
+}
+
+let db = loadState();
+let currentSession = loadSession();
+let isSyncing = false;
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveSession(sess) {
+  currentSession = sess;
+  if (sess) localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+  else localStorage.removeItem(SESSION_KEY);
+}
+
+function normalizeState(rawObj) {
+  const base = createEmptyState();
+  if (!rawObj || typeof rawObj !== "object") return base;
+  return {
+    ...base,
+    ...rawObj,
+    store: { ...base.store, ...(rawObj.store || {}) },
+    giftCardModels: Array.isArray(rawObj.giftCardModels) ? rawObj.giftCardModels : createDefaultGiftModels(),
+    customers: Array.isArray(rawObj.customers) ? rawObj.customers : [],
+    products: Array.isArray(rawObj.products) ? rawObj.products : [],
+    sales: Array.isArray(rawObj.sales) ? rawObj.sales : [],
+    purchases: Array.isArray(rawObj.purchases) ? rawObj.purchases : [],
+    vouchers: Array.isArray(rawObj.vouchers) ? rawObj.vouchers : [],
+    debts: Array.isArray(rawObj.debts) ? rawObj.debts : [],
+    giftCards: Array.isArray(rawObj.giftCards) ? rawObj.giftCards : [],
+    giftRedemptions: Array.isArray(rawObj.giftRedemptions) ? rawObj.giftRedemptions : [],
+    staff: Array.isArray(rawObj.staff) ? rawObj.staff : []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createEmptyState();
+    return normalizeState(JSON.parse(raw));
+  } catch (e) {
+    return createEmptyState();
+  }
+}
+
+function setCloudStatus(text) {
+  const pill = document.getElementById("cloudSyncStatus");
+  if (pill) pill.textContent = text;
+  const badge = document.getElementById("cloudLoginBadge");
+  if (badge) badge.textContent = text;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("لا يوجد اتصال بالإنترنت، تم الحفظ محلياً");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تم رفع البيانات ومزامنتها مع السحابة بنجاح");
+    return true;
+  } catch (err) {
+    setCloudStatus("تعذر الاتصال بالسحابة (محفوظ محلياً)");
+    if (notifyUser) showToast("تعذر الوصول للسحابة، البيانات محفوظة على جهازك");
+    return false;
+  }
+}
+
+async function pullFromCloud(notifyUser = false) {
+  if (isSyncing) return false;
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("أنت في وضع أوفلاين حالياً");
+    return false;
+  }
+  isSyncing = true;
+  try {
+    setCloudStatus("جاري التحقق من السحابة...");
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const remoteRaw = await res.json();
+
+    if (remoteRaw && typeof remoteRaw === "object") {
+      const remote = normalizeState(remoteRaw);
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+
+      if ((remote.initialized && !db.initialized) || remoteTime > localTime) {
+        db = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        syncAuthScreen();
+        if (currentSession) renderAll();
+        if (document.getElementById("customerPortal").style.display === "block") renderCustomerPortal();
+        setCloudStatus("تم التحديث من السحابة ✓");
+        if (notifyUser) showToast("تم جلب أحدث البيانات من السحابة");
+        return true;
+      } else if (localTime > remoteTime && db.initialized) {
+        await pushToCloud(false);
+        if (notifyUser) showToast("بيانات جهازك هي الأحدث وتمت مزامنتها");
+        return true;
+      }
+    } else if (db.initialized) {
+      await pushToCloud(false);
+    }
+
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("البيانات متطابقة ومحدثة");
+    return true;
+  } catch (err) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("تعذر جلب التحديثات من السحابة");
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function manualCloudSync() {
+  await pullFromCloud(false);
+  if (db.initialized) {
+    await pushToCloud(true);
+  }
+}
+
+function saveState() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  if (currentSession) renderAll();
+  syncAuthScreen();
+  pushToCloud(false);
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function fmt(num) {
+  const n = Number(num || 0);
+  const cur = db.store.currency ? ` ${db.store.currency}` : "";
+  return `${n.toLocaleString("ar-EG", { maximumFractionDigits: 2 })}${cur}`;
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+/* ================= إدارة الدخول الأول وقفل تسجيل الأدمن ================= */
+function syncAuthScreen() {
+  const hasAdmin = Boolean(db.initialized && db.admin && db.admin.passHash);
+  document.getElementById("setupAdminBox").style.display = hasAdmin ? "none" : "block";
+  document.getElementById("memberLoginBox").style.display = hasAdmin ? "block" : "none";
+  document.getElementById("loginBrandTitle").textContent = db.store.name || "جمال الوافي سوفت";
+}
+
+function switchAuthTab(tab) {
+  const isStaff = tab === "staff";
+  document.getElementById("tabStaffLogin").classList.toggle("active", isStaff);
+  document.getElementById("tabCustomerLogin").classList.toggle("active", !isStaff);
+  document.getElementById("staffAuthForm").style.display = isStaff ? "block" : "none";
+  document.getElementById("customerAuthForm").style.display = isStaff ? "none" : "block";
+}
+
+async function registerFirstAdmin() {
+  await pullFromCloud(false);
+  if (db.initialized && db.admin) {
+    syncAuthScreen();
+    return showToast("تم تسجيل الأدمن مسبقاً ولا يُسمح بتسجيل أدمن جديد");
+  }
+  const name = (document.getElementById("firstAdminName").value || "").trim();
+  const pass = document.getElementById("firstAdminPass").value;
+  const pass2 = document.getElementById("firstAdminPassConfirm").value;
+
+  if (!name || !pass) return showToast("أدخل اسم الأدمن وكلمة المرور");
+  if (pass.length < 4) return showToast("كلمة المرور يجب أن تكون 4 أحرف على الأقل");
+  if (pass !== pass2) return showToast("كلمتا المرور غير متطابقتين");
+
+  const fresh = createEmptyState();
+  fresh.updatedAt = Date.now();
+  fresh.initialized = true;
+  fresh.admin = { name, username: name, passHash: hashPass(pass) };
+  fresh.store.name = db.store.name || "جمال الوافي سوفت";
+  db = fresh;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  await pushToCloud(false);
+
+  saveSession({ role: "admin", name: db.admin.name, username: db.admin.username, allowedInterfaces: ROLE_PRESETS.admin });
+  document.getElementById("firstAdminName").value = "";
+  document.getElementById("firstAdminPass").value = "";
+  document.getElementById("firstAdminPassConfirm").value = "";
+  openAppShell();
+  showToast("تم تسجيل الأدمن وتفريغ البيانات السابقة ومزامنتها بنجاح");
+}
+
+async function handleStaffLogin() {
+  const username = (document.getElementById("loginUsername").value || "").trim();
+  const pass = document.getElementById("loginPass").value;
+  if (!username || !pass) return showToast("أدخل اسم المستخدم وكلمة المرور");
+
+  await pullFromCloud(false);
+  const passHash = hashPass(pass);
+
+  if (db.admin && db.admin.username === username && db.admin.passHash === passHash) {
+    saveSession({ role: "admin", name: db.admin.name, username: db.admin.username, allowedInterfaces: ROLE_PRESETS.admin });
+    openAppShell();
+    showToast(`مرحباً ${db.admin.name}`);
+    return;
+  }
+
+  if (db.generalManager && db.generalManager.username === username && db.generalManager.passHash === passHash) {
+    saveSession({ role: "gm", name: db.generalManager.name, username: db.generalManager.username, allowedInterfaces: ROLE_PRESETS.gm });
+    openAppShell();
+    showToast(`مرحباً بالمدير العام ${db.generalManager.name}`);
+    return;
+  }
+
+  const emp = (db.staff || []).find(s => s.username && s.passHash && s.username === username && s.passHash === passHash);
+  if (emp) {
+    const empAllowed = Array.isArray(emp.allowedInterfaces)
+      ? emp.allowedInterfaces
+      : (ROLE_PRESETS[emp.accessRole] || ROLE_PRESETS.cashier);
+    saveSession({
+      role: emp.accessRole || "cashier",
+      name: emp.name,
+      username: emp.username,
+      allowedInterfaces: empAllowed
+    });
+    openAppShell();
+    showToast(`مرحباً ${emp.name}`);
+    return;
+  }
+
+  showToast("بيانات الدخول غير صحيحة أو الحساب غير مسجل");
+}
+
+async function handleCustomerPortalEnter() {
+  await pullFromCloud(false);
+  const q = (document.getElementById("customerLookupInput").value || "").trim();
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("customerPortal").style.display = "block";
+  document.getElementById("custPortalStoreName").textContent = db.store.name || "جمال الوافي سوفت";
+  document.getElementById("custSearchBox").value = q;
+  renderCustomerPortal();
+}
+
+function getCustomerGiftBalance(holder) {
+  return db.giftCards
+    .filter(c => normalizeArabic(c.holder) === normalizeArabic(holder))
+    .reduce((s, c) => s + Number(c.balance || 0), 0);
+}
+
+function getCustomerDebtBalance(customer) {
+  const d = db.debts.find(x => normalizeArabic(x.customer) === normalizeArabic(customer));
+  return d ? Number(d.balance || 0) : 0;
+}
+
+function renderCustomerPortal() {
+  const q = normalizeArabic(document.getElementById("custSearchBox").value || "");
+  const namesSet = new Set([
+    ...db.customers.map(c => c.name).filter(Boolean),
+    ...db.giftCards.map(c => c.holder).filter(Boolean),
+    ...db.debts.map(d => d.customer).filter(Boolean)
+  ]);
+
+  const rows = [];
+  namesSet.forEach(holder => {
+    const cards = db.giftCards.filter(c => normalizeArabic(c.holder) === normalizeArabic(holder));
+    const cardNums = cards.map(c => c.number).join("، ") || "-";
+    const cardBal = getCustomerGiftBalance(holder);
+    const debtBal = getCustomerDebtBalance(holder);
+
+    const match = !q ||
+      normalizeArabic(holder).includes(q) ||
+      normalizeArabic(cardNums).includes(q);
+
+    if (match) {
+      rows.push(`
+        <tr>
+          <td>${holder}</td>
+          <td>${cardNums}</td>
+          <td style="color:var(--purple); font-weight:800;">${fmt(cardBal)}</td>
+          <td style="color:var(--danger); font-weight:800;">${fmt(debtBal)}</td>
+        </tr>
+      `);
+    }
+  });
+
+  document.getElementById("customerPortalBody").innerHTML = rows.length
+    ? rows.join("")
+    : `<tr><td colspan="4" style="color:var(--muted);">لا توجد بيانات مطابقة</td></tr>`;
+}
+
+function openAppShell() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("customerPortal").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  document.getElementById("loginPass").value = "";
+
+  const roleLabels = {
+    admin: "أدمن",
+    gm: "مدير عام",
+    cashier: "مبيعات / كاشير",
+    purchaser: "مشتريات ومخزون",
+    custom: "صلاحيات مخصصة"
+  };
+  const storeName = db.store.name || "جمال الوافي سوفت";
+  document.getElementById("topStoreTitle").textContent = storeName;
+  document.getElementById("boardWelcomeTitle").textContent = `مرحباً بك في نظام ${storeName}`;
+  document.getElementById("activeUserLabel").textContent = `${roleLabels[currentSession?.role] || "موظف"}: ${currentSession?.name || ""}`;
+
+  applyRolePermissions();
+  renderAll();
+}
+
+function logout() {
+  saveSession(null);
+  document.getElementById("loginPass").value = "";
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("customerPortal").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+  syncAuthScreen();
+}
+
+function handleBoardExit() {
+  if (confirm("هل تريد تسجيل الخروج من لوحة التحكم؟")) {
+    logout();
+  }
+}
+
+function getAllowedInterfacesForSession() {
+  if (!currentSession) return [];
+  if (currentSession.role === "admin" || currentSession.role === "gm") return ROLE_PRESETS.admin;
+  if (Array.isArray(currentSession.allowedInterfaces)) return currentSession.allowedInterfaces;
+  return ROLE_PRESETS[currentSession.role] || ROLE_PRESETS.cashier;
+}
+
+function applyRolePermissions() {
+  const role = currentSession?.role || "cashier";
+  const allowedIfaces = getAllowedInterfacesForSession();
+
+  document.querySelectorAll("[data-iface]").forEach(btn => {
+    const key = btn.getAttribute("data-iface");
+    const allowed = allowedIfaces.includes(key);
+    btn.classList.toggle("locked-role", !allowed);
+    btn.title = allowed ? `فتح واجهة ${btn.textContent.trim()}` : "غير متاح لصلاحية المستخدم الحالية";
+  });
+
+  const staffTab = document.querySelector('.sub-nav-btn[data-panel="staff"]');
+  const settingsTab = document.querySelector('.sub-nav-btn[data-panel="settings"]');
+  if (staffTab) staffTab.style.display = ["admin", "gm"].includes(role) ? "inline-flex" : "none";
+  if (settingsTab) settingsTab.style.display = role === "admin" ? "inline-flex" : "none";
+
+  switchPanel("launcher");
+}
+
+function switchPanel(panelId) {
+  document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".sub-nav-btn").forEach(b => b.classList.remove("active"));
+  const target = document.getElementById(`panel-${panelId}`);
+  if (target) target.classList.add("active");
+  const navBtn = document.querySelector(`.sub-nav-btn[data-panel="${panelId}"]`);
+  if (navBtn) navBtn.classList.add("active");
+}
+
+/* ================= فتح واجهة كل زر بشكل مستقل ================= */
+function openInterface(ifaceKey) {
+  const allowed = getAllowedInterfacesForSession();
+  if (!allowed.includes(ifaceKey)) {
+    return showToast("لا تملك صلاحية فتح هذه الواجهة");
+  }
+  const route = INTERFACE_ROUTES[ifaceKey];
+  if (!route) return showToast("مسار الواجهة غير محدد");
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  const sep = route.includes("?") ? "&" : "?";
+  window.location.href = `${route}${sep}iface=${encodeURIComponent(ifaceKey)}`;
+}
+
+/* ================= إدارة الموظفين وتخصيص الأزرار لكل موظف ================= */
+function renderStaffButtonsChecklist(selectedKeys = ROLE_PRESETS.cashier) {
+  const container = document.getElementById("staffButtonsChecklist");
+  if (!container) return;
+  const set = new Set(selectedKeys || []);
+  container.innerHTML = INTERFACE_CATALOG.map(item => `
+    <label class="perm-item">
+      <input type="checkbox" class="staff-btn-cb" value="${item.key}" ${set.has(item.key) ? "checked" : ""} onchange="markCustomRoleIfNeeded()" />
+      <span>${item.label}</span>
+    </label>
+  `).join("");
+}
+
+function getCheckedStaffButtons() {
+  return [...document.querySelectorAll(".staff-btn-cb:checked")].map(cb => cb.value);
+}
+
+function toggleAllStaffButtons(checked) {
+  document.querySelectorAll(".staff-btn-cb").forEach(cb => { cb.checked = checked; });
+  document.getElementById("stAccessRole").value = "custom";
+}
+
+function applyRolePresetToCheckboxes(presetKey) {
+  if (presetKey === "custom") return;
+  const keys = ROLE_PRESETS[presetKey] || [];
+  const set = new Set(keys);
+  document.querySelectorAll(".staff-btn-cb").forEach(cb => {
+    cb.checked = set.has(cb.value);
+  });
+}
+
+function markCustomRoleIfNeeded() {
+  const current = getCheckedStaffButtons().sort().join(",");
+  for (const [preset, arr] of Object.entries(ROLE_PRESETS)) {
+    if (preset === "custom") continue;
+    if ([...arr].sort().join(",") === current) {
+      document.getElementById("stAccessRole").value = preset;
+      return;
+    }
+  }
+  document.getElementById("stAccessRole").value = "custom";
+}
+
+function resetStaffForm() {
+  document.getElementById("editStaffIndex").value = "-1";
+  document.getElementById("staffFormTitle").textContent = "إضافة موظف وضبط الاسم والوظيفة وكلمة المرور والأزرار المسموحة";
+  document.getElementById("stPassLabel").textContent = "كلمة مرور الموظف (إلزامي)";
+  document.getElementById("stName").value = "";
+  document.getElementById("stPhone").value = "";
+  document.getElementById("stUsername").value = "";
+  document.getElementById("stPassword").value = "";
+  document.getElementById("stRole").value = "مبيعات";
+  document.getElementById("stAccessRole").value = "cashier";
+  document.getElementById("stSalary").value = "";
+  document.getElementById("saveStaffBtn").textContent = "حفظ الموظف وحساب دخوله";
+  document.getElementById("cancelEditStaffBtn").style.display = "none";
+  renderStaffButtonsChecklist(ROLE_PRESETS.cashier);
+}
+
+function startEditStaff(idx) {
+  if (!["admin", "gm"].includes(currentSession?.role)) return;
+  const emp = db.staff[idx];
+  if (!emp) return;
+
+  document.getElementById("editStaffIndex").value = String(idx);
+  document.getElementById("staffFormTitle").textContent = `تعديل بيانات وصلاحيات الموظف: ${emp.name}`;
+  document.getElementById("stPassLabel").textContent = "كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)";
+  document.getElementById("stName").value = emp.name || "";
+  document.getElementById("stPhone").value = emp.phone || "";
+  document.getElementById("stUsername").value = emp.username || "";
+  document.getElementById("stPassword").value = "";
+  document.getElementById("stRole").value = emp.role || "مبيعات";
+  document.getElementById("stAccessRole").value = emp.accessRole || "custom";
+  document.getElementById("stSalary").value = emp.salary || 0;
+  document.getElementById("saveStaffBtn").textContent = "حفظ التعديلات";
+  document.getElementById("cancelEditStaffBtn").style.display = "inline-flex";
+
+  const allowed = Array.isArray(emp.allowedInterfaces)
+    ? emp.allowedInterfaces
+    : (ROLE_PRESETS[emp.accessRole] || ROLE_PRESETS.cashier);
+  renderStaffButtonsChecklist(allowed);
+  switchPanel("staff");
+}
+
+function saveStaff() {
+  if (!["admin", "gm"].includes(currentSession?.role)) {
+    return showToast("إدارة الموظفين متاحة للأدمن والمدير العام فقط");
+  }
+  const editIdx = Number(document.getElementById("editStaffIndex").value);
+  const isEdit = editIdx >= 0 && Boolean(db.staff[editIdx]);
+
+  const name = (document.getElementById("stName").value || "").trim();
+  const phone = (document.getElementById("stPhone").value || "").trim();
+  const username = (document.getElementById("stUsername").value || "").trim();
+  const password = document.getElementById("stPassword").value;
+  const role = (document.getElementById("stRole").value || "موظف").trim();
+  const accessRole = document.getElementById("stAccessRole").value;
+  const salary = Number(document.getElementById("stSalary").value || 0);
+  const allowedInterfaces = getCheckedStaffButtons();
+
+  if (!name || !username) return showToast("أدخل اسم الموظف واسم الدخول");
+  if (!isEdit && (!password || password.length < 4)) {
+    return showToast("أدخل كلمة مرور للموظف (4 أحرف على الأقل)");
+  }
+  if (isEdit && password && password.length < 4) {
+    return showToast("كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل");
+  }
+
+  const dupUsername =
+    (db.admin && db.admin.username === username) ||
+    (db.generalManager && db.generalManager.username === username) ||
+    db.staff.some((s, i) => i !== editIdx && s.username === username);
+
+  if (dupUsername) return showToast("اسم الدخول مستخدم مسبقاً، اختر اسماً آخر");
+
+  const nextPassHash = password
+    ? hashPass(password)
+    : (isEdit ? db.staff[editIdx].passHash : "");
+
+  const record = {
+    name,
+    phone,
+    username,
+    passHash: nextPassHash,
+    accessRole,
+    role,
+    salary,
+    allowedInterfaces
+  };
+
+  if (isEdit) {
+    db.staff[editIdx] = record;
+    if (currentSession?.username === username) {
+      saveSession({ ...currentSession, name, role: accessRole, allowedInterfaces });
+      applyRolePermissions();
+    }
+    showToast("تم تحديث بيانات الموظف وأزرار صلاحياته بنجاح");
+  } else {
+    db.staff.push(record);
+    showToast("تمت إضافة الموظف وحساب دخوله وأزراره المسموحة");
+  }
+
+  resetStaffForm();
+  saveState();
+}
+
+function deleteStaff(idx) {
+  if (!["admin", "gm"].includes(currentSession?.role)) return;
+  if (!confirm("هل تريد حذف هذا الموظف؟")) return;
+  db.staff.splice(idx, 1);
+  resetStaffForm();
+  saveState();
+}
+
+/* ================= إعدادات المدير العام والأدمن ================= */
+function saveGeneralManager() {
+  if (currentSession?.role !== "admin") return showToast("ضبط المدير العام متاح للأدمن فقط");
+  const name = (document.getElementById("gmNameInput").value || "").trim();
+  const pass = document.getElementById("gmPassInput").value;
+  const shouldClearData = document.getElementById("clearOldDataOnGmSave").checked;
+
+  if (!name || !pass) return showToast("أدخل اسم المدير العام وكلمة مروره");
+  if (pass.length < 4) return showToast("كلمة مرور المدير العام يجب أن تكون 4 أحرف على الأقل");
+
+  if (shouldClearData) {
+    db.customers = [];
+    db.products = [];
+    db.sales = [];
+    db.purchases = [];
+    db.vouchers = [];
+    db.debts = [];
+    db.giftCards = [];
+    db.giftRedemptions = [];
+    db.staff = [];
+  }
+
+  db.generalManager = { name, username: name, passHash: hashPass(pass) };
+  document.getElementById("gmPassInput").value = "";
+  document.getElementById("clearOldDataOnGmSave").checked = false;
+  saveState();
+  showToast("تم اعتماد اسم وكلمة مرور المدير العام ومزامنتها سحابياً");
+}
+
+function saveStoreSettings() {
+  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
+  db.store.name = (document.getElementById("cfgStoreName").value || "جمال الوافي سوفت").trim();
+  db.store.currency = (document.getElementById("cfgCurrency").value || "").trim();
+  db.store.roundStep = Number(document.getElementById("cfgRoundStep").value || 0);
+  saveState();
+  showToast("تم حفظ إعدادات المتجر");
+}
+
+function changeAdminPassword() {
+  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
+  const nextPass = document.getElementById("newAdminPassInput").value;
+  if (!nextPass || nextPass.length < 4) return showToast("أدخل كلمة مرور من 4 أحرف على الأقل");
+  db.admin.passHash = hashPass(nextPass);
+  document.getElementById("newAdminPassInput").value = "";
+  saveState();
+  showToast("تم تحديث كلمة مرور الأدمن");
+}
+
+async function factoryResetLock() {
+  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
+  if (!confirm("سيتم تفريغ جميع البيانات محلياً وسحابياً وإعادة النظام لوضع تسجيل أدمن جديد. هل أنت متأكد؟")) return;
+  db = createEmptyState();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  await pushToCloud(false);
+  logout();
+  showToast("تم تفريغ النظام وفتح تسجيل الأدمن الأول");
+}
+
+/* ================= النسخ الاحتياطي JSON ================= */
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `jamal_wafi_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير النسخة الاحتياطية JSON");
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      db = normalizeState(imported);
+      saveState();
+      showToast("تم استيراد النسخة الاحتياطية بنجاح");
+    } catch (err) {
+      showToast("ملف JSON غير صالح");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= العرض الشامل ================= */
+function renderAll() {
+  const storeName = db.store.name || "جمال الوافي سوفت";
+  document.getElementById("topStoreTitle").textContent = storeName;
+  document.getElementById("boardWelcomeTitle").textContent = `مرحباً بك في نظام ${storeName}`;
+  document.getElementById("cfgStoreName").value = db.store.name || "";
+  document.getElementById("cfgCurrency").value = db.store.currency || "";
+  document.getElementById("cfgRoundStep").value = db.store.roundStep || 0;
+  if (db.generalManager && !document.getElementById("gmNameInput").value) {
+    document.getElementById("gmNameInput").value = db.generalManager.name || "";
+  }
+
+  document.getElementById("staffBody").innerHTML = db.staff.map((emp, i) => {
+    const allowedCount = Array.isArray(emp.allowedInterfaces)
+      ? emp.allowedInterfaces.length
+      : (ROLE_PRESETS[emp.accessRole] || ROLE_PRESETS.cashier).length;
+    return `
+      <tr>
+        <td><strong>${emp.name}</strong></td>
+        <td>${emp.phone || "-"}</td>
+        <td>${emp.role || "موظف"}</td>
+        <td><code>${emp.username}</code></td>
+        <td>${allowedCount} من ${INTERFACE_CATALOG.length}</td>
+        <td>${fmt(emp.salary)}</td>
+        <td>
+          <button class="btn btn-sm btn-accent" onclick="startEditStaff(${i})">تعديل والصلاحيات</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteStaff(${i})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    db = loadState();
+    syncAuthScreen();
+    if (currentSession) renderAll();
+  }
+});
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(async function initApp() {
+  renderStaffButtonsChecklist(ROLE_PRESETS.cashier);
+  syncAuthScreen();
+  await pullFromCloud(false);
+  syncAuthScreen();
+  if (currentSession && db.initialized) {
+    openAppShell();
+  }
+})();
+</script>
+</body>
+</html>
