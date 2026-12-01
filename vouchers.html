@@ -1,0 +1,969 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سند صرف — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-green: #19552D;
+    --field-green: #236E3C;
+    --bg-orchid: #E1A0CD;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #4b5563;
+    --save-blue: #1E6EBE;
+    --pdf-teal: #008080;
+    --close-red: #C83232;
+    --border: #d19ec2;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-orchid);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* رأس الصفحة */
+  .top-header {
+    background: var(--header-green);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-home-top {
+    background: #0f361c;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #d49bc4;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 6px 20px rgba(25, 85, 45, 0.14);
+    margin-bottom: 14px;
+  }
+
+  .field-lbl {
+    background: var(--field-green);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .field-lbl.sm {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+
+  input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 10px;
+    outline: none;
+  }
+
+  input.compact-h {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  input:focus {
+    border-color: var(--header-green);
+    box-shadow: inset 0 0 0 1px var(--header-green);
+  }
+
+  input[readonly], input:disabled {
+    background: #F3E5F5;
+    color: #1A1A1A;
+    cursor: default;
+  }
+
+  input.voucher-no-box[readonly] {
+    background: #E8F5E9;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 580px) {
+    .row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .group-box {
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  /* قائمة البحث الذكية للمستفيد */
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 195px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--field-green);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e8f5e9;
+    color: var(--header-green);
+  }
+
+  /* شريط آخر سند صرف للمستفيد */
+  .last-voucher-bar {
+    display: none;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid var(--field-green);
+    color: #14532d;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+
+  /* أشرطة الاقتراحات السريعة */
+  .quick-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid #86efac;
+    background: #f0fdf4;
+    color: #166534;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .chip-btn:hover {
+    background: #dcfce7;
+  }
+
+  .chip-btn.full-pay {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #075985;
+  }
+
+  .chip-btn.full-pay:hover {
+    background: #bae6fd;
+  }
+
+  /* تنبيه تجاوز المبلغ للرصيد المطلوب */
+  .overpay-alert {
+    display: none;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 4px solid #d97706;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  /* أزرار الحفظ وتصدير PDF والإغلاق */
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 540px) {
+    .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-action {
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .btn-action:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-save { background: var(--save-blue); }
+  .btn-pdf  { background: var(--pdf-teal); }
+  .btn-close { background: var(--close-red); }
+
+  /* سجل سندات الصرف */
+  .history-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--header-green);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 9px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+  }
+
+  th {
+    background: #e8f5e9;
+    color: var(--header-green);
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: none;
+  }
+
+  @media print {
+    .top-header, .no-print, .quick-bar, .overpay-alert { display: none !important; }
+    body { background: #ffffff; }
+    .panel-card { box-shadow: none; border-color: #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>سند صرف</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="attemptExit('./index.html')">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="panel-card">
+    <!-- رقم السند + التاريخ -->
+    <div class="row-2">
+      <div>
+        <div class="field-lbl sm">رقم السند</div>
+        <input type="text" id="etVoucherNo" class="compact-h voucher-no-box" readonly />
+      </div>
+      <div>
+        <div class="field-lbl sm">التاريخ</div>
+        <input type="date" id="etDate" class="compact-h" />
+      </div>
+    </div>
+
+    <!-- اسم المستفيد (بحث ذكي) -->
+    <div class="group-box" id="beneficiaryBox">
+      <div class="field-lbl">إسم المستفيد (بحث ذكي)</div>
+      <input type="text" id="actvBeneficiary" placeholder="ابحث أو اكتب اسم المستفيد" autocomplete="off" />
+      <div class="dropdown-list" id="beneficiaryDropdown"></div>
+      <div class="last-voucher-bar" id="lastVoucherBanner"></div>
+    </div>
+
+    <!-- المبلغ المصروف + اقتراح "سداد كامل الرصيد" -->
+    <div class="group-box">
+      <div class="field-lbl">المبلغ المصروف</div>
+      <input type="number" id="etAmount" placeholder="0" min="0" step="any" />
+      <div class="quick-bar no-print">
+        <span style="font-size:11.5px; color:var(--muted); font-weight:700;">اقتراح سريع للمبلغ:</span>
+        <button type="button" class="chip-btn full-pay" id="btnPayFullBalance" onclick="fillFullBalance()">سداد كامل الرصيد</button>
+      </div>
+    </div>
+
+    <!-- تنبيه إذا تجاوز المبلغ المصروف إجمالي المطلوب -->
+    <div class="overpay-alert" id="overpayAlertBanner"></div>
+
+    <!-- البيان / التفسير + اقتراحات سريعة -->
+    <div class="group-box" style="margin-bottom:14px;">
+      <div class="field-lbl">البيان / التفسير</div>
+      <input type="text" id="etNotes" placeholder="اكتب البيان أو سبب الصرف" />
+      <div class="quick-bar no-print">
+        <button type="button" class="chip-btn" onclick="applyNoteSuggestion('دفعة من الحساب')">دفعة من الحساب</button>
+        <button type="button" class="chip-btn" onclick="applyNoteSuggestion('مصاريف نقل/بضاعة')">مصاريف نقل/بضاعة</button>
+        <button type="button" class="chip-btn" onclick="applyNoteSuggestion('تصفية حساب')">تصفية حساب</button>
+      </div>
+    </div>
+
+    <!-- إجمالي المطلوب + إجمالي المتبقي -->
+    <div class="row-2" style="margin-bottom:16px;">
+      <div>
+        <div class="field-lbl sm">إجمالي المطلوب</div>
+        <input type="text" id="etTotalRequired" class="compact-h" value="0" readonly />
+      </div>
+      <div>
+        <div class="field-lbl sm">إجمالي المتبقي</div>
+        <input type="text" id="etRemainingBalance" class="compact-h" value="0" readonly />
+      </div>
+    </div>
+
+    <!-- أزرار الحفظ وتصدير PDF والإغلاق -->
+    <div class="actions-row no-print">
+      <button type="button" class="btn-action btn-save" id="btnSave" onclick="saveVoucherData()">حفظ</button>
+      <button type="button" class="btn-action btn-pdf" id="btnExportPdf" onclick="exportVoucherPdfAndShare()">تصدير PDF</button>
+      <button type="button" class="btn-action btn-close" id="btnClose" onclick="attemptExit('./index.html')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- سجل سندات الصرف -->
+  <div class="panel-card no-print">
+    <h2 class="history-title">سجل سندات الصرف (<span id="vouchersCount">0</span>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>رقم السند</th>
+            <th>التاريخ</th>
+            <th>المستفيد</th>
+            <th>المبلغ المصروف</th>
+            <th>البيان</th>
+            <th>المتبقي</th>
+          </tr>
+        </thead>
+        <tbody id="vouchersHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!Array.isArray(parsed.suppliers)) parsed.suppliers = [];
+    if (!Array.isArray(parsed.supplierAccounts)) parsed.supplierAccounts = [];
+    if (!Array.isArray(parsed.paymentVouchers)) parsed.paymentVouchers = [];
+    if (!Array.isArray(parsed.vouchers)) parsed.vouchers = [];
+    if (!parsed.store) parsed.store = { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 };
+    return parsed;
+  } catch (e) {
+    return {
+      updatedAt: 0,
+      suppliers: [],
+      supplierAccounts: [],
+      paymentVouchers: [],
+      vouchers: [],
+      store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 }
+    };
+  }
+}
+
+let db = loadState();
+let currentRequiredBalance = 0;
+let isSyncing = false;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function fmt(num) {
+  const n = Number(num || 0);
+  const cur = db.store?.currency ? ` ${db.store.currency}` : "";
+  return `${n.toLocaleString("ar-EG", { maximumFractionDigits: 2 })}${cur}`;
+}
+
+function getNextVoucherNo() {
+  let maxNo = 0;
+  const all = [...(db.paymentVouchers || []), ...(db.vouchers || [])];
+  all.forEach(v => {
+    const n = parseInt(String(v.voucher_no ?? v.voucherNo ?? v.id ?? "0").replace(/\D/g, ""), 10);
+    if (!Number.isNaN(n) && n > maxNo) maxNo = n;
+  });
+  return maxNo + 1;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("تم الحفظ محلياً وسيتم الرفع عند توفر الإنترنت");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("تم الحفظ محلياً وسحابياً ✓");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر الوصول للسحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      if (!Array.isArray(remote.suppliers)) remote.suppliers = [];
+      if (!Array.isArray(remote.supplierAccounts)) remote.supplierAccounts = [];
+      if (!Array.isArray(remote.paymentVouchers)) remote.paymentVouchers = [];
+      if (!Array.isArray(remote.vouchers)) remote.vouchers = [];
+
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (!hasUnsavedInput()) {
+          document.getElementById("etVoucherNo").value = String(getNextVoucherNo());
+        }
+        fetchSupplierBalance();
+        renderVouchersHistory();
+        setCloudStatus("متزامن مع السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= البحث الذكي للمستفيدين وآخر سند صرف ================= */
+function getBeneficiaryList() {
+  const names = (db.suppliers || [])
+    .map(s => String(s.name || "").trim())
+    .filter(Boolean);
+  return Array.from(new Set(names));
+}
+
+function renderBeneficiaryDropdown(query = "") {
+  const dropdown = document.getElementById("beneficiaryDropdown");
+  const q = normalizeArabic(query);
+  const matches = getBeneficiaryList().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    dropdown.style.display = "none";
+    return;
+  }
+
+  dropdown.innerHTML = matches.map(n => `
+    <div class="dropdown-item" data-val="${n.replace(/"/g, "&quot;")}">${n}</div>
+  `).join("");
+
+  dropdown.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("actvBeneficiary").value = el.dataset.val;
+      dropdown.style.display = "none";
+      fetchSupplierBalance();
+      const amtEl = document.getElementById("etAmount");
+      amtEl.focus();
+      amtEl.select();
+    });
+  });
+
+  dropdown.style.display = "block";
+}
+
+function getLastVoucherForBeneficiary(name) {
+  const target = normalizeArabic(name);
+  if (!target) return null;
+  const list = [...(db.paymentVouchers || []), ...(db.vouchers || [])];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const v = list[i];
+    const ben = v.beneficiary || v.party || "";
+    if (normalizeArabic(ben) === target) {
+      return v;
+    }
+  }
+  return null;
+}
+
+function updateLastVoucherBanner(name) {
+  const banner = document.getElementById("lastVoucherBanner");
+  if (!String(name || "").trim()) {
+    banner.style.display = "none";
+    banner.textContent = "";
+    return;
+  }
+  const lastV = getLastVoucherForBeneficiary(name);
+  if (lastV) {
+    const lastAmt = Number(lastV.amount || 0);
+    const lastDate = lastV.date || "غير محدد";
+    banner.style.display = "block";
+    banner.textContent = `آخر صرف: ${fmt(lastAmt)} بتاريخ ${lastDate}`;
+  } else {
+    banner.style.display = "block";
+    banner.textContent = "آخر صرف: لا توجد سندات صرف سابقة لهذا المستفيد";
+  }
+}
+
+function fetchSupplierBalance() {
+  const name = (document.getElementById("actvBeneficiary").value || "").trim();
+  updateLastVoucherBanner(name);
+
+  if (!name) {
+    currentRequiredBalance = 0;
+    document.getElementById("etTotalRequired").value = "0";
+    calculateRemainingBalance();
+    return;
+  }
+
+  const target = normalizeArabic(name);
+  let balance = 0;
+
+  const supObj = (db.suppliers || []).find(s => normalizeArabic(s.name) === target);
+  if (supObj && supObj.balance !== undefined && supObj.balance !== null && !Number.isNaN(Number(supObj.balance))) {
+    balance = Number(supObj.balance);
+  } else {
+    if (supObj) {
+      balance += Number(supObj.opening_balance || 0) + Number(supObj.previous_debt || 0);
+    }
+    (db.supplierAccounts || []).forEach(acc => {
+      if (normalizeArabic(acc.supplier_name) === target) {
+        if (acc.remaining !== undefined && acc.remaining !== null) {
+          balance += Number(acc.remaining || 0);
+        } else {
+          balance += Number(acc.amount || 0);
+        }
+      }
+    });
+  }
+
+  currentRequiredBalance = Math.max(0, Math.round(balance));
+  document.getElementById("etTotalRequired").value = String(currentRequiredBalance);
+  calculateRemainingBalance();
+}
+
+function fillFullBalance() {
+  document.getElementById("etAmount").value = String(currentRequiredBalance);
+  calculateRemainingBalance();
+  document.getElementById("etNotes").focus();
+}
+
+function applyNoteSuggestion(text) {
+  document.getElementById("etNotes").value = text;
+}
+
+function calculateRemainingBalance() {
+  const raw = (document.getElementById("etAmount").value || "").trim();
+  const amountPaid = raw === "" ? 0 : Math.round(Number(raw));
+  const safePaid = Number.isNaN(amountPaid) || amountPaid < 0 ? 0 : amountPaid;
+
+  const remaining = Math.max(0, currentRequiredBalance - safePaid);
+  document.getElementById("etRemainingBalance").value = String(remaining);
+
+  const alertEl = document.getElementById("overpayAlertBanner");
+  if (safePaid > currentRequiredBalance && safePaid > 0) {
+    const advance = safePaid - currentRequiredBalance;
+    alertEl.style.display = "block";
+    alertEl.textContent = `المبلغ أكبر من الرصيد المسجل للمورد (${fmt(advance)} كسلفة/دفعة مقدمة) — هل ترغب بالمتابعة كسلفة/دفعة مقدمة عند الحفظ؟`;
+  } else {
+    alertEl.style.display = "none";
+    alertEl.textContent = "";
+  }
+}
+
+/* ================= حفظ سند الصرف محلياً وسحابياً ================= */
+async function saveVoucherData() {
+  const beneficiary = (document.getElementById("actvBeneficiary").value || "").trim();
+  const amountStr = (document.getElementById("etAmount").value || "").trim();
+  const notes = (document.getElementById("etNotes").value || "").trim();
+  const voucherNo = (document.getElementById("etVoucherNo").value || String(getNextVoucherNo())).trim();
+  let date = (document.getElementById("etDate").value || "").trim();
+
+  if (!beneficiary) {
+    showToast("الرجاء اختيار أو إدخال اسم المستفيد!");
+    document.getElementById("actvBeneficiary").focus();
+    return false;
+  }
+
+  if (!amountStr) {
+    showToast("الرجاء إدخال المبلغ المصروف!");
+    document.getElementById("etAmount").focus();
+    return false;
+  }
+
+  if (!date) {
+    date = getTodayISO();
+    document.getElementById("etDate").value = date;
+  }
+
+  const amount = Math.round(Number(amountStr));
+  if (Number.isNaN(amount) || amount <= 0) {
+    showToast("المبلغ المصروف يجب أن يكون أكبر من الصفر!");
+    document.getElementById("etAmount").focus();
+    return false;
+  }
+
+  const totalReq = currentRequiredBalance;
+  if (amount > totalReq) {
+    const proceedAdvance = confirm(
+      `المبلغ (${fmt(amount)}) أكبر من الرصيد المسجل للمورد (${fmt(totalReq)}). هل ترغب بالمتابعة كسلفة/دفعة مقدمة؟`
+    );
+    if (!proceedAdvance) return false;
+  }
+
+  const remaining = Math.max(0, totalReq - amount);
+  const target = normalizeArabic(beneficiary);
+
+  // تحديث رصيد المورد في قاعدة البيانات المشتركة
+  let supObj = (db.suppliers || []).find(s => normalizeArabic(s.name) === target);
+  if (supObj) {
+    const prevBal = supObj.balance !== undefined && supObj.balance !== null && !Number.isNaN(Number(supObj.balance))
+      ? Number(supObj.balance)
+      : totalReq;
+    supObj.balance = prevBal - amount;
+  }
+
+  db.supplierAccounts.push({
+    supplier_name: beneficiary,
+    invoice_no: `سند صرف: ${voucherNo}`,
+    amount: -amount,
+    remaining: -amount,
+    type: "سند صرف",
+    date
+  });
+
+  let createdBy = "النظام";
+  try {
+    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (sess && sess.name) createdBy = sess.name;
+  } catch (e) {}
+
+  const voucherRecord = {
+    id: voucherNo,
+    voucher_no: voucherNo,
+    beneficiary,
+    amount,
+    total_required: totalReq,
+    remaining_balance: remaining,
+    notes,
+    date,
+    createdBy
+  };
+
+  db.paymentVouchers.push(voucherRecord);
+  db.vouchers.push({
+    id: voucherNo,
+    type: "payment",
+    party: beneficiary,
+    amount,
+    notes,
+    date,
+    createdBy
+  });
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  renderVouchersHistory();
+  showToast(`تم حفظ سند الصرف رقم (${voucherNo}) وتحديث حساب المورد بنجاح!`);
+
+  // تهيئة سند جديد
+  document.getElementById("actvBeneficiary").value = "";
+  document.getElementById("etAmount").value = "";
+  document.getElementById("etNotes").value = "";
+  document.getElementById("etVoucherNo").value = String(getNextVoucherNo());
+  currentRequiredBalance = 0;
+  document.getElementById("etTotalRequired").value = "0";
+  document.getElementById("etRemainingBalance").value = "0";
+  document.getElementById("lastVoucherBanner").style.display = "none";
+  document.getElementById("overpayAlertBanner").style.display = "none";
+  document.getElementById("actvBeneficiary").focus();
+
+  await pushToCloud(true);
+  return true;
+}
+
+/* ================= تصدير PDF ومشاركة عبر واتساب ================= */
+function exportVoucherPdfAndShare() {
+  const beneficiary = (document.getElementById("actvBeneficiary").value || "").trim() || "مستفيد";
+  const amount = Number(document.getElementById("etAmount").value || 0);
+  const notes = (document.getElementById("etNotes").value || "").trim() || "-";
+  const voucherNo = (document.getElementById("etVoucherNo").value || "").trim();
+  const date = (document.getElementById("etDate").value || getTodayISO()).trim();
+  const rem = document.getElementById("etRemainingBalance").value || "0";
+
+  const summary =
+    `سند صرف رقم: ${voucherNo}\n` +
+    `التاريخ: ${date}\n` +
+    `المستفيد: ${beneficiary}\n` +
+    `المبلغ المصروف: ${fmt(amount)}\n` +
+    `المتبقي: ${fmt(rem)}\n` +
+    `البيان: ${notes}`;
+
+  if (navigator.share) {
+    navigator.share({ title: `سند صرف #${voucherNo}`, text: summary }).catch(() => {});
+  }
+
+  showToast("جاري تجهيز سند الصرف للطباعة / حفظ PDF...");
+  setTimeout(() => {
+    window.print();
+  }, 250);
+}
+
+function renderVouchersHistory() {
+  const list = Array.isArray(db.paymentVouchers) ? db.paymentVouchers : [];
+  document.getElementById("vouchersCount").textContent = list.length;
+  const tbody = document.getElementById("vouchersHistoryBody");
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#6b7280;">لا توجد سندات صرف مسجلة بعد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = [...list].reverse().map(v => `
+    <tr>
+      <td><strong>#${v.voucher_no ?? v.id}</strong></td>
+      <td>${v.date || "-"}</td>
+      <td><strong>${v.beneficiary || "-"}</strong></td>
+      <td style="color:#19552D; font-weight:800;">${fmt(v.amount)}</td>
+      <td>${v.notes || "-"}</td>
+      <td style="color:#b91c1c; font-weight:800;">${fmt(v.remaining_balance ?? 0)}</td>
+    </tr>
+  `).join("");
+}
+
+/* ================= تأكيد الخروج عند وجود بيانات مدخلة ================= */
+function hasUnsavedInput() {
+  const ben = (document.getElementById("actvBeneficiary").value || "").trim();
+  const amt = (document.getElementById("etAmount").value || "").trim();
+  const notes = (document.getElementById("etNotes").value || "").trim();
+  return Boolean(ben || (amt && Number(amt) > 0) || notes);
+}
+
+function attemptExit(targetUrl) {
+  if (hasUnsavedInput()) {
+    const ok = confirm("توجد بيانات مدخلة في سند الصرف لم تُحفظ بعد، هل تريد الإغلاق؟");
+    if (!ok) return;
+  }
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = targetUrl;
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (hasUnsavedInput()) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+function bindEvents() {
+  const benInput = document.getElementById("actvBeneficiary");
+  const benDrop = document.getElementById("beneficiaryDropdown");
+  const amtEl = document.getElementById("etAmount");
+  const notesEl = document.getElementById("etNotes");
+
+  benInput.addEventListener("input", () => {
+    renderBeneficiaryDropdown(benInput.value);
+    fetchSupplierBalance();
+  });
+  benInput.addEventListener("focus", () => renderBeneficiaryDropdown(benInput.value));
+  benInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      benDrop.style.display = "none";
+      fetchSupplierBalance();
+      amtEl.focus();
+      amtEl.select();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("beneficiaryBox").contains(e.target)) {
+      benDrop.style.display = "none";
+    }
+  });
+
+  amtEl.addEventListener("input", calculateRemainingBalance);
+  amtEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      calculateRemainingBalance();
+      notesEl.focus();
+      notesEl.select();
+    }
+  });
+
+  notesEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveVoucherData();
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(function initPaymentVoucherPage() {
+  document.getElementById("etVoucherNo").value = String(getNextVoucherNo());
+  document.getElementById("etDate").value = getTodayISO();
+  fetchSupplierBalance();
+  renderVouchersHistory();
+  bindEvents();
+  document.getElementById("actvBeneficiary").focus();
+  pullFromCloud();
+})();
+</script>
+</body>
+</html>
