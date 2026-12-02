@@ -1,0 +1,758 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إعداد تقسيم الكروت والهدايا - النظام التجاري الذكي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f0f5f5;
+      color: #1e293b;
+      direction: rtl;
+    }
+
+    /* 1. رأس الصفحة بنفس ألوان وتنسيق سطح المكتب */
+    .header {
+      background-color: #006699;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin: 0 auto;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-badge {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .btn-home {
+      background-color: #093256;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    /* شريط الأدوات والحالة */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #ffffff;
+      border: 1px solid #b4c8c8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .status-badge {
+      font-size: 13px;
+      font-weight: bold;
+      color: #006699;
+      background-color: #e6f2f8;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ffffff;
+      background-color: #546e7a;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-danger-outline {
+      border: 1px solid #dc3545;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #dc3545;
+      background-color: #fff5f5;
+    }
+
+    /* 2. شبكة 20 نموذجاً (4 أعمدة × 5 صفوف على الشاشات الكبيرة) */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 992px) {
+      .models-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .models-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .model-card {
+      background-color: #ffffff;
+      border: 1px solid #b4c8c8;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .model-card.active-model {
+      border-color: #006699;
+      box-shadow: 0 2px 8px rgba(0, 102, 153, 0.08);
+    }
+
+    .model-card.highlight-focus {
+      border-color: #28a745;
+      box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
+    }
+
+    .model-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #006699;
+      text-align: right;
+      border-bottom: 1px solid #eef2f2;
+      padding-bottom: 5px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-row label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+      min-width: 74px;
+      text-align: right;
+    }
+
+    .input-row input {
+      flex: 1;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      color: #0f172a;
+      background-color: #ffffff;
+      padding: 0 6px;
+    }
+
+    .input-row input:focus {
+      outline: none;
+      border-color: #006699;
+      background-color: #f8fcff;
+    }
+
+    .model-note {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      min-height: 15px;
+    }
+
+    /* 3. لوحة أسفل الشاشة: زر الحفظ الدائم */
+    .footer-panel {
+      background-color: #dcdcdc;
+      padding: 14px;
+      text-align: center;
+      border-top: 1px solid #c5c5c5;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .btn-save {
+      background-color: #28a745;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 11px 28px;
+      min-width: 320px;
+      max-width: 100%;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-save:hover {
+      background-color: #218838;
+    }
+
+    /* شريط إشعار سفلي/علوي خفيف */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- رأس الصفحة -->
+  <div class="header">
+    <h1 class="header-title">إدارة وتحديث فئات الكروت والهدايا (20 نموذجاً)</h1>
+    <div class="header-actions">
+      <span class="cloud-badge" id="cloudSyncBadge">متصل بالتخزين المحلي والسحابي</span>
+      <button type="button" class="btn-home" onclick="goBackHome()">العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- شريط حالة الحفظ وأدوات التحديث والنسخ الاحتياطي -->
+    <div class="toolbar">
+      <div class="status-badge" id="statusBadge">النماذج الفعّالة: 0 / 20</div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="syncNow()">مزامنة سحابية</button>
+        <button type="button" class="btn-secondary" onclick="exportConfigJson()">تصدير نسخة JSON</button>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('importFileInput').click()">استيراد JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="importConfigJson(event)" />
+        <button type="button" class="btn-danger-outline" onclick="clearGiftCardConfig()">تفريغ الكل</button>
+      </div>
+    </div>
+
+    <!-- شبكة النماذج العشرين -->
+    <div id="modelsGrid" class="models-grid"></div>
+  </div>
+
+  <!-- لوحة أسفل الشاشة -->
+  <div class="footer-panel">
+    <button type="button" class="btn-save" id="btnSaveConfig" onclick="saveAllModelsConfig()">
+      حفظ إعدادات النماذج العشرين بشكل دائم
+    </button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MODEL_COUNT = 20;
+    const STORAGE_KEY = "smart_store_gift_cards_config_v1";
+    const MAIN_STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+    const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+    let isSyncing = false;
+
+    function normalizeNumericInput(input) {
+      if (input === null || input === undefined) return "";
+      return String(input)
+        .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+        .replace(/[٫،,]/g, ".")
+        .replace(/\s+/g, "")
+        .trim();
+    }
+
+    function formatNumberCleanly(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return "0";
+      if (Math.abs(num - Math.rint(num)) < 1e-9) {
+        return String(Math.round(num));
+      }
+      return String(num);
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.style.backgroundColor = isError ? "#b91c1c" : "#1e293b";
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function setCloudBadge(text) {
+      const el = document.getElementById("cloudSyncBadge");
+      if (el) el.textContent = text;
+    }
+
+    function mapToArrayModels(configMap) {
+      return Array.from({ length: MODEL_COUNT }, (_, idx) => {
+        const pair = Array.isArray(configMap[idx]) ? configMap[idx] : [0, 0];
+        return {
+          modelIndex: idx,
+          cardAmount: Math.max(0, Number(pair[0]) || 0),
+          giftAmount: Math.max(0, Number(pair[1]) || 0)
+        };
+      });
+    }
+
+    function arrayModelsToMap(modelsArr) {
+      const map = {};
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        const item = Array.isArray(modelsArr)
+          ? modelsArr.find(m => Number(m?.modelIndex) === i) || modelsArr[i]
+          : null;
+        const c = Math.max(0, Number(item?.cardAmount ?? item?.[0] ?? 0) || 0);
+        const g = Math.max(0, Number(item?.giftAmount ?? item?.[1] ?? 0) || 0);
+        map[i] = [c, g];
+      }
+      return map;
+    }
+
+    function loadMainDb() {
+      try {
+        const raw = localStorage.getItem(MAIN_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return typeof parsed === "object" && parsed !== null ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistConfigEverywhere(configMap, bumpTimestamp = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(configMap));
+      const mainDb = loadMainDb();
+      mainDb.giftCardModels = mapToArrayModels(configMap);
+      if (bumpTimestamp) {
+        mainDb.updatedAt = Date.now();
+      }
+      localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mainDb));
+      return mainDb;
+    }
+
+    async function pushConfigToCloud(notifyUser = false) {
+      if (!navigator.onLine) {
+        setCloudBadge("وضع أوفلاين (محفوظ محلياً)");
+        if (notifyUser) showToast("تم الحفظ محلياً وسيتم الرفع تلقائياً عند توفر الإنترنت");
+        return false;
+      }
+      try {
+        setCloudBadge("جاري الرفع للسحابة...");
+        const currentMain = loadMainDb();
+        const res = await fetch(FIREBASE_DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(currentMain)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setCloudBadge("متزامن مع السحابة ✓");
+        if (notifyUser) showToast("تم الحفظ محلياً ومزامنته مع السحابة بنجاح");
+        return true;
+      } catch (err) {
+        setCloudBadge("محفوظ محلياً (تعذر السحابة)");
+        if (notifyUser) showToast("تم الحفظ محلياً وتعذر الوصول للسحابة", true);
+        return false;
+      }
+    }
+
+    async function pullConfigFromCloud(notifyUser = false) {
+      if (isSyncing || !navigator.onLine) {
+        if (!navigator.onLine) setCloudBadge("وضع أوفلاين (محفوظ محلياً)");
+        return false;
+      }
+      isSyncing = true;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        setCloudBadge("جاري التحقق من السحابة...");
+        const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (remote && typeof remote === "object") {
+          const localMain = loadMainDb();
+          const localTime = Number(localMain.updatedAt || 0);
+          const remoteTime = Number(remote.updatedAt || 0);
+
+          if (remoteTime > localTime && Array.isArray(remote.giftCardModels)) {
+            const mergedMain = { ...localMain, ...remote };
+            localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mergedMain));
+            const remoteMap = arrayModelsToMap(remote.giftCardModels);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteMap));
+            buildTwentyModelCards(remoteMap);
+            updateActiveCountBadge();
+            setCloudBadge("تم التحديث من السحابة ✓");
+            if (notifyUser) showToast("تم جلب أحدث إعدادات الكروت من السحابة");
+            return true;
+          } else if (localTime > remoteTime) {
+            await pushConfigToCloud(false);
+          }
+        }
+        setCloudBadge("متزامن مع السحابة ✓");
+        if (notifyUser) showToast("الإعدادات متزامنة مع السحابة");
+        return true;
+      } catch (e) {
+        clearTimeout(timer);
+        setCloudBadge("وضع أوفلاين (محفوظ محلياً)");
+        if (notifyUser) showToast("تعذر جلب التحديثات من السحابة", true);
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function syncNow() {
+      await pullConfigFromCloud(false);
+      persistConfigEverywhere(getGiftCardConfigByModel(), true);
+      await pushConfigToCloud(true);
+    }
+
+    async function clearGiftCardConfig(silent = false) {
+      if (!silent) {
+        const ok = confirm("هل أنت متأكد من تفريغ جميع إعدادات النماذج العشرين؟");
+        if (!ok) return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      persistConfigEverywhere({}, true);
+      if (!silent) {
+        buildTwentyModelCards({});
+        updateActiveCountBadge();
+        showToast("تم تفريغ إعدادات الكروت والهدايا محلياً وسحابياً.");
+        await pushConfigToCloud(false);
+      }
+    }
+
+    function saveGiftCardConfigByModel(modelIndex, cardAmount, giftAmount) {
+      if (modelIndex < 0 || modelIndex >= MODEL_COUNT) return;
+      const currentMap = getGiftCardConfigByModel();
+      const safeCard = Math.max(0, Number(cardAmount) || 0);
+      const safeGift = Math.max(0, Number(giftAmount) || 0);
+      currentMap[modelIndex] = [safeCard, safeGift];
+      persistConfigEverywhere(currentMap, true);
+    }
+
+    function getGiftCardConfigByModel() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed === "object" && parsed !== null) return parsed;
+        }
+        const mainDb = loadMainDb();
+        if (Array.isArray(mainDb.giftCardModels)) {
+          return arrayModelsToMap(mainDb.giftCardModels);
+        }
+        return {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function buildTwentyModelCards(savedData) {
+      const grid = document.getElementById("modelsGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        let cardValStr = "";
+        let giftValStr = "0";
+
+        if (Object.prototype.hasOwnProperty.call(savedData, i) && Array.isArray(savedData[i])) {
+          const cardAmt = Number(savedData[i][0]) || 0;
+          const giftAmt = Number(savedData[i][1]) || 0;
+          if (cardAmt > 0) {
+            cardValStr = formatNumberCleanly(cardAmt);
+          }
+          giftValStr = formatNumberCleanly(giftAmt);
+        }
+
+        const cardBox = document.createElement("div");
+        cardBox.className = "model-card";
+        cardBox.id = `modelCard_${i}`;
+
+        const title = document.createElement("div");
+        title.className = "model-title";
+        title.textContent = `النموذج رقم (${i + 1})`;
+
+        const rowCard = document.createElement("div");
+        rowCard.className = "input-row";
+
+        const lblCard = document.createElement("label");
+        lblCard.textContent = "فئة الكرت:";
+
+        const inpCard = document.createElement("input");
+        inpCard.type = "text";
+        inpCard.inputMode = "decimal";
+        inpCard.id = `txtCard_${i}`;
+        inpCard.value = cardValStr;
+        inpCard.placeholder = "";
+
+        rowCard.appendChild(lblCard);
+        rowCard.appendChild(inpCard);
+
+        const rowGift = document.createElement("div");
+        rowGift.className = "input-row";
+
+        const lblGift = document.createElement("label");
+        lblGift.textContent = "مبلغ الهدية:";
+
+        const inpGift = document.createElement("input");
+        inpGift.type = "text";
+        inpGift.inputMode = "decimal";
+        inpGift.id = `txtGift_${i}`;
+        inpGift.value = giftValStr;
+        inpGift.placeholder = "0";
+
+        rowGift.appendChild(lblGift);
+        rowGift.appendChild(inpGift);
+
+        const note = document.createElement("div");
+        note.className = "model-note";
+        note.id = `modelNote_${i}`;
+
+        cardBox.appendChild(title);
+        cardBox.appendChild(rowCard);
+        cardBox.appendChild(rowGift);
+        cardBox.appendChild(note);
+        grid.appendChild(cardBox);
+
+        inpCard.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            inpGift.focus();
+            inpGift.select();
+          }
+        });
+
+        inpGift.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (i + 1 < MODEL_COUNT) {
+              const nextCardInput = document.getElementById(`txtCard_${i + 1}`);
+              nextCardInput.focus();
+              nextCardInput.select();
+              highlightModel(i + 1);
+            } else {
+              saveAllModelsConfig();
+            }
+          }
+        });
+
+        const onInputChange = () => {
+          updateSingleCardPreview(i);
+          updateActiveCountBadge();
+        };
+
+        inpCard.addEventListener("input", onInputChange);
+        inpGift.addEventListener("input", onInputChange);
+
+        updateSingleCardPreview(i);
+      }
+    }
+
+    function updateSingleCardPreview(index) {
+      const inpCard = document.getElementById(`txtCard_${index}`);
+      const inpGift = document.getElementById(`txtGift_${index}`);
+      const cardBox = document.getElementById(`modelCard_${index}`);
+      const note = document.getElementById(`modelNote_${index}`);
+
+      const cParsed = parseFloat(normalizeNumericInput(inpCard.value));
+      const gParsed = parseFloat(normalizeNumericInput(inpGift.value));
+
+      const cardVal = Number.isFinite(cParsed) && cParsed > 0 ? cParsed : 0;
+      const giftVal = Number.isFinite(gParsed) && gParsed > 0 ? gParsed : 0;
+
+      if (cardVal > 0) {
+        cardBox.classList.add("active-model");
+        if (giftVal > 0) {
+          const pct = ((giftVal / cardVal) * 100).toFixed(1).replace(/\.0$/, "");
+          note.textContent = `الهدية: ${formatNumberCleanly(giftVal)} (${pct}%)`;
+          note.style.color = "#15803d";
+        } else {
+          note.textContent = `فئة مفعّلة: ${formatNumberCleanly(cardVal)}`;
+          note.style.color = "#006699";
+        }
+      } else {
+        cardBox.classList.remove("active-model");
+        note.textContent = giftVal > 0 ? "تنبيه: أدخل فئة الكرت" : "";
+        note.style.color = giftVal > 0 ? "#b45309" : "#64748b";
+      }
+    }
+
+    function highlightModel(index) {
+      document.querySelectorAll(".model-card").forEach(el => el.classList.remove("highlight-focus"));
+      const target = document.getElementById(`modelCard_${index}`);
+      if (target) {
+        target.classList.add("highlight-focus");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function updateActiveCountBadge() {
+      let activeCount = 0;
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        const raw = normalizeNumericInput(document.getElementById(`txtCard_${i}`).value);
+        const val = parseFloat(raw);
+        if (Number.isFinite(val) && val > 0) {
+          activeCount++;
+        }
+      }
+      document.getElementById("statusBadge").textContent = `النماذج الفعّالة: ${activeCount} / ${MODEL_COUNT}`;
+    }
+
+    async function saveAllModelsConfig() {
+      const updatedMap = {};
+      let savedCount = 0;
+
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        const cardRaw = normalizeNumericInput(document.getElementById(`txtCard_${i}`).value);
+        const giftRaw = normalizeNumericInput(document.getElementById(`txtGift_${i}`).value);
+
+        let cardVal = cardRaw === "" ? 0.0 : parseFloat(cardRaw);
+        let giftVal = giftRaw === "" ? 0.0 : parseFloat(giftRaw);
+
+        if (!Number.isFinite(cardVal) || cardVal < 0.0) cardVal = 0.0;
+        if (!Number.isFinite(giftVal) || giftVal < 0.0) giftVal = 0.0;
+
+        updatedMap[i] = [cardVal, giftVal];
+
+        document.getElementById(`txtCard_${i}`).value = cardVal > 0 ? formatNumberCleanly(cardVal) : "";
+        document.getElementById(`txtGift_${i}`).value = formatNumberCleanly(giftVal);
+
+        updateSingleCardPreview(i);
+
+        if (cardVal > 0.0) {
+          savedCount++;
+        }
+      }
+
+      persistConfigEverywhere(updatedMap, true);
+      updateActiveCountBadge();
+      showToast(`تم حفظ إعدادات ${savedCount} نموذجاً محلياً وجاري الرفع للسحابة...`);
+      await pushConfigToCloud(true);
+    }
+
+    function exportConfigJson() {
+      const data = getGiftCardConfigByModel();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gift_cards_config.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير ملف الإعدادات JSON.");
+    }
+
+    function importConfigJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (typeof imported !== "object" || imported === null) {
+            showToast("ملف JSON غير صالح.", true);
+            return;
+          }
+          persistConfigEverywhere(imported, true);
+          buildTwentyModelCards(imported);
+          updateActiveCountBadge();
+          showToast("تم استيراد وتحديث الإعدادات محلياً وجاري الرفع للسحابة...");
+          await pushConfigToCloud(false);
+        } catch (err) {
+          showToast("تعذر قراءة ملف JSON.", true);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function goBackHome() {
+      window.location.href = "./index_6.html";
+    }
+
+    window.addEventListener("online", () => {
+      setCloudBadge("عاد الاتصال، جاري المزامنة...");
+      pullConfigFromCloud(false);
+    });
+
+    window.addEventListener("offline", () => {
+      setCloudBadge("وضع أوفلاين (محفوظ محلياً)");
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const savedData = getGiftCardConfigByModel();
+      buildTwentyModelCards(savedData);
+      updateActiveCountBadge();
+      await pullConfigFromCloud(false);
+    });
+  </script>
+</body>
+</html>
+
