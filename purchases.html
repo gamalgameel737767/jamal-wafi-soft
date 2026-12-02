@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -108,6 +108,14 @@
     padding: 5px 6px;
   }
 
+  .field-lbl.actual-lbl {
+    background: #0f766e;
+  }
+
+  .field-lbl.official-lbl {
+    background: #093256;
+  }
+
   input, select {
     width: 100%;
     height: 42px;
@@ -137,6 +145,19 @@
     background: #ECEFF1;
     color: #1A1A1A;
     cursor: default;
+  }
+
+  input.actual-price-box {
+    background: #f0fdfa;
+    color: #0f766e;
+    border-color: #5eead4;
+  }
+
+  input.official-price-box {
+    background: #eff6ff;
+    color: #093256;
+    font-weight: 800;
+    border-color: #93c5fd;
   }
 
   input.rem-box[readonly] {
@@ -566,20 +587,26 @@
       </div>
     </div>
 
-    <!-- نسبة التسعير % + سعر البيع للقطعة + تاريخ الانتهاء -->
+    <!-- نسبة التسعير % + سعر البيع الحقيقي + سعر البيع الرسمي -->
     <div class="row-3">
       <div>
         <div class="field-lbl sm">نسبة التسعير %</div>
         <input type="number" id="etMargin" value="20" step="any" />
       </div>
       <div>
-        <div class="field-lbl sm">سعر البيع للقطعة</div>
-        <input type="number" id="etRetailPrice" placeholder="0" min="0" step="any" />
+        <div class="field-lbl sm actual-lbl">سعر البيع الحقيقي</div>
+        <input type="number" id="etActualRetailPrice" class="actual-price-box" placeholder="0" min="0" step="any" />
       </div>
       <div>
-        <div class="field-lbl sm">انتهاء الصلاحية</div>
-        <input type="date" id="etExpiryDate" />
+        <div class="field-lbl sm official-lbl">سعر البيع الرسمي</div>
+        <input type="number" id="etRetailPrice" class="official-price-box" placeholder="0" min="0" step="any" />
       </div>
+    </div>
+
+    <!-- تاريخ انتهاء الصلاحية -->
+    <div class="group-box">
+      <div class="field-lbl sm">انتهاء الصلاحية</div>
+      <input type="date" id="etExpiryDate" />
     </div>
 
     <!-- تنبيهات التسعير والصلاحية -->
@@ -764,7 +791,7 @@ function calculateActualRetailPrice(unitCost, marginPercent) {
   return Math.round(cost * (1 + (margin / 100)));
 }
 
-// سعر البيع الرسمي: يقرب لأقرب 100 لأعلى (مثلاً 720 -> 800، و1212 -> 1300)
+// سعر البيع الرسمي: يقرب سعر البيع الحقيقي لأقرب 100 لأعلى (مثلاً 720 -> 800، و1212 -> 1300)
 function calculateOfficialRetailPrice(actualRetail) {
   const val = Number(actualRetail || 0);
   if (val <= 0) return 0;
@@ -918,7 +945,7 @@ function renderSupplierDropdown(query = "") {
 /* ================= 1 & 2. ذكاء التسعير والبحث والإدخال السريع ================= */
 function getLastProductPrices(product) {
   let lastUnitCost = Number(product?.cost_price || 0);
-  let lastRetailPrice = Number(product?.selling_price ?? product?.retail_price ?? product?.actual_retail_price ?? 0);
+  let lastRetailPrice = Number(product?.official_retail_price ?? product?.selling_price ?? product?.retail_price ?? product?.actual_retail_price ?? 0);
 
   for (let i = (db.purchases || []).length - 1; i >= 0; i--) {
     const inv = db.purchases[i];
@@ -1009,7 +1036,7 @@ function applyFoundProduct(prod) {
   if (lastUnitCost > 0 || lastRetailPrice > 0) {
     priceBanner.className = "smart-banner price-info";
     priceBanner.style.display = "block";
-    priceBanner.textContent = `آخر سعر قطعة: ${fmt(lastUnitCost)} | آخر سعر بيع: ${fmt(lastRetailPrice)}`;
+    priceBanner.textContent = `آخر سعر قطعة: ${fmt(lastUnitCost)} | آخر سعر بيع رسمي: ${fmt(lastRetailPrice)}`;
   } else {
     priceBanner.style.display = "none";
   }
@@ -1035,6 +1062,8 @@ function calculateUnitCostAndRetail() {
       calculateRetailFromMarginInternal(unitCost);
     } else {
       document.getElementById("etUnitCost").value = "0";
+      document.getElementById("etActualRetailPrice").value = "";
+      document.getElementById("etRetailPrice").value = "";
     }
   } finally {
     isUpdatingCalculations = false;
@@ -1060,20 +1089,41 @@ function calculateRetailFromMarginInternal(unitCost) {
   const margin = marginStr === "" ? 20 : Number(marginStr);
   const actualRetail = calculateActualRetailPrice(unitCost, margin);
   const officialRetail = calculateOfficialRetailPrice(actualRetail);
-  const finalPrice = officialRetail > 0 ? officialRetail : actualRetail;
-  if (finalPrice > 0) {
-    document.getElementById("etRetailPrice").value = String(finalPrice);
-  }
+
+  document.getElementById("etActualRetailPrice").value = actualRetail > 0 ? String(actualRetail) : "";
+  document.getElementById("etRetailPrice").value = officialRetail > 0 ? String(officialRetail) : "";
 }
 
-function syncMarginFromRetailInput() {
+function syncOfficialFromActualRetailInput() {
   if (isUpdatingCalculations) return;
   isUpdatingCalculations = true;
   try {
     const unitCost = Number(document.getElementById("etUnitCost").value || 0);
-    const retail = Number(document.getElementById("etRetailPrice").value || 0);
-    if (unitCost > 0 && retail > 0) {
-      const actualMargin = ((retail - unitCost) / unitCost) * 100;
+    const actualRetail = Math.round(Number(document.getElementById("etActualRetailPrice").value || 0));
+    if (actualRetail > 0) {
+      const officialRetail = calculateOfficialRetailPrice(actualRetail);
+      document.getElementById("etRetailPrice").value = String(officialRetail);
+      if (unitCost > 0) {
+        const actualMargin = ((actualRetail - unitCost) / unitCost) * 100;
+        document.getElementById("etMargin").value = String(Number(actualMargin.toFixed(2)));
+      }
+    } else {
+      document.getElementById("etRetailPrice").value = "";
+    }
+  } finally {
+    isUpdatingCalculations = false;
+  }
+  validatePricingAndExpiry();
+}
+
+function syncMarginFromOfficialRetailInput() {
+  if (isUpdatingCalculations) return;
+  isUpdatingCalculations = true;
+  try {
+    const unitCost = Number(document.getElementById("etUnitCost").value || 0);
+    const officialRetail = Math.round(Number(document.getElementById("etRetailPrice").value || 0));
+    if (unitCost > 0 && officialRetail > 0) {
+      const actualMargin = ((officialRetail - unitCost) / unitCost) * 100;
       document.getElementById("etMargin").value = String(Number(actualMargin.toFixed(2)));
     }
   } finally {
@@ -1085,7 +1135,8 @@ function syncMarginFromRetailInput() {
 /* ================= 4. ذكاء الصلاحية والموثوقية ================= */
 function validatePricingAndExpiry() {
   const unitCost = Number(document.getElementById("etUnitCost").value || 0);
-  const retailPrice = Number(document.getElementById("etRetailPrice").value || 0);
+  const actualRetail = Number(document.getElementById("etActualRetailPrice").value || 0);
+  const officialRetail = Number(document.getElementById("etRetailPrice").value || 0);
   const marginVal = Number(document.getElementById("etMargin").value || 0);
   const expiry = (document.getElementById("etExpiryDate").value || "").trim();
   const banner = document.getElementById("marginExpiryBanner");
@@ -1093,13 +1144,17 @@ function validatePricingAndExpiry() {
   const warnings = [];
   let level = "warn-alert";
 
-  if (unitCost > 0 && retailPrice > 0) {
-    if (retailPrice < unitCost) {
-      warnings.push(`تحذير: سعر البيع (${fmt(retailPrice)}) أقل من سعر تكلفة القطعة (${fmt(unitCost)})!`);
+  if (unitCost > 0 && officialRetail > 0) {
+    if (officialRetail < unitCost) {
+      warnings.push(`تحذير: سعر البيع الرسمي (${fmt(officialRetail)}) أقل من سعر تكلفة القطعة (${fmt(unitCost)})!`);
       level = "danger-alert";
     } else if (marginVal > 0 && marginVal < 10) {
       warnings.push(`تنبيه: هامش الربح منخفض (${marginVal.toFixed(1)}%) على هذا الصنف.`);
     }
+  }
+
+  if (actualRetail > 0 && officialRetail > 0 && officialRetail !== actualRetail) {
+    warnings.push(`سعر البيع الحقيقي (${fmt(actualRetail)}) تم تقريبه لأقرب 100 لأعلى ليصبح السعر الرسمي (${fmt(officialRetail)}).`);
   }
 
   if (selectedProductObj && unitCost > 0) {
@@ -1144,10 +1199,11 @@ function addItemToInvoice() {
   const name = (document.getElementById("etProductName").value || "").trim();
   const qtyStr = (document.getElementById("etQuantity").value || "").trim();
   const totalCostStr = (document.getElementById("etTotalCost").value || "").trim();
+  const actualStr = (document.getElementById("etActualRetailPrice").value || "").trim();
   const retailStr = (document.getElementById("etRetailPrice").value || "").trim();
   const expiry = (document.getElementById("etExpiryDate").value || "").trim();
 
-  if (!idStr || !name || !totalCostStr || !retailStr) {
+  if (!idStr || !name || !totalCostStr || (!retailStr && !actualStr)) {
     showToast("الرجاء اختيار الصنف وإدخال سعر الشراء وسعر البيع أولاً!");
     return;
   }
@@ -1155,7 +1211,6 @@ function addItemToInvoice() {
   const pId = Number(idStr);
   const qty = Number(qtyStr);
   const wholesaleTotal = Number(totalCostStr);
-  const officialRetail = Math.round(Number(retailStr));
 
   if (qty <= 0 || wholesaleTotal <= 0) {
     showToast("الكمية وسعر الشراء يجب أن يكونا أكبر من الصفر!");
@@ -1169,13 +1224,18 @@ function addItemToInvoice() {
 
   const unitCost = Number(document.getElementById("etUnitCost").value || 0) || roundPriceByStep(wholesaleTotal / qty);
   const marginStr = (document.getElementById("etMargin").value || "").trim();
-  const marginPercent = marginStr === ""
-    ? (unitCost > 0 ? Number((((officialRetail - unitCost) / unitCost) * 100).toFixed(2)) : 20)
-    : Number(marginStr);
-  const actualRetail = calculateActualRetailPrice(unitCost, marginPercent);
+  const marginPercent = marginStr === "" ? 20 : Number(marginStr);
+
+  const actualRetail = actualStr !== ""
+    ? Math.round(Number(actualStr))
+    : calculateActualRetailPrice(unitCost, marginPercent);
+
+  const officialRetail = retailStr !== ""
+    ? Math.round(Number(retailStr))
+    : calculateOfficialRetailPrice(actualRetail);
 
   if (officialRetail < unitCost) {
-    const okLoss = confirm(`سعر البيع (${fmt(officialRetail)}) أقل من تكلفة القطعة (${fmt(unitCost)}). هل تريد إضافته رغم ذلك؟`);
+    const okLoss = confirm(`سعر البيع الرسمي (${fmt(officialRetail)}) أقل من تكلفة القطعة (${fmt(unitCost)}). هل تريد إضافته رغم ذلك؟`);
     if (!okLoss) return;
   }
 
@@ -1185,9 +1245,9 @@ function addItemToInvoice() {
     qty,
     wholesaleTotal: Math.round(wholesaleTotal),
     unitCost,
+    actualRetail,
     officialRetail,
     markupPercent: marginPercent,
-    actualRetail,
     expiryDate: expiry
   };
 
@@ -1203,8 +1263,8 @@ function addItemToInvoice() {
     if (mergeChoice) {
       invoiceItems[dupIdx].qty += newLine.qty;
       invoiceItems[dupIdx].wholesaleTotal += newLine.wholesaleTotal;
-      invoiceItems[dupIdx].officialRetail = newLine.officialRetail;
       invoiceItems[dupIdx].actualRetail = newLine.actualRetail;
+      invoiceItems[dupIdx].officialRetail = newLine.officialRetail;
       invoiceItems[dupIdx].markupPercent = newLine.markupPercent;
     } else {
       invoiceItems.push(newLine);
@@ -1225,6 +1285,7 @@ function clearProductInputs() {
   document.getElementById("etQuantity").value = "1";
   document.getElementById("etTotalCost").value = "";
   document.getElementById("etUnitCost").value = "0";
+  document.getElementById("etActualRetailPrice").value = "";
   document.getElementById("etRetailPrice").value = "";
   document.getElementById("etExpiryDate").value = "";
   document.getElementById("lastPriceBanner").style.display = "none";
@@ -1565,6 +1626,7 @@ function bindEvents() {
   const qtyEl = document.getElementById("etQuantity");
   const totalCostEl = document.getElementById("etTotalCost");
   const marginEl = document.getElementById("etMargin");
+  const actualRetailEl = document.getElementById("etActualRetailPrice");
   const retailEl = document.getElementById("etRetailPrice");
   const expiryEl = document.getElementById("etExpiryDate");
   const paidEl = document.getElementById("etPaidAmount");
@@ -1572,7 +1634,8 @@ function bindEvents() {
   qtyEl.addEventListener("input", calculateUnitCostAndRetail);
   totalCostEl.addEventListener("input", calculateUnitCostAndRetail);
   marginEl.addEventListener("input", calculateRetailFromMargin);
-  retailEl.addEventListener("input", syncMarginFromRetailInput);
+  actualRetailEl.addEventListener("input", syncOfficialFromActualRetailInput);
+  retailEl.addEventListener("input", syncMarginFromOfficialRetailInput);
   expiryEl.addEventListener("input", validatePricingAndExpiry);
   paidEl.addEventListener("input", calculateRemaining);
 
@@ -1598,6 +1661,15 @@ function bindEvents() {
     if (e.key === "Enter") {
       e.preventDefault();
       calculateRetailFromMargin();
+      actualRetailEl.focus();
+      actualRetailEl.select();
+    }
+  });
+
+  actualRetailEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      syncOfficialFromActualRetailInput();
       retailEl.focus();
       retailEl.select();
     }
@@ -1606,7 +1678,7 @@ function bindEvents() {
   retailEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      syncMarginFromRetailInput();
+      syncMarginFromOfficialRetailInput();
       expiryEl.focus();
     }
   });
