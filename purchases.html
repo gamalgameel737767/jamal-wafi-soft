@@ -755,6 +755,22 @@ function roundPriceByStep(amount) {
   return Math.round(val);
 }
 
+/* ================= دوال سعر البيع الحقيقي وسعر البيع الرسمي ================= */
+// سعر البيع الحقيقي: السعر بعد إضافة نسبة التسعير إلى مبلغ التكلفة
+function calculateActualRetailPrice(unitCost, marginPercent) {
+  const cost = Number(unitCost || 0);
+  const margin = Number(marginPercent || 0);
+  if (cost <= 0) return 0;
+  return Math.round(cost * (1 + (margin / 100)));
+}
+
+// سعر البيع الرسمي: يقرب لأقرب 100 لأعلى (مثلاً 720 -> 800، و1212 -> 1300)
+function calculateOfficialRetailPrice(actualRetail) {
+  const val = Number(actualRetail || 0);
+  if (val <= 0) return 0;
+  return Math.ceil(val / 100) * 100;
+}
+
 function getNextPurchaseInvoiceNo() {
   let maxNo = 2000;
   (db.purchases || []).forEach(inv => {
@@ -1042,8 +1058,9 @@ function calculateRetailFromMarginInternal(unitCost) {
   if (unitCost <= 0) return;
   const marginStr = (document.getElementById("etMargin").value || "").trim();
   const margin = marginStr === "" ? 20 : Number(marginStr);
-  const actualRetail = unitCost * (1 + (margin / 100));
-  const finalPrice = roundPriceByStep(actualRetail);
+  const actualRetail = calculateActualRetailPrice(unitCost, margin);
+  const officialRetail = calculateOfficialRetailPrice(actualRetail);
+  const finalPrice = officialRetail > 0 ? officialRetail : actualRetail;
   if (finalPrice > 0) {
     document.getElementById("etRetailPrice").value = String(finalPrice);
   }
@@ -1138,7 +1155,7 @@ function addItemToInvoice() {
   const pId = Number(idStr);
   const qty = Number(qtyStr);
   const wholesaleTotal = Number(totalCostStr);
-  const officialRetail = Number(retailStr);
+  const officialRetail = Math.round(Number(retailStr));
 
   if (qty <= 0 || wholesaleTotal <= 0) {
     showToast("الكمية وسعر الشراء يجب أن يكونا أكبر من الصفر!");
@@ -1151,8 +1168,11 @@ function addItemToInvoice() {
   }
 
   const unitCost = Number(document.getElementById("etUnitCost").value || 0) || roundPriceByStep(wholesaleTotal / qty);
-  const actualMargin = unitCost > 0 ? Number((((officialRetail - unitCost) / unitCost) * 100).toFixed(2)) : Number(document.getElementById("etMargin").value || 20);
-  const actualRetail = officialRetail;
+  const marginStr = (document.getElementById("etMargin").value || "").trim();
+  const marginPercent = marginStr === ""
+    ? (unitCost > 0 ? Number((((officialRetail - unitCost) / unitCost) * 100).toFixed(2)) : 20)
+    : Number(marginStr);
+  const actualRetail = calculateActualRetailPrice(unitCost, marginPercent);
 
   if (officialRetail < unitCost) {
     const okLoss = confirm(`سعر البيع (${fmt(officialRetail)}) أقل من تكلفة القطعة (${fmt(unitCost)}). هل تريد إضافته رغم ذلك؟`);
@@ -1166,7 +1186,7 @@ function addItemToInvoice() {
     wholesaleTotal: Math.round(wholesaleTotal),
     unitCost,
     officialRetail,
-    markupPercent: actualMargin,
+    markupPercent: marginPercent,
     actualRetail,
     expiryDate: expiry
   };
@@ -1226,7 +1246,7 @@ function refreshItemsList() {
         <div class="line-row" onclick="removeInvoiceLine(${idx})">
           <div>
             <div class="line-title">${item.productName} (كود ${item.productId}) — هامش: ${item.markupPercent}%</div>
-            <div class="line-sub">كمية: ${item.qty} | شراء: ${fmt(item.wholesaleTotal)} | قطعة: ${fmt(item.unitCost)} | بيع: ${fmt(item.officialRetail)}${expPart}</div>
+            <div class="line-sub">كمية: ${item.qty} | شراء: ${fmt(item.wholesaleTotal)} | قطعة: ${fmt(item.unitCost)} | حقيقي: ${fmt(item.actualRetail)} | رسمي: ${fmt(item.officialRetail)}${expPart}</div>
           </div>
           <span class="line-del-tag">حذف ✕</span>
         </div>
@@ -1318,6 +1338,7 @@ function saveQuickProductAndSelect() {
     min_limit: 0,
     cost_price: 0,
     actual_retail_price: 0,
+    official_retail_price: 0,
     retail_price: 0,
     selling_price: 0,
     markup_percent: margin,
@@ -1356,18 +1377,27 @@ async function confirmPurchaseInvoice() {
   const invNo = (document.getElementById("etInvoiceNo").value || String(getNextPurchaseInvoiceNo())).trim();
   const date = (document.getElementById("etDate").value || getTodayISO()).trim();
 
-  // تحديث المخزون وتثبيت هامش الربح والأسعار لكل صنف
+  // تحديث المخزون وتثبيت هامش الربح وسعر البيع الحقيقي والرسمي لكل صنف
   invoiceItems.forEach(item => {
+    const unitCostVal = Number(item.unitCost || 0);
+    const marginVal = Number(item.markupPercent ?? 20);
+    const actualRetailVal = Number(item.actualRetail || 0) || calculateActualRetailPrice(unitCostVal, marginVal);
+    const officialRetailVal = Number(item.officialRetail || 0) || calculateOfficialRetailPrice(actualRetailVal);
+
+    item.actualRetail = actualRetailVal;
+    item.officialRetail = officialRetailVal;
+
     let prod = (db.products || []).find(p => Number(p.id) === Number(item.productId))
       || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.productName));
 
     if (prod) {
       prod.quantity = Number(prod.quantity || 0) + Number(item.qty || 0);
-      prod.cost_price = Number(item.unitCost || 0);
-      prod.actual_retail_price = Number(item.actualRetail || item.officialRetail || 0);
-      prod.retail_price = Number(item.officialRetail || 0);
-      prod.selling_price = Number(item.officialRetail || 0);
-      prod.markup_percent = Number(item.markupPercent ?? 20);
+      prod.cost_price = unitCostVal;
+      prod.actual_retail_price = actualRetailVal;
+      prod.official_retail_price = officialRetailVal;
+      prod.retail_price = officialRetailVal;
+      prod.selling_price = officialRetailVal;
+      prod.markup_percent = marginVal;
       if (item.expiryDate) prod.expiry_date = item.expiryDate;
     } else {
       db.products.push({
@@ -1376,11 +1406,12 @@ async function confirmPurchaseInvoice() {
         category: "عام",
         quantity: Number(item.qty || 0),
         min_limit: 0,
-        cost_price: Number(item.unitCost || 0),
-        actual_retail_price: Number(item.actualRetail || item.officialRetail || 0),
-        retail_price: Number(item.officialRetail || 0),
-        selling_price: Number(item.officialRetail || 0),
-        markup_percent: Number(item.markupPercent ?? 20),
+        cost_price: unitCostVal,
+        actual_retail_price: actualRetailVal,
+        official_retail_price: officialRetailVal,
+        retail_price: officialRetailVal,
+        selling_price: officialRetailVal,
+        markup_percent: marginVal,
         expiry_date: item.expiryDate || "",
         date
       });
