@@ -1,0 +1,976 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>فاتورة مبيعات — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #F0F7F7;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--teal);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-home-top {
+    background: #093256;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 14px 96px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+  }
+
+  .row-top {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .row-top, .row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lbl-dark {
+    background: var(--teal-dark);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input.standalone {
+    border-top: 1.5px solid var(--border);
+    border-radius: 6px;
+  }
+
+  input:focus {
+    border-color: var(--header-blue);
+    box-shadow: inset 0 0 0 1px var(--header-blue);
+  }
+
+  .inv-no-box {
+    height: 40px;
+    background: #E0F2F1;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .stock-box {
+    height: 40px;
+    background: #E6F4FA;
+    color: var(--header-blue);
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .stock-box.low-stock {
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  .stock-box.out-stock {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .search-input {
+    height: 46px;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 0 10px;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 205px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-blue);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e0f2fe;
+    color: var(--header-blue);
+  }
+
+  .selected-row {
+    display: grid;
+    grid-template-columns: 0.75fr 1.8fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .readonly-green {
+    background: #E6F5E6;
+    color: #14532d;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .btn-add {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: var(--teal);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .btn-add:hover {
+    background: var(--teal-dark);
+  }
+
+  .items-header {
+    background: #37474F;
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .items-list {
+    height: 195px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid #CFD8DC;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .line-item {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .line-item:hover {
+    background: #f0fdfa;
+  }
+
+  .line-name {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .line-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .line-action {
+    font-size: 11px;
+    color: var(--header-blue);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ECEFF1;
+    border-top: 1px solid #cbd5e1;
+    padding: 10px 14px;
+    z-index: 50;
+  }
+
+  .bottom-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .total-box {
+    flex: 1.15;
+    background: #FFF3CD;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    padding: 6px 10px;
+    text-align: center;
+  }
+
+  .total-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    color: #856404;
+  }
+
+  .total-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--success);
+  }
+
+  .btn-confirm {
+    flex: 1;
+    height: 52px;
+    border: none;
+    border-radius: 8px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-confirm:hover {
+    background: #218838;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 78px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>فاتورة مبيعات</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="panel-card">
+    <!-- رقم الفاتورة + حالة المخزون -->
+    <div class="row-top">
+      <div>
+        <div class="lbl-dark">رقم الفاتورة</div>
+        <div class="inv-no-box" id="etInvoiceNo">1</div>
+      </div>
+      <div>
+        <div class="lbl-dark">حالة المخزون</div>
+        <div class="stock-box" id="tvStockHint">المتوفر بالمخزون: -</div>
+      </div>
+    </div>
+
+    <!-- بحث ذكي عن الصنف بالكود أو الاسم -->
+    <div class="search-wrap" id="productSearchBox">
+      <div class="lbl-teal">بحث ذكي عن الصنف (بالكود أو الاسم)</div>
+      <input type="text" id="actvProductSearch" class="search-input" placeholder="اكتب كود أو اسم الصنف" autocomplete="off" />
+      <div class="dropdown-list" id="productDropdown"></div>
+    </div>
+
+    <!-- كود الصنف + اسم الصنف المحدد -->
+    <div class="selected-row">
+      <input type="text" id="etProductId" class="standalone" placeholder="الكود" inputmode="numeric" />
+      <input type="text" id="etProductName" class="standalone readonly-green" placeholder="اسم الصنف" readonly />
+    </div>
+
+    <!-- سعر البيع الرسمي + الكمية -->
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">سعر البيع الرسمي</div>
+        <input type="text" id="etPrice" class="readonly-green" value="" placeholder="0" readonly />
+      </div>
+      <div>
+        <div class="lbl-teal">الكمية</div>
+        <input type="text" id="etQuantity" inputmode="numeric" value="1" placeholder="1" />
+      </div>
+    </div>
+
+    <!-- زر إضافة الصنف للفاتورة -->
+    <button type="button" class="btn-add" id="btnAddItem" onclick="addProductToInvoice()">إضافة الصنف للفاتورة</button>
+
+    <!-- قائمة أصناف الفاتورة -->
+    <div class="items-header" id="tvInvoiceItemsHeader">أصناف الفاتورة (0) - انقر على صنف لتعديل كميته أو حذفه</div>
+    <div class="items-list" id="lvInvoiceItems">
+      <div style="padding:16px; text-align:center; color:#64748b; font-size:12.5px; font-weight:700;">لا توجد أصناف مضافة بعد</div>
+    </div>
+  </div>
+</main>
+
+<!-- لوحة أسفل الفاتورة -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="total-box">
+      <div class="total-lbl">إجمالي الفاتورة</div>
+      <div class="total-val" id="tvTotalAmount">0</div>
+    </div>
+    <button type="button" class="btn-confirm" id="btnConfirmInvoice" onclick="confirmInvoiceAndGoToCustomer()">تأكيد الفاتورة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const DRAFT_SALES_KEY = "JAMAL_WAFI_PENDING_SALES_INVOICE_V1";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    sales: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      ...createDefaultState(),
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...createDefaultState().store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let invoiceItems = [];
+let totalInvoice = 0;
+let currentSelectedProduct = null;
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  const c = (db.store?.currency || "ريال").trim();
+  return c || "ريال";
+}
+
+function formatMoney(amount) {
+  const n = Math.round(Number(amount || 0));
+  return `${n.toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/* جلب سعر البيع الرسمي للمنتج من قاعدة البيانات */
+function resolveOfficialRetailPrice(prod) {
+  if (!prod || typeof prod !== "object") return 0;
+  const directOfficial = Number(
+    prod.official_retail_price ??
+    prod.officialRetailPrice ??
+    prod.retail_price ??
+    prod.selling_price ??
+    0
+  );
+  if (directOfficial > 0) {
+    return Math.round(directOfficial);
+  }
+  const actualPrice = Number(prod.actual_retail_price ?? prod.actualRetailPrice ?? 0);
+  if (actualPrice > 0) {
+    return Math.ceil(actualPrice / 100) * 100;
+  }
+  const costPrice = Number(prod.cost_price ?? prod.costPrice ?? 0);
+  const margin = Number(prod.markup_percent ?? prod.marginPercent ?? 20);
+  if (costPrice > 0) {
+    const calcActual = Math.round(costPrice * (1 + (margin / 100)));
+    return Math.ceil(calcActual / 100) * 100;
+  }
+  return 0;
+}
+
+function getNextSalesInvoiceNo() {
+  let maxNo = 0;
+  (db.sales || []).forEach(inv => {
+    const rawNo = inv.invoiceNo ?? inv.invoice_no ?? inv.id ?? 0;
+    const n = parseInt(normalizeDigits(rawNo).replace(/\D/g, ""), 10);
+    if (!Number.isNaN(n) && n > maxNo) {
+      maxNo = n;
+    }
+  });
+  return Math.max(1, maxNo + 1);
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = {
+          ...createDefaultState(),
+          ...remote,
+          store: { ...createDefaultState().store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (invoiceItems.length === 0) {
+          document.getElementById("etInvoiceNo").textContent = String(getNextSalesInvoiceNo());
+        }
+        if (currentSelectedProduct) {
+          const freshProd = findProductById(currentSelectedProduct.id);
+          if (freshProd) applyFoundProduct(freshProd, false);
+        }
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function findProductById(productId) {
+  return (db.products || []).find(p => Number(p.id) === Number(productId)) || null;
+}
+
+function renderProductDropdown(query = "") {
+  const drop = document.getElementById("productDropdown");
+  const q = normalizeArabic(query);
+  const matches = (db.products || []).filter(p => {
+    if (!q) return true;
+    return String(p.id || "").includes(q) || normalizeArabic(p.name || "").includes(q);
+  });
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(p => {
+    const officialPrice = resolveOfficialRetailPrice(p);
+    const qty = Math.max(0, Number(p.quantity || 0));
+    return `<div class="dropdown-item" data-id="${p.id}">${p.id} - ${p.name} (رسمي: ${formatMoney(officialPrice)} | متوفر: ${qty})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const prod = findProductById(Number(el.dataset.id));
+      if (prod) applyFoundProduct(prod, true);
+      drop.style.display = "none";
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function searchByQueryOrId(showAlert = true) {
+  const raw = (document.getElementById("actvProductSearch").value || "").trim();
+  if (!raw) return;
+  const cleanDigits = normalizeDigits(raw);
+
+  let found = null;
+  if (/^\d+$/.test(cleanDigits)) {
+    found = findProductById(Number(cleanDigits));
+  }
+  if (!found) {
+    const norm = normalizeArabic(raw);
+    found = (db.products || []).find(p => normalizeArabic(p.name) === norm)
+      || (db.products || []).find(p => normalizeArabic(p.name).includes(norm));
+  }
+
+  if (found) {
+    applyFoundProduct(found, true);
+  } else if (showAlert) {
+    showToast("الصنف غير موجود في المخزون!");
+    document.getElementById("actvProductSearch").select();
+  }
+}
+
+function searchByIdField(showAlert = true) {
+  const idClean = normalizeDigits(document.getElementById("etProductId").value || "");
+  if (!idClean) return;
+  if (!/^\d+$/.test(idClean)) {
+    if (showAlert) showToast("الرجاء إدخال رقم كود صحيح للصنف!");
+    return;
+  }
+  const found = findProductById(Number(idClean));
+  if (found) {
+    applyFoundProduct(found, true);
+  } else if (showAlert) {
+    showToast("الصنف غير موجود في المخزون!");
+    document.getElementById("etProductId").select();
+  }
+}
+
+function applyFoundProduct(prod, focusQty = true) {
+  document.getElementById("productDropdown").style.display = "none";
+  currentSelectedProduct = prod;
+
+  const stock = Math.max(0, Number(prod.quantity || 0));
+  const officialPrice = resolveOfficialRetailPrice(prod);
+  const category = (prod.category || "عام").trim() || "عام";
+
+  document.getElementById("etProductId").value = String(prod.id);
+  document.getElementById("etProductName").value = prod.name;
+  document.getElementById("etPrice").value = formatMoney(officialPrice);
+  document.getElementById("actvProductSearch").value = `${prod.id} - ${prod.name}`;
+
+  const stockHint = document.getElementById("tvStockHint");
+  stockHint.className = "stock-box";
+  stockHint.textContent = `المتوفر بالمخزون: ${stock} (${category})`;
+
+  if (stock <= 0) {
+    stockHint.classList.add("out-stock");
+    showToast("تنبيه: الكمية المتوفرة من هذا الصنف في المخزون تساوي صفر!");
+    return;
+  }
+  if (stock <= Number(prod.min_limit || 0) && Number(prod.min_limit || 0) > 0) {
+    stockHint.classList.add("low-stock");
+  }
+
+  if (focusQty) {
+    const qtyInput = document.getElementById("etQuantity");
+    qtyInput.value = "1";
+    qtyInput.focus();
+    qtyInput.select();
+  }
+}
+
+function addProductToInvoice() {
+  const idClean = normalizeDigits(document.getElementById("etProductId").value || "");
+  const name = (document.getElementById("etProductName").value || "").trim();
+  const qtyClean = normalizeDigits(document.getElementById("etQuantity").value || "1");
+
+  if (!idClean || !name || !currentSelectedProduct) {
+    showToast("الرجاء إدخال واختيار صنف صحيح أولاً!");
+    document.getElementById("actvProductSearch").focus();
+    return;
+  }
+
+  const productId = Number(idClean);
+  const qty = parseInt(qtyClean, 10);
+  if (!Number.isFinite(qty) || qty <= 0) {
+    showToast("الكمية يجب أن تكون أكبر من الصفر!");
+    document.getElementById("etQuantity").focus();
+    return;
+  }
+
+  const latestProd = findProductById(productId) || currentSelectedProduct;
+  const availableStock = Math.max(0, Number(latestProd.quantity || 0));
+  const officialPrice = resolveOfficialRetailPrice(latestProd);
+  const category = (latestProd.category || "عام").trim() || "عام";
+
+  const existing = invoiceItems.find(it => Number(it.productId) === productId);
+  const totalRequestedQty = (existing ? existing.quantity : 0) + qty;
+
+  if (totalRequestedQty > availableStock) {
+    showToast(`الكمية المطلوبة (${totalRequestedQty}) أكبر من المتوفر في المخزون (${availableStock})!`);
+    document.getElementById("etQuantity").focus();
+    document.getElementById("etQuantity").select();
+    return;
+  }
+
+  if (existing) {
+    existing.unitPrice = officialPrice;
+    existing.quantity = totalRequestedQty;
+    existing.subTotal = officialPrice * totalRequestedQty;
+  } else {
+    invoiceItems.push({
+      productId,
+      productName: latestProd.name || name,
+      category,
+      unitPrice: officialPrice,
+      quantity: qty,
+      subTotal: officialPrice * qty
+    });
+  }
+
+  refreshInvoiceList();
+  clearCurrentProductInputs();
+  document.getElementById("actvProductSearch").focus();
+}
+
+function handleLineItemClick(index) {
+  const item = invoiceItems[index];
+  if (!item) return;
+
+  const action = prompt(
+    `الصنف: ${item.productName}\nالكمية الحالية: ${item.quantity}\n\nأدخل الكمية الجديدة لتعديلها، أو اكتب (0) أو (حذف) لإزالة الصنف:`,
+    String(item.quantity)
+  );
+  if (action === null) return;
+
+  const clean = normalizeArabic(normalizeDigits(action));
+  if (clean === "" || clean === "0" || clean === "حذف" || clean === "delete") {
+    invoiceItems.splice(index, 1);
+    refreshInvoiceList();
+    showToast("تم حذف الصنف من الفاتورة");
+    return;
+  }
+
+  const newQty = parseInt(clean, 10);
+  if (!Number.isFinite(newQty) || newQty <= 0) {
+    showToast("أدخل رقماً صحيحاً أكبر من الصفر أو اكتب حذف");
+    return;
+  }
+
+  const prod = findProductById(item.productId);
+  const maxStock = prod ? Math.max(0, Number(prod.quantity || 0)) : Infinity;
+  if (newQty > maxStock) {
+    showToast(`الكمية المطلوبة (${newQty}) أكبر من المتوفر بالمخزون (${maxStock})!`);
+    return;
+  }
+
+  item.quantity = newQty;
+  item.subTotal = item.unitPrice * newQty;
+  refreshInvoiceList();
+  showToast("تم تحديث كمية الصنف");
+}
+
+function refreshInvoiceList() {
+  const listEl = document.getElementById("lvInvoiceItems");
+  let sum = 0;
+
+  if (!invoiceItems.length) {
+    listEl.innerHTML = `<div style="padding:16px; text-align:center; color:#64748b; font-size:12.5px; font-weight:700;">لا توجد أصناف مضافة بعد</div>`;
+  } else {
+    listEl.innerHTML = invoiceItems.map((item, idx) => {
+      sum += Number(item.subTotal || 0);
+      return `
+        <div class="line-item" onclick="handleLineItemClick(${idx})">
+          <div>
+            <div class="line-name">${item.productName} (كود ${item.productId})</div>
+            <div class="line-meta">الكمية: ${item.quantity} | السعر الرسمي: ${formatMoney(item.unitPrice)} | الإجمالي: ${formatMoney(item.subTotal)}</div>
+          </div>
+          <span class="line-action">تعديل / حذف</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  totalInvoice = sum;
+  document.getElementById("tvInvoiceItemsHeader").textContent =
+    `أصناف الفاتورة (${invoiceItems.length}) - انقر على صنف لتعديل كميته أو حذفه`;
+  document.getElementById("tvTotalAmount").textContent = formatMoney(totalInvoice);
+}
+
+function clearCurrentProductInputs() {
+  currentSelectedProduct = null;
+  document.getElementById("actvProductSearch").value = "";
+  document.getElementById("etProductId").value = "";
+  document.getElementById("etProductName").value = "";
+  document.getElementById("etPrice").value = "";
+  document.getElementById("etQuantity").value = "1";
+  const stockHint = document.getElementById("tvStockHint");
+  stockHint.className = "stock-box";
+  stockHint.textContent = "المتوفر بالمخزون: -";
+}
+
+async function confirmInvoiceAndGoToCustomer() {
+  if (!invoiceItems.length) {
+    showToast("الفاتورة فارغة! يرجى إضافة أصناف أولاً.");
+    document.getElementById("actvProductSearch").focus();
+    return;
+  }
+
+  refreshInvoiceList();
+  const invNo = (document.getElementById("etInvoiceNo").textContent || String(getNextSalesInvoiceNo())).trim();
+  const invDate = getTodayISO();
+
+  const draftPayload = {
+    invoice_no: invNo,
+    invoice_date: invDate,
+    total_amount: totalInvoice,
+    items: invoiceItems.map(it => ({ ...it })),
+    createdAt: Date.now()
+  };
+
+  localStorage.setItem(DRAFT_SALES_KEY, JSON.stringify(draftPayload));
+  db.pendingSalesDraft = draftPayload;
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  await pushToCloud(false);
+
+  window.location.href = `./sales-checkout.html?inv=${encodeURIComponent(invNo)}`;
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+function bindEvents() {
+  const searchInput = document.getElementById("actvProductSearch");
+  const drop = document.getElementById("productDropdown");
+  const idInput = document.getElementById("etProductId");
+  const qtyInput = document.getElementById("etQuantity");
+
+  searchInput.addEventListener("input", () => renderProductDropdown(searchInput.value));
+  searchInput.addEventListener("focus", () => renderProductDropdown(searchInput.value));
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      drop.style.display = "none";
+      searchByQueryOrId(true);
+    }
+  });
+
+  idInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      searchByIdField(true);
+    }
+  });
+
+  qtyInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addProductToInvoice();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("productSearchBox").contains(e.target)) {
+      drop.style.display = "none";
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initSalesInvoicePage() {
+  document.getElementById("etInvoiceNo").textContent = String(getNextSalesInvoiceNo());
+  refreshInvoiceList();
+  bindEvents();
+  document.getElementById("actvProductSearch").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
