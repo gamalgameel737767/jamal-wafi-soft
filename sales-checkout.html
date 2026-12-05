@@ -1,0 +1,1512 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تسجيل الفاتورة باسم الزبون — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #E6F5F5;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --purple: #781E78;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-back-top {
+    background: #093256;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 14px 36px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+    margin-bottom: 14px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .row-2, .customer-row, .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-pink {
+    background: #B43296;
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input.standalone {
+    border-top: 1.5px solid var(--border);
+    border-radius: 6px;
+  }
+
+  input[disabled], input[readonly] {
+    background: #F5F5F5;
+    color: #1A1A1A;
+  }
+
+  input.rem-field[disabled] {
+    color: #B71C1C;
+  }
+
+  input.gift-field[disabled] {
+    background: #FCE4EC;
+    color: var(--purple);
+  }
+
+  input:focus {
+    border-color: var(--header-blue);
+    box-shadow: inset 0 0 0 1px var(--header-blue);
+  }
+
+  .customer-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: stretch;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 195px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-blue);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e0f2fe;
+    color: var(--header-blue);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-add-customer {
+    height: 46px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
+  .balances-box {
+    background: #FFFAEB;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .bal-lbl {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .bal-val-debt {
+    font-size: 14px;
+    font-weight: 800;
+    color: #B41E1E;
+  }
+
+  .bal-val-gift {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--purple);
+  }
+
+  .gift-hint {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--purple);
+    margin: 4px 0 8px;
+  }
+
+  .btn-diff-gift {
+    width: 100%;
+    height: 40px;
+    background: #5E35B1;
+    color: #ffffff;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+
+  .cards-header {
+    background: #37474F;
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .cards-container {
+    background: #F5F0F5;
+    border: 1px solid #e2d9e2;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 10px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 560px) {
+    .cards-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card-stat-row {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .card-stat-row.active {
+    border-color: #781E78;
+    background: #fdf4ff;
+    color: #581c87;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 10px;
+  }
+
+  .btn-confirm {
+    height: 48px;
+    background: var(--teal);
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .btn-cancel {
+    height: 48px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-box h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: var(--header-blue);
+  }
+
+  .modal-field {
+    margin-bottom: 10px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .post-actions-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ورقة الفاتورة المنظمة لتصدير PDF (بدون سعر البيع الحقيقي) */
+  #pdfInvoiceSheet {
+    display: none;
+  }
+
+  @media print {
+    body > *:not(#pdfInvoiceSheet) {
+      display: none !important;
+    }
+
+    #pdfInvoiceSheet {
+      display: block !important;
+      background: #ffffff;
+      color: #111827;
+      padding: 18px;
+      direction: rtl;
+    }
+
+    .pdf-header {
+      border-bottom: 2px solid #006699;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pdf-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #006699;
+    }
+
+    .pdf-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .pdf-table th, .pdf-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .pdf-table th {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .pdf-summary {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>تسجيل الفاتورة باسم الزبون</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-back-top" onclick="goBackToSales()">رجوع لفاتورة المبيعات</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="panel-card">
+    <!-- رقم الفاتورة + تاريخ الفاتورة -->
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">رقم الفاتورة</div>
+        <input type="text" id="etInvoiceNo" disabled />
+      </div>
+      <div>
+        <div class="lbl-teal">تاريخ الفاتورة</div>
+        <input type="text" id="etDate" disabled />
+      </div>
+    </div>
+
+    <!-- اسم الزبون / العميل (بحث ذكي) + زر تسجيل عميل جديد -->
+    <div class="lbl-teal">اسم الزبون / العميل (بحث ذكي)</div>
+    <div class="customer-row" style="margin-top:6px;">
+      <div class="search-wrap" id="customerSearchBox">
+        <input type="text" id="actvCustomer" class="standalone" placeholder="ابحث أو اكتب اسم العميل" autocomplete="off" />
+        <div class="dropdown-list" id="customerDropdown"></div>
+      </div>
+      <button type="button" class="btn btn-add-customer" id="btnAddCustomer" onclick="openAddCustomerModal()">تسجيل عميل جديد</button>
+    </div>
+
+    <!-- رصيد الديون السابقة + رصيد الهدايا السابقة للعميل -->
+    <div class="balances-box">
+      <div>
+        <div class="bal-lbl" style="color:#B41E1E;">رصيد الديون السابقة</div>
+        <div class="bal-val-debt" id="tvPrevDebtValue">0 ريال</div>
+      </div>
+      <div>
+        <div class="bal-lbl" style="color:var(--purple);">رصيد الهدايا السابقة</div>
+        <div class="bal-val-gift" id="tvPrevGiftsValue">0 ريال</div>
+      </div>
+    </div>
+
+    <!-- إجمالي الفاتورة (رسمي) + المبلغ المدفوع -->
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">إجمالي الفاتورة (رسمي)</div>
+        <input type="text" id="etTotalAmount" value="0" disabled />
+      </div>
+      <div>
+        <div class="lbl-teal">المبلغ المدفوع</div>
+        <input type="text" id="etPaidAmount" inputmode="decimal" value="0" placeholder="0" />
+      </div>
+    </div>
+
+    <!-- المبلغ المتبقي (دين) + إجمالي مبلغ الهدايا -->
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">المبلغ المتبقي (دين)</div>
+        <input type="text" id="etRemainingAmount" class="rem-field" value="0" disabled />
+      </div>
+      <div>
+        <div class="lbl-pink">إجمالي مبلغ الهدايا</div>
+        <input type="text" id="etTotalGifts" class="gift-field" value="0" disabled />
+      </div>
+    </div>
+
+    <!-- هدية فرق السعر + زر ضبط التحكم بالفرق ونسبته -->
+    <div class="gift-hint" id="tvPriceDiffGiftHint">هدية فرق السعر الرسمي عن الحقيقي: 0 ريال | هدية الكروت: 0 ريال</div>
+    <button type="button" class="btn btn-diff-gift" id="btnConfigurePriceDiffGift" onclick="openPriceDiffGiftModal()">
+      تحكم فرق السعر ونسبته (المدير العام والمبيعات)
+    </button>
+
+    <!-- تقسيم الكروت والهدايا للمبلغ المدفوع وفق النماذج المضبوطة -->
+    <div class="cards-header">تقسيم الكروت والهدايا للمبلغ المدفوع (حسب النماذج المضبوطة)</div>
+    <div class="cards-container" id="containerCardCounts"></div>
+
+    <!-- أزرار تأكيد الفاتورة والإلغاء -->
+    <div class="actions-row">
+      <button type="button" class="btn btn-confirm" id="btnConfirm" onclick="confirmAndSaveInvoice()">تأكيد الفاتورة وحفظها</button>
+      <button type="button" class="btn btn-cancel" id="btnCancel" onclick="goBackToSales()">إلغاء</button>
+    </div>
+  </div>
+</main>
+
+<!-- ورقة الفاتورة المنظمة لتصدير PDF (بدون سعر البيع الحقيقي) -->
+<section id="pdfInvoiceSheet"></section>
+
+<!-- نافذة تسجيل عميل جديد -->
+<div class="modal-backdrop" id="addCustomerModal">
+  <div class="modal-box">
+    <h3>تسجيل عميل جديد</h3>
+    <div class="modal-field">
+      <label>اسم العميل</label>
+      <input type="text" id="newCustName" class="standalone" placeholder="أدخل اسم العميل" />
+    </div>
+    <div class="modal-field">
+      <label>رقم الهاتف (اختياري)</label>
+      <input type="text" id="newCustPhone" class="standalone" inputmode="tel" placeholder="مثال: 777000000" />
+    </div>
+    <div class="modal-field">
+      <label>ديون سابقة للعميل (إن وجد)</label>
+      <input type="text" id="newCustPrevDebt" class="standalone" inputmode="decimal" value="0" placeholder="0" />
+    </div>
+    <div class="modal-field">
+      <label>مبلغ الهدايا السابقة للعميل (إن وجد)</label>
+      <input type="text" id="newCustPrevGifts" class="standalone" inputmode="decimal" value="0" placeholder="0" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" style="height:36px; padding:0 14px; font-size:13px;" onclick="closeAddCustomerModal()">إلغاء</button>
+      <button type="button" class="btn btn-add-customer" style="height:36px; padding:0 16px; font-size:13px;" onclick="saveNewCustomer()">حفظ العميل</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة ضبط هدية فرق السعر ونسبته -->
+<div class="modal-backdrop" id="priceDiffModal">
+  <div class="modal-box">
+    <h3>ضبط هدية فرق السعر</h3>
+    <div class="modal-field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#111827;">
+        <input type="checkbox" id="cbDiffGiftEnabled" style="width:18px; height:18px;" />
+        تفعيل إضافة فرق السعر الرسمي عن الحقيقي كهدية للعميل
+      </label>
+    </div>
+    <div class="modal-field">
+      <label>نسبة المبلغ الفارق المضافة كهدية (من 0% إلى 100%):</label>
+      <input type="text" id="etDiffGiftPercent" class="standalone" inputmode="decimal" value="0" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" style="height:36px; padding:0 14px; font-size:13px;" onclick="closePriceDiffGiftModal()">إلغاء</button>
+      <button type="button" class="btn btn-confirm" style="height:36px; padding:0 16px; font-size:13px;" onclick="savePriceDiffGiftConfig()">حفظ الضبط بشكل دائم</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة خيارات ما بعد حفظ الفاتورة (تصدير PDF / واتساب / إغلاق) -->
+<div class="modal-backdrop" id="postInvoiceModal">
+  <div class="modal-box">
+    <h3 id="postInvoiceTitle">خيارات ما بعد الفاتورة</h3>
+    <p id="postInvoiceDesc" style="margin:0 0 10px; font-size:13px; color:#334155; font-weight:700;"></p>
+    <div class="post-actions-grid">
+      <button type="button" class="btn btn-confirm" style="height:42px; font-size:13.5px;" onclick="exportInvoiceAsPdf()">تصدير الفاتورة كملف PDF منظم</button>
+      <button type="button" class="btn" style="height:42px; font-size:13.5px; background:#16a34a; color:#fff;" onclick="sendInvoiceViaWhatsApp()">إرسال نسخة الفاتورة عبر واتساب</button>
+      <button type="button" class="btn" style="height:40px; font-size:13px; background:#475569; color:#fff;" onclick="finishAndReturnSales()">إغلاق والعودة</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const GIFT_CONFIG_KEY = "smart_store_gift_cards_config_v1";
+const DRAFT_SALES_KEY = "JAMAL_WAFI_PENDING_SALES_INVOICE_V1";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    customers: [],
+    sales: [],
+    customerAccounts: [],
+    giftCardModels: [],
+    storeGiftSettings: { enabled: false, percent: 0 }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
+      giftCardModels: Array.isArray(parsed?.giftCardModels) ? parsed.giftCardModels : [],
+      storeGiftSettings: { ...def.storeGiftSettings, ...(parsed?.storeGiftSettings || {}) }
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let parsedItems = [];
+let configuredCardModels = []; // [{ cardCategory, giftValue }, ...] مرتبة تنازلياً حسب ضبط المدير العام
+let cardCounts = [];
+let giftBreakdownByCard = new Map();
+let invoiceTotal = 0;
+let priceDifferenceGifts = 0;
+let cardsGiftAmount = 0;
+let calculatedTotalGifts = 0;
+let lastSavedInvoiceSnapshot = null;
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  const c = (db.store?.currency || "ريال").trim();
+  return c || "ريال";
+}
+
+function toWholeAmount(amount) {
+  return Math.round(Number(amount || 0));
+}
+
+function formatMoney(amount) {
+  return `${toWholeAmount(amount).toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
+          giftCardModels: Array.isArray(remote.giftCardModels) ? remote.giftCardModels : [],
+          storeGiftSettings: { ...def.storeGiftSettings, ...(remote.storeGiftSettings || {}) }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (Array.isArray(db.giftCardModels) && db.giftCardModels.length > 0) {
+          const mapObj = {};
+          db.giftCardModels.forEach(m => {
+            const idx = Number(m.modelIndex ?? 0);
+            mapObj[idx] = [Number(m.cardAmount || 0), Number(m.giftAmount || 0)];
+          });
+          localStorage.setItem(GIFT_CONFIG_KEY, JSON.stringify(mapObj));
+        }
+        loadGiftCardConfig();
+        renderCustomerDropdown(document.getElementById("actvCustomer").value);
+        refreshCustomerBalanceSummary(document.getElementById("actvCustomer").value);
+        recomputeOfficialTotalAndPriceDifferenceGifts();
+        calculatePaymentAndCards();
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= تحميل نماذج كروت الهدايا كما ضبطها المدير العام ================= */
+function loadGiftCardConfig() {
+  const modelsList = [];
+  const seenCategories = new Set();
+
+  let rawModels = [];
+  if (Array.isArray(db.giftCardModels) && db.giftCardModels.length > 0) {
+    rawModels = db.giftCardModels.map(m => [
+      Number(m?.cardAmount ?? m?.[0] ?? 0),
+      Number(m?.giftAmount ?? m?.[1] ?? 0)
+    ]);
+  } else {
+    try {
+      const savedMap = JSON.parse(localStorage.getItem(GIFT_CONFIG_KEY) || "{}");
+      if (savedMap && typeof savedMap === "object") {
+        rawModels = Object.keys(savedMap)
+          .map(k => Number(k))
+          .sort((a, b) => a - b)
+          .map(k => [
+            Number(savedMap[k]?.[0] ?? 0),
+            Number(savedMap[k]?.[1] ?? 0)
+          ]);
+      }
+    } catch (e) {}
+  }
+
+  rawModels.forEach(pair => {
+    const catVal = Math.max(0, Number(pair?.[0] || 0));
+    const giftVal = Math.max(0, Number(pair?.[1] || 0));
+    if (catVal > 0 && !seenCategories.has(catVal)) {
+      seenCategories.add(catVal);
+      modelsList.push({
+        cardCategory: catVal,
+        giftValue: giftVal
+      });
+    }
+  });
+
+  // ترتيب الفئات المضبوطة من الأكبر إلى الأصغر لتوزيع المبلغ المدفوع بدقة
+  modelsList.sort((a, b) => b.cardCategory - a.cardCategory);
+  configuredCardModels = modelsList;
+  cardCounts = new Array(configuredCardModels.length).fill(0);
+  renderCardRowsStructure();
+}
+
+function renderCardRowsStructure() {
+  const container = document.getElementById("containerCardCounts");
+  if (!configuredCardModels.length) {
+    container.innerHTML = `<div class="card-stat-row" style="grid-column:1 / -1; text-align:center; color:#64748b;">لم يتم ضبط فئات كروت الهدايا بعد من قاعدة البيانات (الكروت والهدايا)</div>`;
+    return;
+  }
+
+  container.innerHTML = configuredCardModels.map((m, idx) => {
+    const wholeCat = toWholeAmount(m.cardCategory);
+    const wholeGift = toWholeAmount(m.giftValue);
+    return `<div class="card-stat-row" id="cardRow_${idx}">كرت فئة ${wholeCat} ${getCurrencyLabel()}: 0 (هدية الكرت: ${wholeGift})</div>`;
+  }).join("");
+}
+
+/* ================= تحميل بيانات المسودة والعملاء ================= */
+function loadPendingDraft() {
+  const params = new URLSearchParams(window.location.search);
+  const queryInvNo = (params.get("inv") || "").trim();
+
+  let draft = null;
+  try {
+    draft = JSON.parse(localStorage.getItem(DRAFT_SALES_KEY) || "null") || db.pendingSalesDraft || null;
+  } catch (e) {
+    draft = db.pendingSalesDraft || null;
+  }
+
+  const invNo = queryInvNo || (draft?.invoice_no ? String(draft.invoice_no) : "1");
+  const invDate = (draft?.invoice_date || getTodayISO()).trim();
+  const items = Array.isArray(draft?.items) ? draft.items : [];
+
+  parsedItems = items.map(it => ({
+    productId: Number(it.productId ?? it.product_id ?? 0),
+    productName: String(it.productName ?? it.product_name ?? "").trim(),
+    qty: Math.max(1, parseInt(normalizeDigits(it.quantity ?? it.qty ?? 1), 10) || 1),
+    category: String(it.category || "عام").trim() || "عام",
+    fallbackOfficialPrice: Math.max(0, Math.round(Number(it.unitPrice ?? it.officialPrice ?? 0)))
+  }));
+
+  invoiceTotal = parsedItems.reduce((sum, it) => sum + (it.fallbackOfficialPrice * it.qty), 0);
+  if (invoiceTotal <= 0 && draft?.total_amount) {
+    invoiceTotal = Math.max(0, Number(draft.total_amount));
+  }
+
+  document.getElementById("etInvoiceNo").value = invNo;
+  document.getElementById("etDate").value = invDate;
+  document.getElementById("etTotalAmount").value = String(toWholeAmount(invoiceTotal));
+}
+
+function getAllCustomerNamesSorted() {
+  const set = new Set();
+  (db.customers || []).forEach(c => {
+    if (c && c.name && String(c.name).trim()) set.add(String(c.name).trim());
+  });
+  (db.sales || []).forEach(s => {
+    const n = s?.customer ?? s?.customer_name;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.customerAccounts || []).forEach(a => {
+    const n = a?.customer_name ?? a?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllCustomerNamesSorted().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(name => {
+    const debt = getCustomerTotalBalance(name);
+    return `<div class="dropdown-item" data-name="${name.replace(/"/g, "&quot;")}">${name} — (دين سابق: ${formatMoney(debt)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const chosen = el.dataset.name;
+      document.getElementById("actvCustomer").value = chosen;
+      drop.style.display = "none";
+      refreshCustomerBalanceSummary(chosen);
+      const paidEl = document.getElementById("etPaidAmount");
+      paidEl.focus();
+      paidEl.select();
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function getCustomerTotalBalance(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.balance !== undefined && custObj.balance !== null && !Number.isNaN(Number(custObj.balance))) {
+    return Number(custObj.balance);
+  }
+
+  return (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.remaining ?? 0), 0);
+}
+
+function getCustomerTotalGifts(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  const openingGift = Number(custObj?.gifts_balance ?? custObj?.previous_gifts ?? 0);
+
+  const salesGifts = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0), 0);
+
+  return openingGift + salesGifts;
+}
+
+function refreshCustomerBalanceSummary(customerName) {
+  const clean = String(customerName || "").trim();
+  if (!clean) {
+    document.getElementById("tvPrevDebtValue").textContent = formatMoney(0);
+    document.getElementById("tvPrevGiftsValue").textContent = formatMoney(0);
+    return;
+  }
+  document.getElementById("tvPrevDebtValue").textContent = formatMoney(getCustomerTotalBalance(clean));
+  document.getElementById("tvPrevGiftsValue").textContent = formatMoney(getCustomerTotalGifts(clean));
+}
+
+/* ================= حساب فرق السعر والكروت والهدايا ================= */
+function isStoreGiftEnabled() {
+  return Boolean(db.storeGiftSettings?.enabled);
+}
+
+function getStoreGiftPercent() {
+  const pct = Number(db.storeGiftSettings?.percent ?? 0);
+  return Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
+}
+
+function calculateItemStoreGift(officialPrice, actualPrice, qty) {
+  if (!isStoreGiftEnabled()) return 0;
+  const pct = getStoreGiftPercent();
+  if (pct <= 0) return 0;
+  const diffPerUnit = Math.max(0, Number(officialPrice || 0) - Number(actualPrice || 0));
+  return Math.round(diffPerUnit * Number(qty || 1) * (pct / 100));
+}
+
+function resolveProductPricingFromDb(item) {
+  let officialPrice = Math.max(0, Number(item.fallbackOfficialPrice || 0));
+  let actualPrice = officialPrice;
+  let hiddenUnitCost = 0;
+  let expDate = "";
+
+  const prod = (db.products || []).find(p => Number(p.id) === Number(item.productId))
+    || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.productName));
+
+  if (prod) {
+    const dbActual = Math.round(Number(prod.actual_retail_price ?? prod.actualRetailPrice ?? 0));
+    const dbOfficial = Math.round(Number(prod.official_retail_price ?? prod.retail_price ?? prod.selling_price ?? 0));
+    if (dbOfficial > 0) officialPrice = dbOfficial;
+    if (dbActual > 0) {
+      actualPrice = dbActual;
+    } else if (officialPrice > 0) {
+      actualPrice = officialPrice;
+    }
+    hiddenUnitCost = Math.max(0, Math.round(Number(prod.cost_price ?? prod.costPrice ?? 0)));
+    expDate = String(prod.expiry_date || "").trim();
+  }
+
+  if (actualPrice > officialPrice) actualPrice = officialPrice;
+  const diffGift = calculateItemStoreGift(officialPrice, actualPrice, item.qty);
+  return { actualPrice, officialPrice, diffGift, expDate, hiddenUnitCost };
+}
+
+function recomputeOfficialTotalAndPriceDifferenceGifts() {
+  let diffGiftSum = 0;
+  if (parsedItems.length > 0) {
+    let officialSum = 0;
+    parsedItems.forEach(item => {
+      const res = resolveProductPricingFromDb(item);
+      officialSum += res.officialPrice * item.qty;
+      diffGiftSum += res.diffGift;
+    });
+    if (officialSum > 0) {
+      invoiceTotal = officialSum;
+    }
+  }
+  priceDifferenceGifts = diffGiftSum;
+  document.getElementById("etTotalAmount").value = String(toWholeAmount(invoiceTotal));
+  updateDiffGiftHintText();
+}
+
+function updateDiffGiftHintText() {
+  const enabled = isStoreGiftEnabled();
+  const pct = getStoreGiftPercent();
+  const pctStr = pct === Math.rint(pct) ? String(Math.round(pct)) : String(pct);
+  const statusText = enabled ? `مفتوح ${pctStr}%` : "مغلق";
+  document.getElementById("tvPriceDiffGiftHint").textContent =
+    `هدية فرق السعر (${statusText}): ${toWholeAmount(priceDifferenceGifts)} ${getCurrencyLabel()} | هدية الكروت: ${toWholeAmount(cardsGiftAmount)} ${getCurrencyLabel()}`;
+}
+
+function calculatePaymentAndCards() {
+  const rawPaid = normalizeDigits(document.getElementById("etPaidAmount").value || "0");
+  let paid = parseFloat(rawPaid);
+  if (!Number.isFinite(paid) || paid < 0) paid = 0;
+
+  const remaining = Math.max(0, invoiceTotal - paid);
+  document.getElementById("etRemainingAmount").value = String(toWholeAmount(remaining));
+
+  let tempPaid = paid;
+  cardsGiftAmount = 0;
+  giftBreakdownByCard.clear();
+
+  for (let i = 0; i < configuredCardModels.length; i++) {
+    const model = configuredCardModels[i];
+    const catVal = model.cardCategory;
+    const giftPerCard = model.giftValue;
+
+    let count = 0;
+    if (catVal > 0 && tempPaid >= catVal) {
+      count = Math.floor(tempPaid / catVal);
+      tempPaid = Number((tempPaid - (count * catVal)).toFixed(4));
+      if (tempPaid < 0) tempPaid = 0;
+    }
+
+    cardCounts[i] = count;
+    const cardGiftTotal = count > 0 ? Math.round(count * giftPerCard) : 0;
+    cardsGiftAmount += cardGiftTotal;
+    giftBreakdownByCard.set(catVal, cardGiftTotal);
+
+    const rowEl = document.getElementById(`cardRow_${i}`);
+    if (rowEl) {
+      rowEl.className = count > 0 ? "card-stat-row active" : "card-stat-row";
+      rowEl.textContent =
+        `كرت فئة ${toWholeAmount(catVal)} ${getCurrencyLabel()}: ${count}` +
+        (count > 0 ? ` (هدية كروت: ${cardGiftTotal})` : ` (هدية الكرت: ${toWholeAmount(giftPerCard)})`);
+    }
+  }
+
+  calculatedTotalGifts = cardsGiftAmount + priceDifferenceGifts;
+  document.getElementById("etTotalGifts").value = String(toWholeAmount(calculatedTotalGifts));
+  updateDiffGiftHintText();
+}
+
+function determinePaymentType(paid, remaining) {
+  if (paid > 0 && remaining <= 0) return "نقدا";
+  if (paid > 0 && remaining > 0) return "نقدا + دين";
+  return "دين";
+}
+
+function buildCardsAndGiftsSummary() {
+  const parts = [];
+  for (let i = 0; i < configuredCardModels.length; i++) {
+    const cnt = cardCounts[i] || 0;
+    if (cnt > 0) {
+      const catVal = configuredCardModels[i].cardCategory;
+      const gTotal = giftBreakdownByCard.get(catVal) || 0;
+      parts.push(`فئة ${toWholeAmount(catVal)}: عدد ${cnt} | هدية ${toWholeAmount(gTotal)}`);
+    }
+  }
+  if (priceDifferenceGifts > 0) {
+    parts.push(`هدية فرق السعر الرسمي: ${toWholeAmount(priceDifferenceGifts)} ${getCurrencyLabel()}`);
+  }
+  return parts.length > 0 ? parts.join("؛ ") : "لا توجد كروت موزعة";
+}
+
+/* ================= حفظ الفاتورة وتحديث المخزون والعملاء ================= */
+async function confirmAndSaveInvoice() {
+  const rawCustomer = (document.getElementById("actvCustomer").value || "").trim();
+  const customerName = rawCustomer || "عميل نقدي";
+
+  recomputeOfficialTotalAndPriceDifferenceGifts();
+  calculatePaymentAndCards();
+
+  const rawPaid = normalizeDigits(document.getElementById("etPaidAmount").value || "0");
+  let paid = parseFloat(rawPaid);
+  if (!Number.isFinite(paid) || paid < 0) paid = 0;
+
+  const invNo = (document.getElementById("etInvoiceNo").value || "1").trim();
+  const invDate = (document.getElementById("etDate").value || getTodayISO()).trim();
+
+  let totalOfficialCalc = 0;
+  const soldItemsSummary = [];
+
+  parsedItems.forEach(item => {
+    const resolved = resolveProductPricingFromDb(item);
+    const officialUnit = resolved.officialPrice;
+    const subTotalOfficial = officialUnit * item.qty;
+    totalOfficialCalc += subTotalOfficial;
+
+    // خصم الكمية من المخزون
+    const prod = (db.products || []).find(p => Number(p.id) === Number(item.productId))
+      || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.productName));
+    if (prod) {
+      prod.quantity = Math.max(0, Number(prod.quantity || 0) - Number(item.qty || 0));
+    }
+
+    soldItemsSummary.push({
+      productId: item.productId,
+      productName: item.productName,
+      category: item.category,
+      qty: item.qty,
+      officialUnitPrice: officialUnit,
+      subTotalOfficial
+    });
+  });
+
+  const finalOfficialTotal = totalOfficialCalc > 0 ? totalOfficialCalc : invoiceTotal;
+  const finalRemaining = Math.max(0, finalOfficialTotal - paid);
+  const paymentType = determinePaymentType(paid, finalRemaining);
+  const cardsSummary = buildCardsAndGiftsSummary();
+
+  // تحديث سجل العميل وأرصدته
+  let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(customerName));
+  if (!custObj) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    custObj = {
+      id: nextId,
+      name: customerName,
+      phone: "",
+      previous_debt: 0,
+      previous_gifts: 0,
+      balance: 0,
+      gifts_balance: 0,
+      date: invDate
+    };
+    db.customers.push(custObj);
+  }
+  custObj.balance = Math.max(0, Number(custObj.balance || 0) + finalRemaining);
+  custObj.gifts_balance = Math.max(0, Number(custObj.gifts_balance || 0) + calculatedTotalGifts);
+
+  const saleRecord = {
+    id: invNo,
+    invoiceNo: invNo,
+    invoice_no: invNo,
+    date: invDate,
+    customer: customerName,
+    customer_name: customerName,
+    paymentType,
+    total: finalOfficialTotal,
+    total_amount: finalOfficialTotal,
+    paid,
+    paid_amount: paid,
+    remaining: finalRemaining,
+    remaining_amount: finalRemaining,
+    cardsGiftAmount,
+    priceDifferenceGifts,
+    totalGifts: calculatedTotalGifts,
+    cardsSummary,
+    items: soldItemsSummary
+  };
+
+  db.sales.push(saleRecord);
+  db.customerAccounts.push({
+    customer_name: customerName,
+    invoice_no: `فاتورة مبيعات #${invNo}`,
+    amount: finalOfficialTotal,
+    paid,
+    remaining: finalRemaining,
+    gifts: calculatedTotalGifts,
+    type: "فاتورة مبيعات",
+    date: invDate
+  });
+
+  // مسح المسودة المؤقتة بعد تأكيد الحفظ
+  localStorage.removeItem(DRAFT_SALES_KEY);
+  delete db.pendingSalesDraft;
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  lastSavedInvoiceSnapshot = saleRecord;
+  refreshCustomerBalanceSummary(customerName);
+  showToast(`تم حفظ الفاتورة رقم (${invNo}) باسم (${customerName}) محلياً...`);
+  await pushToCloud(false);
+
+  openPostInvoiceModal(saleRecord);
+}
+
+/* ================= تصدير الفاتورة كملف PDF منظم (بدون سعر البيع الحقيقي) ================= */
+function buildPdfInvoiceHtml(inv) {
+  const rowsHtml = (inv.items || []).map((it, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${it.productName}</td>
+      <td>${it.qty}</td>
+      <td>${formatMoney(it.officialUnitPrice)}</td>
+      <td>${formatMoney(it.subTotalOfficial)}</td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="pdf-header">
+      <div>
+        <h2>${db.store?.name || "جمال الوافي سوفت"}</h2>
+        <div style="font-size:12px; color:#475569;">فاتورة مبيعات رسمية</div>
+      </div>
+      <div style="text-align:left; font-size:12.5px; font-weight:700;">
+        <div>رقم الفاتورة: #${inv.invoiceNo}</div>
+        <div>التاريخ: ${inv.date}</div>
+      </div>
+    </div>
+
+    <div class="pdf-meta">
+      <div><strong>اسم العميل:</strong> ${inv.customer}</div>
+      <div><strong>نوع الدفع:</strong> ${inv.paymentType}</div>
+      <div><strong>الديون السابقة للعميل:</strong> ${formatMoney(getCustomerTotalBalance(inv.customer))}</div>
+      <div><strong>رصيد الهدايا للعميل:</strong> ${formatMoney(getCustomerTotalGifts(inv.customer))}</div>
+    </div>
+
+    <table class="pdf-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الصنف</th>
+          <th>الكمية</th>
+          <th>السعر الرسمي</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml || `<tr><td colspan="5">لا توجد أصناف</td></tr>`}
+      </tbody>
+    </table>
+
+    <div class="pdf-summary">
+      <div><strong>إجمالي الفاتورة:</strong> ${formatMoney(inv.total)}</div>
+      <div><strong>المبلغ المدفوع:</strong> ${formatMoney(inv.paid)}</div>
+      <div><strong>المبلغ المتبقي (دين):</strong> ${formatMoney(inv.remaining)}</div>
+      <div><strong>الكروت والهدايا:</strong> ${inv.cardsSummary}</div>
+      <div><strong>إجمالي الهدايا المضافة:</strong> ${formatMoney(inv.totalGifts)}</div>
+    </div>
+  `;
+}
+
+function exportInvoiceAsPdf() {
+  if (!lastSavedInvoiceSnapshot) return;
+  const sheet = document.getElementById("pdfInvoiceSheet");
+  sheet.innerHTML = buildPdfInvoiceHtml(lastSavedInvoiceSnapshot);
+  window.print();
+}
+
+function sendInvoiceViaWhatsApp() {
+  if (!lastSavedInvoiceSnapshot) return;
+  const inv = lastSavedInvoiceSnapshot;
+  const lines = (inv.items || []).map((it, i) =>
+    `${i + 1}. ${it.productName} | كمية: ${it.qty} | سعر: ${toWholeAmount(it.officialUnitPrice)} | إجمالي: ${toWholeAmount(it.subTotalOfficial)}`
+  ).join("\n");
+
+  const msg =
+    `*فاتورة مبيعات رقم: ${inv.invoiceNo}*\n` +
+    `التاريخ: ${inv.date}\n` +
+    `العميل: ${inv.customer} (${inv.paymentType})\n` +
+    `------------------\n` +
+    `${lines}\n` +
+    `------------------\n` +
+    `إجمالي الفاتورة: ${formatMoney(inv.total)}\n` +
+    `المدفوع: ${formatMoney(inv.paid)}\n` +
+    `المتبقي (دين): ${formatMoney(inv.remaining)}\n` +
+    `الكروت والهدايا: ${inv.cardsSummary}\n` +
+    `إجمالي الهدايا: ${formatMoney(inv.totalGifts)}`;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(inv.customer));
+  const phoneDigits = String(custObj?.phone || "").replace(/\D/g, "");
+  const url = phoneDigits
+    ? `https://api.whatsapp.com/send?phone=${phoneDigits}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+  window.open(url, "_blank", "noopener");
+}
+
+function openPostInvoiceModal(inv) {
+  document.getElementById("postInvoiceTitle").textContent = `تم حفظ الفاتورة رقم (${inv.invoiceNo})`;
+  document.getElementById("postInvoiceDesc").textContent =
+    `العميل: ${inv.customer} | الإجمالي: ${formatMoney(inv.total)} | الهدايا: ${formatMoney(inv.totalGifts)}`;
+  document.getElementById("postInvoiceModal").style.display = "flex";
+}
+
+function finishAndReturnSales() {
+  document.getElementById("postInvoiceModal").style.display = "none";
+  window.location.href = "./sales.html";
+}
+
+/* ================= نوافذ إضافة عميل وضبط فرق السعر ================= */
+function openAddCustomerModal() {
+  document.getElementById("newCustName").value = (document.getElementById("actvCustomer").value || "").trim();
+  document.getElementById("newCustPhone").value = "";
+  document.getElementById("newCustPrevDebt").value = "0";
+  document.getElementById("newCustPrevGifts").value = "0";
+  document.getElementById("addCustomerModal").style.display = "flex";
+  document.getElementById("newCustName").focus();
+}
+
+function closeAddCustomerModal() {
+  document.getElementById("addCustomerModal").style.display = "none";
+}
+
+async function saveNewCustomer() {
+  const name = (document.getElementById("newCustName").value || "").trim();
+  const phone = (document.getElementById("newCustPhone").value || "").trim();
+  const rawPrevDebt = parseFloat(normalizeDigits(document.getElementById("newCustPrevDebt").value || "0"));
+  const rawPrevGifts = parseFloat(normalizeDigits(document.getElementById("newCustPrevGifts").value || "0"));
+
+  const prevDebt = Number.isFinite(rawPrevDebt) && rawPrevDebt > 0 ? rawPrevDebt : 0;
+  const prevGifts = Number.isFinite(rawPrevGifts) && rawPrevGifts > 0 ? rawPrevGifts : 0;
+
+  if (!name) {
+    showToast("أدخل اسم العميل أولاً");
+    return;
+  }
+
+  const invDate = (document.getElementById("etDate").value || getTodayISO()).trim();
+  let existing = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(name));
+
+  if (!existing) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    existing = {
+      id: nextId,
+      name,
+      phone,
+      previous_debt: prevDebt,
+      previous_gifts: prevGifts,
+      balance: prevDebt,
+      gifts_balance: prevGifts,
+      date: invDate
+    };
+    db.customers.push(existing);
+  } else {
+    if (phone) existing.phone = phone;
+    if (prevDebt > 0) {
+      existing.previous_debt = Number(existing.previous_debt || 0) + prevDebt;
+      existing.balance = Number(existing.balance || 0) + prevDebt;
+    }
+    if (prevGifts > 0) {
+      existing.previous_gifts = Number(existing.previous_gifts || 0) + prevGifts;
+      existing.gifts_balance = Number(existing.gifts_balance || 0) + prevGifts;
+    }
+  }
+
+  if (prevDebt > 0 || prevGifts > 0) {
+    db.customerAccounts.push({
+      customer_name: existing.name,
+      invoice_no: "رصيد افتتاحي سابق",
+      amount: prevDebt,
+      paid: 0,
+      remaining: prevDebt,
+      gifts: prevGifts,
+      type: "رصيد سابق",
+      date: invDate
+    });
+  }
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  closeAddCustomerModal();
+
+  document.getElementById("actvCustomer").value = existing.name;
+  refreshCustomerBalanceSummary(existing.name);
+  const paidEl = document.getElementById("etPaidAmount");
+  paidEl.focus();
+  paidEl.select();
+  showToast(`تم تسجيل العميل (${existing.name}) وحفظ بياناته محلياً...`);
+  await pushToCloud(false);
+}
+
+function openPriceDiffGiftModal() {
+  document.getElementById("cbDiffGiftEnabled").checked = isStoreGiftEnabled();
+  document.getElementById("etDiffGiftPercent").value = String(getStoreGiftPercent());
+  document.getElementById("priceDiffModal").style.display = "flex";
+}
+
+function closePriceDiffGiftModal() {
+  document.getElementById("priceDiffModal").style.display = "none";
+}
+
+async function savePriceDiffGiftConfig() {
+  const enabled = document.getElementById("cbDiffGiftEnabled").checked;
+  const rawPct = parseFloat(normalizeDigits(document.getElementById("etDiffGiftPercent").value || "0"));
+  const pct = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, rawPct)) : 0;
+
+  db.storeGiftSettings = { enabled, percent: pct };
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  closePriceDiffGiftModal();
+  recomputeOfficialTotalAndPriceDifferenceGifts();
+  calculatePaymentAndCards();
+  showToast("تم حفظ ضبط هدية فرق السعر بشكل دائم");
+  await pushToCloud(false);
+}
+
+function goBackToSales() {
+  window.location.href = "./sales.html";
+}
+
+function bindEvents() {
+  const custInput = document.getElementById("actvCustomer");
+  const custDrop = document.getElementById("customerDropdown");
+  const paidInput = document.getElementById("etPaidAmount");
+
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    refreshCustomerBalanceSummary(custInput.value);
+  });
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+  custInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      custDrop.style.display = "none";
+      refreshCustomerBalanceSummary(custInput.value);
+      paidInput.focus();
+      paidInput.select();
+    }
+  });
+
+  paidInput.addEventListener("input", calculatePaymentAndCards);
+  paidInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      calculatePaymentAndCards();
+      confirmAndSaveInvoice();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("customerSearchBox").contains(e.target)) {
+      custDrop.style.display = "none";
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initCheckoutPage() {
+  loadGiftCardConfig();
+  loadPendingDraft();
+  refreshCustomerBalanceSummary("");
+  recomputeOfficialTotalAndPriceDifferenceGifts();
+  calculatePaymentAndCards();
+  bindEvents();
+  document.getElementById("actvCustomer").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
