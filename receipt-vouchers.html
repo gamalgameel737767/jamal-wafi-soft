@@ -1,0 +1,1019 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سند قبض — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --primary-dark: #093256;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #E6F5F5;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --purple: #8C2387;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-home-top {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.08);
+    margin-bottom: 14px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 580px) {
+    .row-2, .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-lbl {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .field-lbl.sm {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+
+  input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 10px;
+    outline: none;
+  }
+
+  input.compact-h {
+    height: 42px;
+    font-size: 14px;
+  }
+
+  input:focus {
+    border-color: var(--header-blue);
+    box-shadow: inset 0 0 0 1px var(--header-blue);
+  }
+
+  input[disabled], input[readonly] {
+    background: #F5F5F5;
+    color: var(--ink);
+    cursor: default;
+  }
+
+  input.rem-box[disabled] {
+    color: #B71C1C;
+  }
+
+  .group-box {
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-blue);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e0f2fe;
+    color: var(--header-blue);
+  }
+
+  .customer-info-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .gifts-text {
+    color: var(--purple);
+  }
+
+  .last-receipt-text {
+    color: var(--teal-dark);
+  }
+
+  .quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid #99f6e4;
+    background: #f0fdfa;
+    color: #0f766e;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .chip-btn:hover {
+    background: #ccfbf1;
+  }
+
+  .chip-btn.full-pay {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #0369a1;
+  }
+
+  .chip-btn.full-pay:hover {
+    background: #bae6fd;
+  }
+
+  .overpay-alert {
+    display: none;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 4px solid #d97706;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 0.8fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .btn-action {
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-save { background: var(--success); }
+  .btn-save:hover { background: #218838; }
+  .btn-pdf { background: var(--header-blue); }
+  .btn-pdf:hover { background: #00527a; }
+  .btn-close { background: var(--danger); }
+  .btn-close:hover { background: #b91c1c; }
+
+  .history-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--header-blue);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 9px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    background: #e6f4fa;
+    color: var(--primary-dark);
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  @media print {
+    .top-header, .no-print, .quick-bar, .overpay-alert { display: none !important; }
+    body { background: #ffffff; }
+    .panel-card { box-shadow: none; border-color: #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>سند قبض</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="attemptExit('./index_8.html')">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="panel-card">
+    <!-- رقم السند + التاريخ -->
+    <div class="row-2">
+      <div>
+        <div class="field-lbl sm">رقم السند</div>
+        <input type="text" id="etVoucherNo" class="compact-h" disabled />
+      </div>
+      <div>
+        <div class="field-lbl sm">التاريخ</div>
+        <input type="date" id="etDate" class="compact-h" />
+      </div>
+    </div>
+
+    <!-- اسم العميل (بحث ذكي) -->
+    <div class="group-box" id="customerSearchBox">
+      <div class="field-lbl">اسم العميل (بحث ذكي)</div>
+      <input type="text" id="actvCustomer" placeholder="ابحث أو اكتب اسم العميل" autocomplete="off" />
+      <div class="dropdown-list" id="customerDropdown"></div>
+      <div class="customer-info-strip">
+        <span class="gifts-text" id="tvCustomerGiftsInfo">رصيد هدايا العميل المتاحة: 0 ريال</span>
+        <span class="last-receipt-text" id="tvLastReceiptInfo"></span>
+      </div>
+    </div>
+
+    <!-- المبلغ المقبوض -->
+    <div class="group-box">
+      <div class="field-lbl">المبلغ المقبوض</div>
+      <input type="text" id="etAmount" inputmode="numeric" placeholder="0" />
+      <div class="quick-bar no-print">
+        <button type="button" class="chip-btn full-pay" onclick="fillFullDebtAmount()">سداد كامل الدين</button>
+        <button type="button" class="chip-btn" onclick="fillHalfDebtAmount()">سداد نصف الدين</button>
+      </div>
+    </div>
+
+    <!-- تنبيه إذا تجاوز المقبوض الدين الحالي -->
+    <div class="overpay-alert" id="overpayAlert"></div>
+
+    <!-- البيان / التفسير -->
+    <div class="group-box" style="margin-bottom:14px;">
+      <div class="field-lbl">البيان / التفسير</div>
+      <input type="text" id="etNotes" placeholder="مثال: سداد دفعة من الحساب" />
+      <div class="quick-bar no-print">
+        <button type="button" class="chip-btn" onclick="applyNotePreset('سداد دفعة من الحساب')">سداد دفعة من الحساب</button>
+        <button type="button" class="chip-btn" onclick="applyNotePreset('سداد كامل الحساب')">سداد كامل الحساب</button>
+        <button type="button" class="chip-btn" onclick="applyNotePreset('دفعة نقدية على الحساب')">دفعة نقدية على الحساب</button>
+      </div>
+    </div>
+
+    <!-- إجمالي المطلوب (الدين) + إجمالي المتبقي -->
+    <div class="row-2" style="margin-bottom:16px;">
+      <div>
+        <div class="field-lbl sm">إجمالي المطلوب (الدين)</div>
+        <input type="text" id="etTotalRequired" class="compact-h" value="0" disabled />
+      </div>
+      <div>
+        <div class="field-lbl sm">إجمالي المتبقي</div>
+        <input type="text" id="etRemainingBalance" class="compact-h rem-box" value="0" disabled />
+      </div>
+    </div>
+
+    <!-- أزرار الحفظ وتصدير PDF والإغلاق -->
+    <div class="actions-row no-print">
+      <button type="button" class="btn-action btn-save" id="btnSave" onclick="saveReceiptVoucherData()">حفظ</button>
+      <button type="button" class="btn-action btn-pdf" id="btnPrintPdf" onclick="printReceiptVoucherPdf()">تصدير / طباعة PDF</button>
+      <button type="button" class="btn-action btn-close" id="btnClose" onclick="attemptExit('./index_8.html')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- سجل سندات القبض -->
+  <div class="panel-card no-print">
+    <h2 class="history-title">سجل سندات القبض (<span id="receiptsCount">0</span>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>رقم السند</th>
+            <th>التاريخ</th>
+            <th>اسم العميل</th>
+            <th>المبلغ المقبوض</th>
+            <th>البيان</th>
+            <th>المتبقي من الدين</th>
+          </tr>
+        </thead>
+        <tbody id="receiptsHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    customers: [],
+    sales: [],
+    customerAccounts: [],
+    receiptVouchers: [],
+    vouchers: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
+      receiptVouchers: Array.isArray(parsed?.receiptVouchers) ? parsed.receiptVouchers : [],
+      vouchers: Array.isArray(parsed?.vouchers) ? parsed.vouchers : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let currentRequiredBalance = 0;
+let currentCustomerGifts = 0;
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function formatMoney(num) {
+  const n = Math.round(Number(num || 0));
+  return `${n.toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2900);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getNextReceiptVoucherNo() {
+  let maxNo = 0;
+  const list = [
+    ...(db.receiptVouchers || []),
+    ...(db.vouchers || []).filter(v => v?.type === "receipt")
+  ];
+  list.forEach(v => {
+    const raw = v.voucher_no ?? v.voucherNo ?? v.id ?? 0;
+    const n = parseInt(normalizeDigits(raw).replace(/\D/g, ""), 10);
+    if (!Number.isNaN(n) && n > maxNo) maxNo = n;
+  });
+  return Math.max(1, maxNo + 1);
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("تم الحفظ محلياً وسيتم الرفع عند توفر الإنترنت");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
+          receiptVouchers: Array.isArray(remote.receiptVouchers) ? remote.receiptVouchers : [],
+          vouchers: Array.isArray(remote.vouchers) ? remote.vouchers : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (!hasUnsavedInput()) {
+          document.getElementById("etVoucherNo").value = String(getNextReceiptVoucherNo());
+        }
+        fetchCustomerBalanceAndGifts();
+        renderReceiptsHistory();
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= البحث الذكي عن العملاء وحساب الدين والهدايا ================= */
+function getAllCustomerNamesSorted() {
+  const set = new Set();
+  (db.customers || []).forEach(c => {
+    if (c?.name && String(c.name).trim()) set.add(String(c.name).trim());
+  });
+  (db.sales || []).forEach(s => {
+    const n = s?.customer ?? s?.customer_name;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.customerAccounts || []).forEach(a => {
+    const n = a?.customer_name ?? a?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllCustomerNamesSorted().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(name => {
+    const debt = computeCustomerDebt(name);
+    return `<div class="dropdown-item" data-name="${name.replace(/"/g, "&quot;")}">${name} — (دين: ${formatMoney(debt)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("actvCustomer").value = el.dataset.name;
+      drop.style.display = "none";
+      fetchCustomerBalanceAndGifts();
+      const amtEl = document.getElementById("etAmount");
+      amtEl.focus();
+      amtEl.select();
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function computeCustomerDebt(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.balance !== undefined && custObj.balance !== null && !Number.isNaN(Number(custObj.balance))) {
+    return Math.max(0, Math.round(Number(custObj.balance)));
+  }
+
+  const prevDebt = Number(custObj?.previous_debt ?? 0);
+  const salesRem = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.remaining ?? inv.remaining_amount ?? 0), 0);
+
+  return Math.max(0, Math.round(prevDebt + salesRem));
+}
+
+function computeCustomerGifts(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.gifts_balance !== undefined && custObj.gifts_balance !== null && !Number.isNaN(Number(custObj.gifts_balance))) {
+    return Math.max(0, Math.round(Number(custObj.gifts_balance)));
+  }
+
+  const opening = Number(custObj?.previous_gifts ?? 0);
+  const fromSales = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0), 0);
+
+  return Math.max(0, Math.round(opening + fromSales));
+}
+
+function getLastReceiptForCustomer(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return null;
+  const list = db.receiptVouchers || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const r = list[i];
+    if (normalizeArabic(r.customer_name ?? r.customer) === target) return r;
+  }
+  return null;
+}
+
+function fetchCustomerBalanceAndGifts() {
+  const name = (document.getElementById("actvCustomer").value || "").trim();
+  const lastEl = document.getElementById("tvLastReceiptInfo");
+
+  if (!name) {
+    currentRequiredBalance = 0;
+    currentCustomerGifts = 0;
+    document.getElementById("etTotalRequired").value = "0";
+    document.getElementById("tvCustomerGiftsInfo").textContent = `رصيد هدايا العميل المتاحة: ${formatMoney(0)}`;
+    lastEl.textContent = "";
+    calculateRemainingBalance();
+    return;
+  }
+
+  currentRequiredBalance = computeCustomerDebt(name);
+  currentCustomerGifts = computeCustomerGifts(name);
+
+  document.getElementById("etTotalRequired").value = String(currentRequiredBalance);
+  document.getElementById("tvCustomerGiftsInfo").textContent =
+    `رصيد هدايا العميل المتاحة: ${formatMoney(currentCustomerGifts)}`;
+
+  const lastR = getLastReceiptForCustomer(name);
+  lastEl.textContent = lastR
+    ? `آخر قبض: ${formatMoney(lastR.amount)} بتاريخ ${lastR.date || "-"}`
+    : "لا توجد سندات قبض سابقة";
+
+  calculateRemainingBalance();
+}
+
+function calculateRemainingBalance() {
+  const raw = normalizeDigits(document.getElementById("etAmount").value || "").replace(/[^\d]/g, "");
+  const received = raw ? parseInt(raw, 10) : 0;
+  const remaining = Math.max(0, currentRequiredBalance - received);
+  document.getElementById("etRemainingBalance").value = String(remaining);
+
+  const alertEl = document.getElementById("overpayAlert");
+  if (received > currentRequiredBalance && received > 0) {
+    const extra = received - currentRequiredBalance;
+    alertEl.style.display = "block";
+    alertEl.textContent = `المبلغ المقبوض أكبر من إجمالي الدين المطلوب بزيادة (${formatMoney(extra)}) — سيتم تصفير الدين المتبقي عند الحفظ.`;
+  } else {
+    alertEl.style.display = "none";
+    alertEl.textContent = "";
+  }
+}
+
+function fillFullDebtAmount() {
+  document.getElementById("etAmount").value = String(currentRequiredBalance);
+  calculateRemainingBalance();
+  document.getElementById("etNotes").focus();
+}
+
+function fillHalfDebtAmount() {
+  const half = Math.max(0, Math.round(currentRequiredBalance / 2));
+  document.getElementById("etAmount").value = String(half);
+  calculateRemainingBalance();
+  document.getElementById("etNotes").focus();
+}
+
+function applyNotePreset(txt) {
+  document.getElementById("etNotes").value = txt;
+}
+
+/* ================= حفظ سند القبض وتحديث الدين والفواتير ================= */
+async function saveReceiptVoucherData() {
+  const customer = (document.getElementById("actvCustomer").value || "").trim();
+  const amountStr = normalizeDigits(document.getElementById("etAmount").value || "").replace(/[^\d]/g, "");
+  const notes = (document.getElementById("etNotes").value || "").trim();
+  const voucherNo = (document.getElementById("etVoucherNo").value || String(getNextReceiptVoucherNo())).trim();
+  let date = (document.getElementById("etDate").value || "").trim();
+
+  if (!date) {
+    date = getTodayISO();
+    document.getElementById("etDate").value = date;
+  }
+
+  if (!customer) {
+    showToast("الرجاء اختيار أو إدخال اسم العميل!");
+    document.getElementById("actvCustomer").focus();
+    return;
+  }
+
+  if (!amountStr) {
+    showToast("الرجاء إدخال المبلغ المقبوض!");
+    document.getElementById("etAmount").focus();
+    return;
+  }
+
+  const amount = parseInt(amountStr, 10);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showToast("المبلغ المقبوض يجب أن يكون أكبر من الصفر!");
+    document.getElementById("etAmount").focus();
+    return;
+  }
+
+  fetchCustomerBalanceAndGifts();
+  const totalReq = currentRequiredBalance;
+  const remaining = Math.max(0, totalReq - amount);
+
+  if (totalReq > 0 && amount > totalReq) {
+    const ok = confirm(
+      `المبلغ المقبوض (${formatMoney(amount)}) أكبر من إجمالي الدين المطلوب (${formatMoney(totalReq)}).\nهل تريد متابعة حفظ السند وتصفير الدين المتبقي؟`
+    );
+    if (!ok) {
+      document.getElementById("etAmount").focus();
+      document.getElementById("etAmount").select();
+      return;
+    }
+  }
+
+  const finalNotes = notes || "سداد دفعة من حساب العميل";
+  const target = normalizeArabic(customer);
+
+  // تحديث رصيد العميل في قاعدة البيانات
+  let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (!custObj) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    custObj = {
+      id: nextId,
+      name: customer,
+      phone: "",
+      previous_debt: 0,
+      previous_gifts: 0,
+      balance: remaining,
+      gifts_balance: currentCustomerGifts,
+      date
+    };
+    db.customers.push(custObj);
+  } else {
+    custObj.balance = remaining;
+  }
+
+  // خصم المبلغ المقبوض من الفواتير الآجلة ذات المتبقي بالترتيب
+  let toDeduct = amount;
+  (db.sales || []).forEach(inv => {
+    if (toDeduct <= 0) return;
+    if (normalizeArabic(inv.customer ?? inv.customer_name) === target) {
+      const rem = Math.max(0, Number(inv.remaining ?? inv.remaining_amount ?? 0));
+      if (rem > 0) {
+        const deduct = Math.min(rem, toDeduct);
+        const nextRem = Math.max(0, rem - deduct);
+        inv.remaining = nextRem;
+        inv.remaining_amount = nextRem;
+        inv.paid = Number(inv.paid ?? inv.paid_amount ?? 0) + deduct;
+        inv.paid_amount = inv.paid;
+        toDeduct -= deduct;
+      }
+    }
+  });
+
+  let createdBy = "النظام";
+  try {
+    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (sess && sess.name) createdBy = sess.name;
+  } catch (e) {}
+
+  const receiptRecord = {
+    id: voucherNo,
+    voucher_no: voucherNo,
+    customer_name: customer,
+    customer,
+    amount,
+    total_required: totalReq,
+    remaining_balance: remaining,
+    notes: finalNotes,
+    date,
+    createdBy
+  };
+
+  db.receiptVouchers.push(receiptRecord);
+  db.vouchers.push({
+    id: voucherNo,
+    type: "receipt",
+    party: customer,
+    amount,
+    notes: finalNotes,
+    date,
+    createdBy
+  });
+  db.customerAccounts.push({
+    customer_name: customer,
+    invoice_no: `سند قبض: ${voucherNo}`,
+    amount: -amount,
+    remaining,
+    type: `سند قبض (${finalNotes})`,
+    date
+  });
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  renderReceiptsHistory();
+  showToast(
+    `تم حفظ سند القبض رقم (${voucherNo}) باسم العميل (${customer}) | المقبوض: ${formatMoney(amount)} | المتبقي: ${formatMoney(remaining)}`
+  );
+
+  // تهيئة النموذج لسند جديد
+  document.getElementById("actvCustomer").value = "";
+  document.getElementById("etAmount").value = "";
+  document.getElementById("etNotes").value = "";
+  document.getElementById("etVoucherNo").value = String(getNextReceiptVoucherNo());
+  fetchCustomerBalanceAndGifts();
+  document.getElementById("actvCustomer").focus();
+
+  await pushToCloud(false);
+}
+
+function printReceiptVoucherPdf() {
+  window.print();
+}
+
+function hasUnsavedInput() {
+  const c = (document.getElementById("actvCustomer").value || "").trim();
+  const a = normalizeDigits(document.getElementById("etAmount").value || "").replace(/[^\d]/g, "");
+  const n = (document.getElementById("etNotes").value || "").trim();
+  return Boolean(c || (a && parseInt(a, 10) > 0) || n);
+}
+
+function attemptExit(targetUrl) {
+  if (hasUnsavedInput()) {
+    const ok = confirm("توجد بيانات مدخلة في سند القبض لم تُحفظ بعد، هل تريد الإغلاق؟");
+    if (!ok) return;
+  }
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = targetUrl;
+}
+
+function renderReceiptsHistory() {
+  const list = Array.isArray(db.receiptVouchers) ? db.receiptVouchers : [];
+  document.getElementById("receiptsCount").textContent = list.length;
+  const tbody = document.getElementById("receiptsHistoryBody");
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b;">لا توجد سندات قبض مسجلة بعد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = [...list].reverse().map(r => `
+    <tr>
+      <td><strong>#${r.voucher_no ?? r.id}</strong></td>
+      <td>${r.date || "-"}</td>
+      <td><strong>${r.customer_name || r.customer || "-"}</strong></td>
+      <td style="color:#166534; font-weight:800;">${formatMoney(r.amount)}</td>
+      <td>${r.notes || "-"}</td>
+      <td style="color:#b91c1c; font-weight:800;">${formatMoney(r.remaining_balance ?? 0)}</td>
+    </tr>
+  `).join("");
+}
+
+function bindEvents() {
+  const custInput = document.getElementById("actvCustomer");
+  const custDrop = document.getElementById("customerDropdown");
+  const amtInput = document.getElementById("etAmount");
+  const notesInput = document.getElementById("etNotes");
+
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    fetchCustomerBalanceAndGifts();
+  });
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+  custInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      custDrop.style.display = "none";
+      fetchCustomerBalanceAndGifts();
+      amtInput.focus();
+      amtInput.select();
+    }
+  });
+
+  amtInput.addEventListener("input", () => {
+    const raw = amtInput.value;
+    const cleaned = normalizeDigits(raw).replace(/[^\d]/g, "");
+    if (cleaned !== raw) amtInput.value = cleaned;
+    calculateRemainingBalance();
+  });
+  amtInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      calculateRemainingBalance();
+      notesInput.focus();
+      notesInput.select();
+    }
+  });
+
+  notesInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveReceiptVoucherData();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("customerSearchBox").contains(e.target)) {
+      custDrop.style.display = "none";
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initReceiptVoucherPage() {
+  document.getElementById("etVoucherNo").value = String(getNextReceiptVoucherNo());
+  document.getElementById("etDate").value = getTodayISO();
+  fetchCustomerBalanceAndGifts();
+  renderReceiptsHistory();
+  bindEvents();
+  document.getElementById("actvCustomer").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
