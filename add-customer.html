@@ -1,0 +1,629 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تسجيل عميل جديد — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #E6F5F5;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --purple: #781E78;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-back-top {
+    background: #093256;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 14px 36px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+    margin-bottom: 14px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .row-2, .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-pink {
+    background: #B43296;
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input, select {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-blue);
+    box-shadow: inset 0 0 0 1px var(--header-blue);
+  }
+
+  .field-group {
+    margin-bottom: 10px;
+  }
+
+  .balances-box {
+    background: #FFFAEB;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .bal-lbl {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .bal-val-debt {
+    font-size: 14px;
+    font-weight: 800;
+    color: #B41E1E;
+  }
+
+  .bal-val-gift {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--purple);
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-save {
+    height: 48px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .btn-cancel {
+    height: 48px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .table-card-header {
+    background: #37474F;
+    color: #ffffff;
+    text-align: center;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #ffffff;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+  }
+
+  th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>تسجيل عميل جديد</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-back-top" onclick="goBackHome()">رجوع للوحة التحكم</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="panel-card">
+    <div class="field-group">
+      <div class="lbl-teal">اسم العميل</div>
+      <input type="text" id="custName" placeholder="أدخل اسم العميل..." autocomplete="off" />
+    </div>
+
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">رقم الهاتف (اختياري)</div>
+        <input type="text" id="custPhone" inputmode="tel" placeholder="مثال: 777000000" />
+      </div>
+      <div>
+        <div class="lbl-teal">تاريخ التسجيل</div>
+        <input type="date" id="custDate" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <div class="lbl-teal">ديون سابقة للعميل (إن وجد)</div>
+        <input type="text" id="custPrevDebt" inputmode="decimal" value="0" placeholder="0" />
+      </div>
+      <div>
+        <div class="lbl-pink">مبلغ الهدايا السابقة للعميل (إن وجد)</div>
+        <input type="text" id="custPrevGifts" inputmode="decimal" value="0" placeholder="0" />
+      </div>
+    </div>
+
+    <div class="balances-box">
+      <div>
+        <div class="bal-lbl" style="color:#B41E1E;">إجمالي ديون العملاء المسجلين</div>
+        <div class="bal-val-debt" id="summaryTotalDebts">0 ريال</div>
+      </div>
+      <div>
+        <div class="bal-lbl" style="color:var(--purple);">إجمالي هدايا العملاء المسجلين</div>
+        <div class="bal-val-gift" id="summaryTotalGifts">0 ريال</div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="btn btn-save" onclick="saveCustomerRecord()">حفظ العميل ومزامنته</button>
+      <button type="button" class="btn btn-cancel" onclick="clearCustomerForm()">تفريغ الحقول</button>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="field-group">
+      <div class="lbl-teal">بحث سريع في العملاء المسجلين</div>
+      <input type="text" id="searchCustomerInput" placeholder="ابحث باسم العميل أو رقم الهاتف..." oninput="renderCustomersTable()" />
+    </div>
+
+    <div class="table-card-header">سجل العملاء وأرصدتهم</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم العميل</th>
+            <th>رقم الهاتف</th>
+            <th>الديون السابقة / الحالية</th>
+            <th>الهدايا السابقة / الحالية</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody id="customersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    customers: [],
+    sales: [],
+    customerAccounts: [],
+    giftCardModels: [],
+    storeGiftSettings: { enabled: false, percent: 0 }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
+      giftCardModels: Array.isArray(parsed?.giftCardModels) ? parsed.giftCardModels : [],
+      storeGiftSettings: { ...def.storeGiftSettings, ...(parsed?.storeGiftSettings || {}) }
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function formatMoney(amount) {
+  return `${Math.round(Number(amount || 0)).toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
+          giftCardModels: Array.isArray(remote.giftCardModels) ? remote.giftCardModels : [],
+          storeGiftSettings: { ...def.storeGiftSettings, ...(remote.storeGiftSettings || {}) }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderCustomersTable();
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function clearCustomerForm() {
+  document.getElementById("custName").value = "";
+  document.getElementById("custPhone").value = "";
+  document.getElementById("custDate").value = getTodayISO();
+  document.getElementById("custPrevDebt").value = "0";
+  document.getElementById("custPrevGifts").value = "0";
+  document.getElementById("custName").focus();
+}
+
+async function saveCustomerRecord() {
+  const name = (document.getElementById("custName").value || "").trim();
+  const phone = (document.getElementById("custPhone").value || "").trim();
+  const date = (document.getElementById("custDate").value || getTodayISO()).trim();
+  const rawDebt = parseFloat(normalizeDigits(document.getElementById("custPrevDebt").value || "0"));
+  const rawGifts = parseFloat(normalizeDigits(document.getElementById("custPrevGifts").value || "0"));
+
+  const prevDebt = Number.isFinite(rawDebt) && rawDebt > 0 ? rawDebt : 0;
+  const prevGifts = Number.isFinite(rawGifts) && rawGifts > 0 ? rawGifts : 0;
+
+  if (!name) {
+    showToast("أدخل اسم العميل أولاً");
+    document.getElementById("custName").focus();
+    return;
+  }
+
+  let existing = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(name));
+  if (!existing) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    existing = {
+      id: nextId,
+      name,
+      phone,
+      previous_debt: prevDebt,
+      previous_gifts: prevGifts,
+      balance: prevDebt,
+      gifts_balance: prevGifts,
+      date
+    };
+    db.customers.push(existing);
+  } else {
+    if (phone) existing.phone = phone;
+    if (prevDebt > 0) {
+      existing.previous_debt = Number(existing.previous_debt || 0) + prevDebt;
+      existing.balance = Number(existing.balance || 0) + prevDebt;
+    }
+    if (prevGifts > 0) {
+      existing.previous_gifts = Number(existing.previous_gifts || 0) + prevGifts;
+      existing.gifts_balance = Number(existing.gifts_balance || 0) + prevGifts;
+    }
+    if (date) existing.date = date;
+  }
+
+  if (prevDebt > 0 || prevGifts > 0) {
+    db.customerAccounts.push({
+      customer_name: existing.name,
+      invoice_no: "رصيد افتتاحي سابق",
+      amount: prevDebt,
+      paid: 0,
+      remaining: prevDebt,
+      gifts: prevGifts,
+      type: "رصيد سابق",
+      date
+    });
+  }
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  renderCustomersTable();
+  clearCustomerForm();
+  showToast(`تم حفظ العميل (${existing.name}) محلياً...`);
+  await pushToCloud(false);
+}
+
+function renderCustomersTable() {
+  const q = normalizeArabic(document.getElementById("searchCustomerInput")?.value || "");
+  const list = (db.customers || []).filter(c => {
+    if (!q) return true;
+    return normalizeArabic(c.name).includes(q) || normalizeArabic(c.phone).includes(q);
+  });
+
+  let sumDebts = 0;
+  let sumGifts = 0;
+  (db.customers || []).forEach(c => {
+    sumDebts += Number(c.balance ?? c.previous_debt ?? 0);
+    sumGifts += Number(c.gifts_balance ?? c.previous_gifts ?? 0);
+  });
+
+  document.getElementById("summaryTotalDebts").textContent = formatMoney(sumDebts);
+  document.getElementById("summaryTotalGifts").textContent = formatMoney(sumGifts);
+
+  const tbody = document.getElementById("customersTableBody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b;">لا توجد بيانات عملاء مطابقة</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((c, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${c.name || ""}</strong></td>
+      <td>${c.phone || "-"}</td>
+      <td style="color:#B71C1C; font-weight:800;">${formatMoney(c.balance ?? c.previous_debt ?? 0)}</td>
+      <td style="color:#781E78; font-weight:800;">${formatMoney(c.gifts_balance ?? c.previous_gifts ?? 0)}</td>
+      <td>${c.date || "-"}</td>
+    </tr>
+  `).join("");
+}
+
+function goBackHome() {
+  window.location.href = "./index_8.html";
+}
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud();
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(async function initPage() {
+  document.getElementById("custDate").value = getTodayISO();
+  renderCustomersTable();
+  document.getElementById("custName").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
