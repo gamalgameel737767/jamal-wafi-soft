@@ -1,0 +1,1554 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>فواتير مرتجع مبيعات — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --primary-dark: #093256;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #E8F6F6;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --purple: #781E78;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-home-top {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+    margin-bottom: 14px;
+  }
+
+  .row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .selected-row {
+    display: grid;
+    grid-template-columns: 0.75fr 1.8fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .row-3, .row-2, .selected-row, .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-blue {
+    background: var(--header-blue);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-danger {
+    background: #af2828;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-green {
+    background: #196e4b;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input.standalone, select.standalone {
+    border-top: 1.5px solid var(--border);
+    border-radius: 6px;
+  }
+
+  input[readonly], input[disabled] {
+    background: #f5f5f5;
+    color: var(--ink);
+  }
+
+  input.readonly-green {
+    background: #e6f5e6;
+    color: #14532d;
+  }
+
+  input.refund-highlight {
+    background: #e6fcef;
+    color: #14532d;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-blue);
+    box-shadow: inset 0 0 0 1px var(--header-blue);
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-blue);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e0f2fe;
+    color: var(--header-blue);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-add {
+    width: 100%;
+    height: 42px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .btn-add:hover {
+    background: #218838;
+  }
+
+  .gift-settlement-box {
+    background: #fcf0fc;
+    border: 1px solid #d896cf;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .gift-settlement-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--purple);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .gift-line {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+    margin: 3px 0;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 10px;
+  }
+
+  .btn-confirm {
+    height: 46px;
+    background: var(--header-blue);
+    color: #ffffff;
+    font-size: 14.5px;
+  }
+
+  .btn-cancel {
+    height: 46px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 14.5px;
+  }
+
+  .table-header-bar {
+    background: #37474F;
+    color: #ffffff;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1.5px solid #cfd8dc;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    background: #ffffff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    background: #dce8ee;
+    color: var(--primary-dark);
+    font-weight: 800;
+  }
+
+  tbody tr:hover {
+    background: #f0fdfa;
+    cursor: pointer;
+  }
+
+  .table-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-box h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--header-blue);
+  }
+
+  .post-actions-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  #pdfReturnSheet {
+    display: none;
+  }
+
+  @media print {
+    body > *:not(#pdfReturnSheet) {
+      display: none !important;
+    }
+
+    #pdfReturnSheet {
+      display: block !important;
+      background: #ffffff;
+      color: #111827;
+      padding: 18px;
+      direction: rtl;
+    }
+
+    .pdf-header {
+      border-bottom: 2px solid #006699;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pdf-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .pdf-table th, .pdf-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .pdf-table th {
+      background: #e2e8f0;
+    }
+
+    .pdf-summary {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>فواتير مرتجع مبيعات</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="main-grid">
+    <!-- لوحة التحكم اليمنى -->
+    <div class="panel-card" style="background:#f4fbfb;">
+      <!-- رقم المرتجع + التاريخ + فاتورة المبيعات (اختياري) -->
+      <div class="row-3">
+        <div>
+          <div class="lbl-teal">رقم فاتورة المرتجع</div>
+          <input type="text" id="txtReturnNo" disabled />
+        </div>
+        <div>
+          <div class="lbl-teal">تاريخ المرتجع</div>
+          <input type="text" id="txtDate" />
+        </div>
+        <div>
+          <div class="lbl-blue">فاتورة المبيعات (اختياري)</div>
+          <select id="cmbCustomerInvoices" onchange="onInvoiceSelectionChanged()">
+            <option value="">-- بدون ربط بفاتورة --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- بحث ذكي عن العميل -->
+      <div class="search-wrap" id="customerSearchBox">
+        <div class="lbl-teal">اسم العميل (بحث ذكي)</div>
+        <input type="text" id="txtCustomer" placeholder="ابحث أو اكتب اسم العميل" autocomplete="off" />
+        <div class="dropdown-list" id="customerDropdown"></div>
+      </div>
+
+      <!-- بحث سريع عن الصنف بالاسم أو الكود -->
+      <div class="search-wrap" id="productSearchBox">
+        <div class="lbl-blue">بحث سريع عن الصنف (بالكود أو الاسم)</div>
+        <input type="text" id="txtProductSearch" placeholder="اكتب كود أو اسم الصنف" autocomplete="off" />
+        <div class="dropdown-list" id="productDropdown"></div>
+      </div>
+
+      <!-- كود الصنف + اسم الصنف -->
+      <div class="selected-row">
+        <input type="text" id="txtProductId" class="standalone" placeholder="كود الصنف" inputmode="numeric" />
+        <input type="text" id="txtProductName" class="standalone readonly-green" placeholder="اسم الصنف" readonly />
+      </div>
+
+      <!-- سعر البيع الرسمي + الكمية المرتجعة + قيمة الصنف المرتجع -->
+      <div class="row-3">
+        <div>
+          <div class="lbl-teal">سعر البيع الرسمي</div>
+          <input type="text" id="txtUnitPrice" class="readonly-green" value="0" readonly />
+        </div>
+        <div>
+          <div class="lbl-teal">الكمية المرتجعة</div>
+          <input type="text" id="txtQuantity" inputmode="numeric" value="1" />
+        </div>
+        <div>
+          <div class="lbl-teal">قيمة الصنف المرتجع</div>
+          <input type="text" id="txtItemSubTotal" class="readonly-green" value="0" readonly />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-add" onclick="addItemToReturnTable()">إضافة الصنف إلى المرتجع</button>
+
+      <!-- ملخص المرتجع والديون والاسترداد النقدي -->
+      <div class="row-3">
+        <div>
+          <div class="lbl-teal">إجمالي المرتجع</div>
+          <input type="text" id="txtReturnTotal" value="0" disabled />
+        </div>
+        <div>
+          <div class="lbl-danger">دين العميل الحالي</div>
+          <input type="text" id="txtCustomerDebt" value="0" disabled />
+        </div>
+        <div>
+          <div class="lbl-teal">المخصوم من الدين</div>
+          <input type="text" id="txtDebtDeducted" value="0" disabled />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <div class="lbl-teal">المتبقي من الدين</div>
+          <input type="text" id="txtRemainingDebt" value="0" disabled />
+        </div>
+        <div>
+          <div class="lbl-green">مستحق إرجاع نقدي للعميل</div>
+          <input type="text" id="txtCashRefund" class="refund-highlight" value="0" disabled />
+        </div>
+      </div>
+
+      <!-- صندوق تسوية الهدايا تلقائياً -->
+      <div class="gift-settlement-box">
+        <div class="gift-settlement-title">تسوية هدايا العميل تلقائياً</div>
+        <div class="gift-line" style="color:var(--purple);" id="lblCurrentGifts">رصيد الهدايا الحالي: 0 ريال</div>
+        <div class="gift-line" style="color:#aa2323;" id="lblDeductedGifts">الهدايا المخصومة بسبب المرتجع: 0 ريال</div>
+        <div class="gift-line" style="color:#006e50;" id="lblRemainingGifts">رصيد الهدايا المتبقي للعميل: 0 ريال</div>
+      </div>
+
+      <!-- أزرار الحفظ والإغلاق -->
+      <div class="actions-row">
+        <button type="button" class="btn btn-confirm" onclick="confirmAndSaveSalesReturn()">تأكيد وحفظ المرتجع</button>
+        <button type="button" class="btn btn-cancel" onclick="goHome()">إلغاء / رجوع</button>
+      </div>
+    </div>
+
+    <!-- جدول الأصناف المرتجعة -->
+    <div class="panel-card">
+      <div class="table-header-bar" id="tblReturnHeader">أصناف المرتجع (0)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>كود الصنف</th>
+              <th>اسم الصنف</th>
+              <th>سعر البيع الرسمي</th>
+              <th>الكمية المرتجعة</th>
+              <th>الإجمالي</th>
+              <th>تاريخ الانتهاء</th>
+            </tr>
+          </thead>
+          <tbody id="returnTableBody">
+            <tr>
+              <td colspan="7" style="padding:18px; color:#64748b;">لا توجد أصناف مضافة في فاتورة المرتجع بعد</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-hint">انقر على أي صنف في الجدول لتعديل كميته المرتجعة أو حذفه من المرتجع</div>
+    </div>
+  </div>
+</main>
+
+<!-- ورقة طباعة / تصدير PDF للمرتجع -->
+<section id="pdfReturnSheet"></section>
+
+<!-- نافذة خيارات ما بعد حفظ المرتجع -->
+<div class="modal-backdrop" id="postReturnModal">
+  <div class="modal-box">
+    <h3 id="postReturnTitle">تم حفظ مرتجع المبيعات</h3>
+    <p id="postReturnDesc" style="margin:0 0 10px; font-size:13px; color:#334155; font-weight:700;"></p>
+    <div class="post-actions-grid">
+      <button type="button" class="btn btn-confirm" style="height:42px; font-size:13.5px;" onclick="exportReturnAsPdf()">تصدير سند المرتجع كملف PDF</button>
+      <button type="button" class="btn" style="height:42px; font-size:13.5px; background:#16a34a; color:#fff;" onclick="sendReturnViaWhatsApp()">إرسال ملخص المرتجع عبر واتساب</button>
+      <button type="button" class="btn" style="height:40px; font-size:13px; background:#475569; color:#fff;" onclick="finishAndGoHome()">إغلاق والعودة للرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const GIFT_CONFIG_KEY = "smart_store_gift_cards_config_v1";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const DEFAULT_CARD_VALUES = [100, 200, 500, 1000, 5000, 10000, 50000, 100000];
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    customers: [],
+    sales: [],
+    salesReturns: [],
+    customerAccounts: [],
+    giftCardModels: [],
+    storeGiftSettings: { enabled: false, percent: 0 }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      salesReturns: Array.isArray(parsed?.salesReturns) ? parsed.salesReturns : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
+      giftCardModels: Array.isArray(parsed?.giftCardModels) ? parsed.giftCardModels : [],
+      storeGiftSettings: { ...def.storeGiftSettings, ...(parsed?.storeGiftSettings || {}) }
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let returnItemsData = []; // { productId, name, qty, unitCost, actualPrice, officialPrice, subTotal, expiryDate }
+let selectedOriginalInvoiceNo = "";
+let originalInvoicePaidAmount = 0;
+let originalInvoiceTotalAmount = 0;
+let originalInvoiceGifts = 0;
+let originalInvoiceItemQuantities = new Map();
+let currentCustomerDebt = 0;
+let currentCustomerGifts = 0;
+let activeUnitCostHidden = 0;
+let activeActualPrice = 0;
+let activeOfficialPrice = 0;
+let activeExpiryDate = "";
+let lastSavedReturnSnapshot = null;
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  const c = (db.store?.currency || "ريال").trim();
+  return c || "ريال";
+}
+
+function toWholeAmount(amount) {
+  return Math.round(Number(amount || 0));
+}
+
+function formatMoney(amount) {
+  return `${toWholeAmount(amount).toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getNextSalesReturnNo() {
+  let maxNo = 0;
+  (db.salesReturns || []).forEach(r => {
+    const raw = r.returnNo ?? r.return_no ?? r.id ?? 0;
+    const n = parseInt(normalizeDigits(raw).replace(/\D/g, ""), 10);
+    if (!Number.isNaN(n) && n > maxNo) maxNo = n;
+  });
+  return Math.max(1, maxNo + 1);
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          salesReturns: Array.isArray(remote.salesReturns) ? remote.salesReturns : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
+          giftCardModels: Array.isArray(remote.giftCardModels) ? remote.giftCardModels : [],
+          storeGiftSettings: { ...def.storeGiftSettings, ...(remote.storeGiftSettings || {}) }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (!returnItemsData.length) {
+          document.getElementById("txtReturnNo").value = String(getNextSalesReturnNo());
+        }
+        onCustomerSelectionChanged();
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= العملاء والفواتير ================= */
+function getAllCustomerNamesSorted() {
+  const set = new Set();
+  (db.customers || []).forEach(c => {
+    if (c?.name && String(c.name).trim()) set.add(String(c.name).trim());
+  });
+  (db.sales || []).forEach(s => {
+    const n = s?.customer ?? s?.customer_name;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.customerAccounts || []).forEach(a => {
+    const n = a?.customer_name ?? a?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllCustomerNamesSorted().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(name => {
+    const debt = getCustomerRemainingDebt(name);
+    return `<div class="dropdown-item" data-name="${name.replace(/"/g, "&quot;")}">${name} — (دين: ${formatMoney(debt)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("txtCustomer").value = el.dataset.name;
+      drop.style.display = "none";
+      onCustomerSelectionChanged();
+      document.getElementById("txtProductSearch").focus();
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function getCustomerRemainingDebt(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.balance !== undefined && custObj.balance !== null && !Number.isNaN(Number(custObj.balance))) {
+    return Math.max(0, toWholeAmount(custObj.balance));
+  }
+  const sum = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((acc, inv) => acc + Number(inv.remaining ?? inv.remaining_amount ?? 0), 0);
+  return Math.max(0, toWholeAmount(sum));
+}
+
+function getCustomerTotalGifts(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.gifts_balance !== undefined && custObj.gifts_balance !== null && !Number.isNaN(Number(custObj.gifts_balance))) {
+    return Math.max(0, toWholeAmount(custObj.gifts_balance));
+  }
+  const openingGift = Number(custObj?.previous_gifts ?? 0);
+  const salesGifts = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((acc, inv) => acc + Number(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0), 0);
+  return Math.max(0, toWholeAmount(openingGift + salesGifts));
+}
+
+function resetInvoicesDropdown() {
+  const sel = document.getElementById("cmbCustomerInvoices");
+  sel.innerHTML = `<option value="">-- بدون ربط بفاتورة --</option>`;
+  selectedOriginalInvoiceNo = "";
+  originalInvoicePaidAmount = 0;
+  originalInvoiceTotalAmount = 0;
+  originalInvoiceGifts = 0;
+  originalInvoiceItemQuantities.clear();
+}
+
+function onCustomerSelectionChanged() {
+  const cust = (document.getElementById("txtCustomer").value || "").trim();
+  resetInvoicesDropdown();
+
+  if (cust) {
+    currentCustomerDebt = getCustomerRemainingDebt(cust);
+    currentCustomerGifts = getCustomerTotalGifts(cust);
+
+    const target = normalizeArabic(cust);
+    const invoices = (db.sales || []).filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target);
+    const sel = document.getElementById("cmbCustomerInvoices");
+    invoices.slice().reverse().forEach(inv => {
+      const invNo = String(inv.invoiceNo ?? inv.invoice_no ?? inv.id ?? "").trim();
+      if (!invNo) return;
+      const dt = String(inv.date || inv.invoice_date || "");
+      const tot = toWholeAmount(inv.total ?? inv.total_amount ?? 0);
+      const opt = document.createElement("option");
+      opt.value = invNo;
+      opt.textContent = `${invNo} (${dt} | ${tot})`;
+      sel.appendChild(opt);
+    });
+  } else {
+    currentCustomerDebt = 0;
+    currentCustomerGifts = 0;
+  }
+
+  recalculateAllReturnSettlements();
+}
+
+function onInvoiceSelectionChanged() {
+  originalInvoiceItemQuantities.clear();
+  selectedOriginalInvoiceNo = "";
+  originalInvoicePaidAmount = 0;
+  originalInvoiceTotalAmount = 0;
+  originalInvoiceGifts = 0;
+
+  const invNo = (document.getElementById("cmbCustomerInvoices").value || "").trim();
+  if (!invNo) {
+    recalculateAllReturnSettlements();
+    return;
+  }
+
+  selectedOriginalInvoiceNo = invNo;
+  const inv = (db.sales || []).find(s => String(s.invoiceNo ?? s.invoice_no ?? s.id ?? "").trim() === invNo);
+  if (inv) {
+    originalInvoiceTotalAmount = Math.max(0, toWholeAmount(inv.total ?? inv.total_amount ?? 0));
+    originalInvoicePaidAmount = Math.max(0, toWholeAmount(inv.paid ?? inv.paid_amount ?? 0));
+    originalInvoiceGifts = Math.max(0, toWholeAmount(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0));
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    items.forEach(it => {
+      const pid = Number(it.productId ?? it.product_id ?? 0);
+      const q = Math.max(0, parseInt(normalizeDigits(it.qty ?? it.quantity ?? 0), 10) || 0);
+      if (pid > 0) {
+        originalInvoiceItemQuantities.set(pid, (originalInvoiceItemQuantities.get(pid) || 0) + q);
+      }
+    });
+  }
+
+  recalculateAllReturnSettlements();
+}
+
+/* ================= البحث عن الأصناف وحساب التسوية ================= */
+function resolveOfficialRetailPrice(prod) {
+  if (!prod || typeof prod !== "object") return 0;
+  const directOfficial = Number(
+    prod.official_retail_price ?? prod.officialRetailPrice ?? prod.retail_price ?? prod.selling_price ?? 0
+  );
+  if (directOfficial > 0) return Math.round(directOfficial);
+  const actualPrice = Number(prod.actual_retail_price ?? prod.actualRetailPrice ?? 0);
+  if (actualPrice > 0) return Math.ceil(actualPrice / 100) * 100;
+  const costPrice = Number(prod.cost_price ?? prod.costPrice ?? 0);
+  const margin = Number(prod.markup_percent ?? prod.marginPercent ?? 20);
+  if (costPrice > 0) {
+    return Math.ceil(Math.round(costPrice * (1 + (margin / 100))) / 100) * 100;
+  }
+  return 0;
+}
+
+function findProductById(pid) {
+  return (db.products || []).find(p => Number(p.id) === Number(pid)) || null;
+}
+
+function renderProductDropdown(query = "") {
+  const drop = document.getElementById("productDropdown");
+  const q = normalizeArabic(query);
+  const matches = (db.products || []).filter(p => {
+    if (!q) return true;
+    return String(p.id || "").includes(q) || normalizeArabic(p.name || "").includes(q);
+  });
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(p => {
+    const off = resolveOfficialRetailPrice(p);
+    return `<div class="dropdown-item" data-id="${p.id}">${p.id} - ${p.name} (رسمي: ${formatMoney(off)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      applyFoundProductById(Number(el.dataset.id), true);
+      drop.style.display = "none";
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function applyFoundProductById(pid, showAlert = true) {
+  const prod = findProductById(pid);
+  if (!prod) {
+    if (showAlert) showToast("الصنف غير موجود في قاعدة البيانات!");
+    return;
+  }
+
+  activeOfficialPrice = Math.max(0, resolveOfficialRetailPrice(prod));
+  const rawActual = Math.max(0, Math.round(Number(prod.actual_retail_price ?? prod.actualRetailPrice ?? activeOfficialPrice)));
+  activeActualPrice = rawActual > 0 ? Math.min(rawActual, activeOfficialPrice) : activeOfficialPrice;
+  activeUnitCostHidden = Math.max(0, Math.round(Number(prod.cost_price ?? prod.costPrice ?? 0)));
+  activeExpiryDate = String(prod.expiry_date || "").trim();
+
+  document.getElementById("txtProductId").value = String(prod.id);
+  document.getElementById("txtProductName").value = prod.name;
+  document.getElementById("txtProductSearch").value = `${prod.id} - ${prod.name}`;
+  document.getElementById("txtUnitPrice").value = String(activeOfficialPrice);
+  const qtyEl = document.getElementById("txtQuantity");
+  if (!qtyEl.value.trim()) qtyEl.value = "1";
+  updateActiveItemSubTotal();
+  qtyEl.focus();
+  qtyEl.select();
+}
+
+function searchProductFromBox(showAlert = true) {
+  const raw = (document.getElementById("txtProductSearch").value || "").trim();
+  if (!raw) return;
+  const digits = normalizeDigits(raw);
+  if (/^\d+$/.test(digits)) {
+    applyFoundProductById(Number(digits), showAlert);
+    return;
+  }
+  const norm = normalizeArabic(raw);
+  const found = (db.products || []).find(p => normalizeArabic(p.name) === norm)
+    || (db.products || []).find(p => normalizeArabic(p.name).includes(norm));
+  if (found) applyFoundProductById(Number(found.id), showAlert);
+  else if (showAlert) showToast("الصنف غير موجود في قاعدة البيانات!");
+}
+
+function updateActiveItemSubTotal() {
+  const qStr = normalizeDigits(document.getElementById("txtQuantity").value || "0").replace(/\D/g, "");
+  const qty = qStr ? parseInt(qStr, 10) : 0;
+  document.getElementById("txtItemSubTotal").value = String(Math.max(0, qty * activeOfficialPrice));
+}
+
+function addItemToReturnTable() {
+  const idStr = normalizeDigits(document.getElementById("txtProductId").value || "").replace(/\D/g, "");
+  const name = (document.getElementById("txtProductName").value || "").trim();
+  const qStr = normalizeDigits(document.getElementById("txtQuantity").value || "1").replace(/\D/g, "");
+
+  if (!idStr || !name || activeOfficialPrice <= 0) {
+    showToast("الرجاء اختيار أو إدخال صنف صحيح أولاً!");
+    document.getElementById("txtProductSearch").focus();
+    return;
+  }
+
+  const pid = parseInt(idStr, 10);
+  const qty = qStr ? parseInt(qStr, 10) : 0;
+  if (qty <= 0) {
+    showToast("الكمية المرتجعة يجب أن تكون أكبر من الصفر!");
+    document.getElementById("txtQuantity").focus();
+    return;
+  }
+
+  if (selectedOriginalInvoiceNo && originalInvoiceItemQuantities.size > 0) {
+    const maxInInv = originalInvoiceItemQuantities.get(pid) || 0;
+    const alreadyInTable = returnItemsData
+      .filter(r => r.productId === pid)
+      .reduce((acc, r) => acc + r.qty, 0);
+
+    if (maxInInv <= 0) {
+      showToast(`هذا الصنف غير موجود ضمن الفاتورة المختارة (${selectedOriginalInvoiceNo})!`);
+      return;
+    }
+    if (qty + alreadyInTable > maxInInv) {
+      showToast(`الكمية المرتجعة (${qty + alreadyInTable}) أكبر من كمية الصنف في الفاتورة (${maxInInv})!`);
+      return;
+    }
+  }
+
+  const subTotal = activeOfficialPrice * qty;
+  returnItemsData.push({
+    productId: pid,
+    name,
+    qty,
+    unitCost: activeUnitCostHidden,
+    actualPrice: activeActualPrice,
+    officialPrice: activeOfficialPrice,
+    subTotal,
+    expiryDate: activeExpiryDate
+  });
+
+  clearCurrentProductInputs();
+  renderReturnTable();
+  recalculateAllReturnSettlements();
+  document.getElementById("txtProductSearch").focus();
+}
+
+function editOrRemoveReturnRow(idx) {
+  const item = returnItemsData[idx];
+  if (!item) return;
+
+  const ans = prompt(
+    `الصنف: ${item.name}\nالكمية المرتجعة الحالية: ${item.qty}\n\nأدخل الكمية الجديدة لتعديلها، أو اكتب (0) أو (حذف) لإزالة الصنف:`,
+    String(item.qty)
+  );
+  if (ans === null) return;
+
+  const clean = normalizeArabic(normalizeDigits(ans));
+  if (clean === "" || clean === "0" || clean === "حذف" || clean === "delete") {
+    returnItemsData.splice(idx, 1);
+    renderReturnTable();
+    recalculateAllReturnSettlements();
+    showToast("تم حذف الصنف من المرتجع");
+    return;
+  }
+
+  const newQty = parseInt(clean, 10);
+  if (!Number.isFinite(newQty) || newQty <= 0) {
+    showToast("أدخل رقماً صحيحاً أكبر من الصفر أو اكتب حذف");
+    return;
+  }
+
+  if (selectedOriginalInvoiceNo && originalInvoiceItemQuantities.size > 0) {
+    const maxInInv = originalInvoiceItemQuantities.get(item.productId) || 0;
+    const otherQty = returnItemsData
+      .filter((r, i) => i !== idx && r.productId === item.productId)
+      .reduce((acc, r) => acc + r.qty, 0);
+    if (newQty + otherQty > maxInInv) {
+      showToast(`الكمية تتجاوز كمية الصنف في الفاتورة (${maxInInv})!`);
+      return;
+    }
+  }
+
+  item.qty = newQty;
+  item.subTotal = item.officialPrice * newQty;
+  renderReturnTable();
+  recalculateAllReturnSettlements();
+  showToast("تم تحديث كمية الصنف المرتجع");
+}
+
+function renderReturnTable() {
+  const tbody = document.getElementById("returnTableBody");
+  document.getElementById("tblReturnHeader").textContent = `أصناف المرتجع (${returnItemsData.length})`;
+
+  if (!returnItemsData.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#64748b;">لا توجد أصناف مضافة في فاتورة المرتجع بعد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = returnItemsData.map((it, idx) => `
+    <tr onclick="editOrRemoveReturnRow(${idx})">
+      <td>${idx + 1}</td>
+      <td>${it.productId}</td>
+      <td>${it.name}</td>
+      <td>${formatMoney(it.officialPrice)}</td>
+      <td>${it.qty}</td>
+      <td>${formatMoney(it.subTotal)}</td>
+      <td>${it.expiryDate || "-"}</td>
+    </tr>
+  `).join("");
+}
+
+function clearCurrentProductInputs() {
+  activeUnitCostHidden = 0;
+  activeActualPrice = 0;
+  activeOfficialPrice = 0;
+  activeExpiryDate = "";
+  document.getElementById("txtProductId").value = "";
+  document.getElementById("txtProductName").value = "";
+  document.getElementById("txtProductSearch").value = "";
+  document.getElementById("txtUnitPrice").value = "0";
+  document.getElementById("txtQuantity").value = "1";
+  document.getElementById("txtItemSubTotal").value = "0";
+}
+
+function getGiftCardConfigPairs() {
+  if (Array.isArray(db.giftCardModels) && db.giftCardModels.length > 0) {
+    return db.giftCardModels.map(m => [
+      Number(m?.cardAmount ?? m?.[0] ?? 0),
+      Number(m?.giftAmount ?? m?.[1] ?? 0)
+    ]).filter(p => p[0] > 0);
+  }
+  try {
+    const savedMap = JSON.parse(localStorage.getItem(GIFT_CONFIG_KEY) || "{}");
+    if (savedMap && typeof savedMap === "object") {
+      return Object.values(savedMap)
+        .map(p => [Number(p?.[0] ?? 0), Number(p?.[1] ?? 0)])
+        .filter(p => p[0] > 0);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function getConfiguredGiftForCard(cardCat) {
+  const pairs = getGiftCardConfigPairs();
+  const match = pairs.find(p => Math.round(p[0]) === Math.round(cardCat));
+  return match ? Number(match[1] || 0) : 0;
+}
+
+function calculateCardsGiftForPaidAmount(paidAmount) {
+  if (paidAmount <= 0) return 0;
+  const pairs = getGiftCardConfigPairs();
+  const cats = pairs.length
+    ? pairs.map(p => p[0]).sort((a, b) => b - a)
+    : DEFAULT_CARD_VALUES.slice().sort((a, b) => b - a);
+
+  let temp = paidAmount;
+  let total = 0;
+  for (const cat of cats) {
+    if (cat > 0 && temp >= cat) {
+      const cnt = Math.floor(temp / cat);
+      temp = Number((temp - (cnt * cat)).toFixed(4));
+      total += Math.round(cnt * getConfiguredGiftForCard(cat));
+    }
+  }
+  return total;
+}
+
+function computeReturnedStoreGifts() {
+  if (!db.storeGiftSettings?.enabled) return 0;
+  const pct = Number(db.storeGiftSettings?.percent || 0);
+  if (pct <= 0) return 0;
+  return returnItemsData.reduce((sum, item) => {
+    const diffPerUnit = Math.max(0, Number(item.officialPrice || 0) - Number(item.actualPrice || 0));
+    return sum + Math.round(diffPerUnit * Number(item.qty || 1) * (pct / 100));
+  }, 0);
+}
+
+function computeNewGiftForRemainingPaidInOriginalInvoice(returnTotal) {
+  if (!selectedOriginalInvoiceNo || originalInvoicePaidAmount <= 0) {
+    return originalInvoiceGifts;
+  }
+  if (returnTotal >= originalInvoiceTotalAmount && originalInvoiceTotalAmount > 0) {
+    return 0;
+  }
+  const unpaidInInv = Math.max(0, originalInvoiceTotalAmount - originalInvoicePaidAmount);
+  const netPaidRemaining = Math.max(0, originalInvoicePaidAmount - Math.max(0, returnTotal - unpaidInInv));
+  return calculateCardsGiftForPaidAmount(netPaidRemaining);
+}
+
+function recalculateAllReturnSettlements() {
+  const returnTotal = returnItemsData.reduce((acc, it) => acc + Number(it.subTotal || 0), 0);
+  const debtDeducted = Math.min(currentCustomerDebt, returnTotal);
+  const remainingDebt = Math.max(0, currentCustomerDebt - debtDeducted);
+  const cashRefund = Math.max(0, returnTotal - debtDeducted);
+
+  const returnedStoreGift = computeReturnedStoreGifts();
+  const newCardsGift = computeNewGiftForRemainingPaidInOriginalInvoice(returnTotal);
+  const cardsGiftDiff = selectedOriginalInvoiceNo
+    ? Math.max(0, calculateCardsGiftForPaidAmount(originalInvoicePaidAmount) - newCardsGift)
+    : 0;
+
+  const totalGiftsToDeduct = Math.min(currentCustomerGifts, returnedStoreGift + cardsGiftDiff);
+  const remainingGifts = Math.max(0, currentCustomerGifts - totalGiftsToDeduct);
+
+  document.getElementById("txtReturnTotal").value = String(toWholeAmount(returnTotal));
+  document.getElementById("txtCustomerDebt").value = String(toWholeAmount(currentCustomerDebt));
+  document.getElementById("txtDebtDeducted").value = String(toWholeAmount(debtDeducted));
+  document.getElementById("txtRemainingDebt").value = String(toWholeAmount(remainingDebt));
+  document.getElementById("txtCashRefund").value = String(toWholeAmount(cashRefund));
+
+  document.getElementById("lblCurrentGifts").textContent = `رصيد الهدايا الحالي: ${formatMoney(currentCustomerGifts)}`;
+  document.getElementById("lblDeductedGifts").textContent = `الهدايا المخصومة بسبب المرتجع: ${formatMoney(totalGiftsToDeduct)}`;
+  document.getElementById("lblRemainingGifts").textContent = `رصيد الهدايا المتبقي للعميل: ${formatMoney(remainingGifts)}`;
+}
+
+/* ================= حفظ المرتجع وتحديث المخزون والعميل ================= */
+async function confirmAndSaveSalesReturn() {
+  if (!returnItemsData.length) {
+    showToast("قائمة المرتجع فارغة! يرجى إضافة أصناف أولاً.");
+    document.getElementById("txtProductSearch").focus();
+    return;
+  }
+
+  const customer = (document.getElementById("txtCustomer").value || "").trim();
+  if (!customer) {
+    showToast("الرجاء اختيار أو إدخال اسم العميل!");
+    document.getElementById("txtCustomer").focus();
+    return;
+  }
+
+  recalculateAllReturnSettlements();
+
+  const returnTotal = toWholeAmount(document.getElementById("txtReturnTotal").value);
+  const debtDeducted = toWholeAmount(document.getElementById("txtDebtDeducted").value);
+  const remainingDebt = toWholeAmount(document.getElementById("txtRemainingDebt").value);
+  const cashRefund = toWholeAmount(document.getElementById("txtCashRefund").value);
+  const remainingGifts = toWholeAmount(document.getElementById("lblRemainingGifts").textContent.replace(/[^\d]/g, ""));
+  const deductedGifts = Math.max(0, currentCustomerGifts - remainingGifts);
+  const returnNo = (document.getElementById("txtReturnNo").value || String(getNextSalesReturnNo())).trim();
+  const retDate = (document.getElementById("txtDate").value || getTodayISO()).trim();
+
+  // إرجاع الكميات للمخزون
+  returnItemsData.forEach(item => {
+    const prod = findProductById(item.productId)
+      || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.name));
+    if (prod) {
+      prod.quantity = Math.max(0, Number(prod.quantity || 0) + Number(item.qty || 0));
+    }
+  });
+
+  // تحديث رصيد العميل من الديون والهدايا
+  let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(customer));
+  if (!custObj) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    custObj = {
+      id: nextId,
+      name: customer,
+      phone: "",
+      previous_debt: 0,
+      previous_gifts: 0,
+      balance: remainingDebt,
+      gifts_balance: remainingGifts,
+      date: retDate
+    };
+    db.customers.push(custObj);
+  } else {
+    custObj.balance = remainingDebt;
+    custObj.gifts_balance = remainingGifts;
+  }
+
+  const returnRecord = {
+    id: returnNo,
+    returnNo,
+    return_no: returnNo,
+    originalInvoiceNo: selectedOriginalInvoiceNo || "",
+    date: retDate,
+    customer,
+    customer_name: customer,
+    total: returnTotal,
+    total_amount: returnTotal,
+    debtDeducted,
+    remainingDebt,
+    cashRefund,
+    deductedGifts,
+    remainingGifts,
+    items: returnItemsData.map(it => ({ ...it }))
+  };
+
+  db.salesReturns.push(returnRecord);
+  db.customerAccounts.push({
+    customer_name: customer,
+    invoice_no: `مرتجع مبيعات #${returnNo}${selectedOriginalInvoiceNo ? ` (فاتورة #${selectedOriginalInvoiceNo})` : ""}`,
+    amount: returnTotal,
+    paid: cashRefund,
+    remaining: remainingDebt,
+    gifts: -deductedGifts,
+    type: "مرتجع مبيعات",
+    date: retDate
+  });
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  currentCustomerDebt = remainingDebt;
+  currentCustomerGifts = remainingGifts;
+  lastSavedReturnSnapshot = returnRecord;
+
+  showToast(`تم حفظ مرتجع المبيعات رقم (${returnNo}) باسم (${customer}) محلياً...`);
+  await pushToCloud(false);
+
+  document.getElementById("postReturnTitle").textContent = `تم حفظ مرتجع المبيعات رقم (${returnNo})`;
+  document.getElementById("postReturnDesc").textContent =
+    `العميل: ${customer} | إجمالي المرتجع: ${formatMoney(returnTotal)} | إرجاع نقدي: ${formatMoney(cashRefund)} | متبقي الدين: ${formatMoney(remainingDebt)}`;
+  document.getElementById("postReturnModal").style.display = "flex";
+}
+
+/* ================= PDF وواتساب والتنقل ================= */
+function exportReturnAsPdf() {
+  if (!lastSavedReturnSnapshot) return;
+  const r = lastSavedReturnSnapshot;
+  const rowsHtml = (r.items || []).map((it, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${it.productId}</td>
+      <td>${it.name}</td>
+      <td>${it.qty}</td>
+      <td>${formatMoney(it.officialPrice)}</td>
+      <td>${formatMoney(it.subTotal)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("pdfReturnSheet").innerHTML = `
+    <div class="pdf-header">
+      <div>
+        <h2 style="margin:0; color:#006699;">${db.store?.name || "جمال الوافي سوفت"}</h2>
+        <div style="font-size:12px; color:#475569;">سند مرتجع مبيعات</div>
+      </div>
+      <div style="text-align:left; font-size:12.5px; font-weight:700;">
+        <div>رقم المرتجع: #${r.returnNo}</div>
+        <div>التاريخ: ${r.date}</div>
+        ${r.originalInvoiceNo ? `<div>فاتورة المبيعات: #${r.originalInvoiceNo}</div>` : ""}
+      </div>
+    </div>
+    <div class="pdf-meta">
+      <div><strong>اسم العميل:</strong> ${r.customer}</div>
+      <div><strong>إجمالي المرتجع:</strong> ${formatMoney(r.total)}</div>
+      <div><strong>المخصوم من الدين:</strong> ${formatMoney(r.debtDeducted)}</div>
+      <div><strong>المتبقي من الدين:</strong> ${formatMoney(r.remainingDebt)}</div>
+      <div><strong>مستحق إرجاع نقدي:</strong> ${formatMoney(r.cashRefund)}</div>
+      <div><strong>الهدايا المخصومة / المتبقية:</strong> ${formatMoney(r.deductedGifts)} / ${formatMoney(r.remainingGifts)}</div>
+    </div>
+    <table class="pdf-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الكود</th>
+          <th>الصنف</th>
+          <th>الكمية</th>
+          <th>السعر الرسمي</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+  window.print();
+}
+
+function sendReturnViaWhatsApp() {
+  if (!lastSavedReturnSnapshot) return;
+  const r = lastSavedReturnSnapshot;
+  const lines = (r.items || []).map((it, i) =>
+    `${i + 1}. ${it.name} | كمية: ${it.qty} | سعر: ${toWholeAmount(it.officialPrice)} | إجمالي: ${toWholeAmount(it.subTotal)}`
+  ).join("\n");
+
+  const msg =
+    `*مرتجع مبيعات رقم: ${r.returnNo}*\n` +
+    `التاريخ: ${r.date}\n` +
+    `العميل: ${r.customer}\n` +
+    (r.originalInvoiceNo ? `فاتورة المبيعات: ${r.originalInvoiceNo}\n` : "") +
+    `------------------\n` +
+    `${lines}\n` +
+    `------------------\n` +
+    `إجمالي المرتجع: ${formatMoney(r.total)}\n` +
+    `المخصوم من الدين: ${formatMoney(r.debtDeducted)}\n` +
+    `المتبقي من الدين: ${formatMoney(r.remainingDebt)}\n` +
+    `مستحق إرجاع نقدي: ${formatMoney(r.cashRefund)}\n` +
+    `رصيد الهدايا المتبقي: ${formatMoney(r.remainingGifts)}`;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(r.customer));
+  const phoneDigits = String(custObj?.phone || "").replace(/\D/g, "");
+  const url = phoneDigits
+    ? `https://api.whatsapp.com/send?phone=${phoneDigits}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank", "noopener");
+}
+
+function finishAndGoHome() {
+  document.getElementById("postReturnModal").style.display = "none";
+  window.location.href = "./index.html";
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+function bindEvents() {
+  const custInput = document.getElementById("txtCustomer");
+  const custDrop = document.getElementById("customerDropdown");
+  const prodSearch = document.getElementById("txtProductSearch");
+  const prodDrop = document.getElementById("productDropdown");
+  const pidInput = document.getElementById("txtProductId");
+  const qtyInput = document.getElementById("txtQuantity");
+
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    onCustomerSelectionChanged();
+  });
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+  custInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      custDrop.style.display = "none";
+      onCustomerSelectionChanged();
+      prodSearch.focus();
+    }
+  });
+
+  prodSearch.addEventListener("input", () => renderProductDropdown(prodSearch.value));
+  prodSearch.addEventListener("focus", () => renderProductDropdown(prodSearch.value));
+  prodSearch.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      prodDrop.style.display = "none";
+      searchProductFromBox(true);
+    }
+  });
+
+  pidInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const d = normalizeDigits(pidInput.value).replace(/\D/g, "");
+      if (d) applyFoundProductById(Number(d), true);
+    }
+  });
+
+  qtyInput.addEventListener("input", updateActiveItemSubTotal);
+  qtyInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      updateActiveItemSubTotal();
+      addItemToReturnTable();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("customerSearchBox").contains(e.target)) custDrop.style.display = "none";
+    if (!document.getElementById("productSearchBox").contains(e.target)) prodDrop.style.display = "none";
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initSalesReturnPage() {
+  document.getElementById("txtReturnNo").value = String(getNextSalesReturnNo());
+  document.getElementById("txtDate").value = getTodayISO();
+  renderReturnTable();
+  recalculateAllReturnSettlements();
+  bindEvents();
+  document.getElementById("txtCustomer").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
