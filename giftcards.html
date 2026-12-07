@@ -1,0 +1,1044 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>استبدال وصرف هدايا العملاء — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-purple: #802378;
+    --purple-dark: #581852;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --bg-soft: #F6EEF8;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --blue-btn: #3478BE;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--header-purple);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn-home-top {
+    background: #093256;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #d8c3dc;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(90, 25, 85, 0.08);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lbl-purple {
+    background: #87237D;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-gifts {
+    background: #911E87;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-debt {
+    background: #AF2323;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-profit {
+    background: #235F91;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--header-purple);
+    box-shadow: inset 0 0 0 1px var(--header-purple);
+  }
+
+  input[disabled], input[readonly] {
+    background: #f5f5f5;
+    cursor: default;
+  }
+
+  input.gifts-box {
+    background: #FFF5FF;
+    color: #871982;
+    font-size: 17px;
+  }
+
+  input.debt-box {
+    background: #FFF6F6;
+    color: #AF1919;
+    font-size: 17px;
+  }
+
+  input.profit-box {
+    background: #F0F8FF;
+    color: #195082;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 205px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-purple);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #fae8ff;
+    color: var(--header-purple);
+  }
+
+  .preview-box {
+    background: #ffffff;
+    border: 1.5px solid #87237D;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 10px 0 12px;
+  }
+
+  .preview-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #87237D;
+    margin-bottom: 6px;
+    text-align: right;
+  }
+
+  .preview-line {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 0;
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-redeem-debt {
+    height: 44px;
+    background: var(--teal);
+    color: #ffffff;
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+
+  .btn-redeem-debt:hover { background: var(--teal-dark); }
+
+  .btn-payout-cash {
+    height: 44px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+
+  .btn-payout-cash:hover { background: #218838; }
+
+  .btn-refresh {
+    height: 40px;
+    background: var(--blue-btn);
+    color: #ffffff;
+    font-size: 13px;
+  }
+
+  .btn-close {
+    height: 40px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 13px;
+  }
+
+  .table-title {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #501955;
+    margin: 0 0 10px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #d8c3dc;
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #ece3ee;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    background: #EBDEEE;
+    color: #3b1240;
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>استبدال هدايا العملاء (خصم من الدين / صرف نقدي)</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="main-grid">
+    <!-- لوحة التحكم والعمليات (يمين) -->
+    <div class="panel-card" style="background:#F6EEF8;">
+      <!-- رقم العملية والتاريخ -->
+      <div class="row-2">
+        <div>
+          <div class="lbl-purple">رقم عملية الاستبدال</div>
+          <input type="text" id="txtRedemptionNo" disabled />
+        </div>
+        <div>
+          <div class="lbl-purple">تاريخ العملية</div>
+          <input type="date" id="txtDate" />
+        </div>
+      </div>
+
+      <!-- اسم العميل مع بحث عربي ذكي -->
+      <div class="search-wrap" id="customerSearchBox">
+        <div class="lbl-teal">اسم العميل (بحث ذكي)</div>
+        <input type="text" id="cmbCustomer" placeholder="ابحث أو اكتب اسم العميل" autocomplete="off" />
+        <div class="dropdown-list" id="customerDropdown"></div>
+      </div>
+
+      <!-- رصيد الهدايا المتاحة + إجمالي دين العميل الحالي -->
+      <div class="row-2">
+        <div>
+          <div class="lbl-gifts">رصيد الهدايا المتاحة للعميل</div>
+          <input type="text" id="txtAvailableGifts" class="gifts-box" value="0" disabled />
+        </div>
+        <div>
+          <div class="lbl-debt">إجمالي دين العميل الحالي</div>
+          <input type="text" id="txtCurrentDebt" class="debt-box" value="0" disabled />
+        </div>
+      </div>
+
+      <!-- صافي أرباح المحل الحالية (مرجع صرف الهدايا) -->
+      <div style="margin-bottom:10px;">
+        <div class="lbl-profit">صافي أرباح المحل الحالية (مرجع صرف الهدايا)</div>
+        <input type="text" id="txtNetStoreProfit" class="profit-box" value="0 ريال" disabled />
+      </div>
+
+      <!-- صندوق المعاينة الفورية لخيارات الاستبدال -->
+      <div class="preview-box">
+        <div class="preview-title">معاينة فورية لخيارات الاستبدال</div>
+        <div class="preview-line" style="color:#006E64;" id="lblDeductPreview">خصم من الدين: سيُخصم 0 ريال من الدين</div>
+        <div class="preview-line" style="color:#196441;" id="lblCashPayoutPreview">صرف نقدي (مضاعفات 100): يُصرف 0 ريال نقداً</div>
+        <div class="preview-line" style="color:#782378;" id="lblRemainderPreview">فائض الهدايا المتبقي بعد الصرف النقدي: 0 ريال</div>
+      </div>
+
+      <!-- أزرار تنفيذ الاستبدال -->
+      <button type="button" class="btn btn-redeem-debt" onclick="handleRedeemAgainstDebt()">
+        استبدال الهدايا بخصمها من الدين
+      </button>
+
+      <button type="button" class="btn btn-payout-cash" onclick="handlePayoutCash()">
+        صرف الهدايا نقداً للعميل (مضاعفات 100)
+      </button>
+
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-refresh" onclick="refreshCustomerData(true)">تحديث الأرصدة</button>
+        <button type="button" class="btn btn-close" onclick="goHome()">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- جدول سجل عمليات استبدال الهدايا للعميل -->
+    <div class="panel-card" style="background:#F8F8FA;">
+      <h2 class="table-title">سجل عمليات استبدال وصرف الهدايا للعميل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>رقم العملية</th>
+              <th>نوع الاستبدال</th>
+              <th>المبلغ المستبدل</th>
+              <th>الهدايا المتبقية</th>
+              <th>الدين المتبقي</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="6" style="padding:18px; color:#64748b;">اختر عميلاً لعرض سجل استبدال وصرف الهدايا الخاص به</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    customers: [],
+    sales: [],
+    purchases: [],
+    vouchers: [],
+    receiptVouchers: [],
+    customerAccounts: [],
+    giftRedemptions: [],
+    staff: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      purchases: Array.isArray(parsed?.purchases) ? parsed.purchases : [],
+      vouchers: Array.isArray(parsed?.vouchers) ? parsed.vouchers : [],
+      receiptVouchers: Array.isArray(parsed?.receiptVouchers) ? parsed.receiptVouchers : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
+      giftRedemptions: Array.isArray(parsed?.giftRedemptions) ? parsed.giftRedemptions : [],
+      staff: Array.isArray(parsed?.staff) ? parsed.staff : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let currentGifts = 0;
+let currentDebt = 0;
+let isSyncing = false;
+
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrencyLabel() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function formatMoney(amount) {
+  return `${Math.round(Number(amount || 0)).toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2900);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getNextGiftRedemptionNo() {
+  let maxNo = 0;
+  (db.giftRedemptions || []).forEach(r => {
+    const raw = r.redemption_no ?? r.redemptionNo ?? r.id ?? 0;
+    const n = parseInt(normalizeDigits(raw).replace(/\D/g, ""), 10);
+    if (!Number.isNaN(n) && n > maxNo) maxNo = n;
+  });
+  return Math.max(1, maxNo + 1);
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("تم الحفظ محلياً وسيتم الرفع عند توفر الإنترنت");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          purchases: Array.isArray(remote.purchases) ? remote.purchases : [],
+          vouchers: Array.isArray(remote.vouchers) ? remote.vouchers : [],
+          receiptVouchers: Array.isArray(remote.receiptVouchers) ? remote.receiptVouchers : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
+          giftRedemptions: Array.isArray(remote.giftRedemptions) ? remote.giftRedemptions : [],
+          staff: Array.isArray(remote.staff) ? remote.staff : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        document.getElementById("txtRedemptionNo").value = String(getNextGiftRedemptionNo());
+        refreshCustomerData(false);
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= حساب أرصدة العملاء وصافي أرباح المحل ================= */
+function getAllCustomerNamesSorted() {
+  const set = new Set();
+  (db.customers || []).forEach(c => {
+    if (c?.name && String(c.name).trim()) set.add(String(c.name).trim());
+  });
+  (db.sales || []).forEach(s => {
+    const n = s?.customer ?? s?.customer_name;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.customerAccounts || []).forEach(a => {
+    const n = a?.customer_name ?? a?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+}
+
+function getCustomerRemainingDebt(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.balance !== undefined && custObj.balance !== null && !Number.isNaN(Number(custObj.balance))) {
+    return Math.max(0, Math.round(Number(custObj.balance)));
+  }
+
+  const prevDebt = Number(custObj?.previous_debt ?? 0);
+  const salesRem = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.remaining ?? inv.remaining_amount ?? 0), 0);
+
+  return Math.max(0, Math.round(prevDebt + salesRem));
+}
+
+function getCustomerTotalGifts(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+
+  const custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (custObj && custObj.gifts_balance !== undefined && custObj.gifts_balance !== null && !Number.isNaN(Number(custObj.gifts_balance))) {
+    return Math.max(0, Math.round(Number(custObj.gifts_balance)));
+  }
+
+  const opening = Number(custObj?.previous_gifts ?? 0);
+  const fromSales = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0), 0);
+
+  return Math.max(0, Math.round(opening + fromSales));
+}
+
+function computeNetStoreProfit() {
+  // حساب هامش ربح المبيعات (السعر الفعلي أو الرسمي ناقص تكلفة الصنف) مطروحاً منه المصروفات والهدايا المصروفة نقداً
+  let grossProfit = 0;
+  (db.sales || []).forEach(inv => {
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    items.forEach(it => {
+      const qty = Number(it.qty ?? it.quantity ?? 0);
+      const sellUnit = Number(it.actualUnitPrice ?? it.officialUnitPrice ?? it.unitPrice ?? 0);
+      const prod = (db.products || []).find(p => Number(p.id) === Number(it.productId))
+        || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(it.productName));
+      const costUnit = Number(it.unitCost ?? prod?.cost_price ?? prod?.costPrice ?? 0);
+      grossProfit += (sellUnit - costUnit) * qty;
+    });
+  });
+
+  const expenses = (db.vouchers || [])
+    .filter(v => v?.type === "expense" || v?.type === "salary")
+    .reduce((sum, v) => sum + Number(v.amount || 0), 0);
+
+  const cashGiftPayouts = (db.giftRedemptions || [])
+    .filter(r => r?.redeem_type === "صرف نقدي")
+    .reduce((sum, r) => sum + Number(r.amount_redeemed || 0), 0);
+
+  return Math.round(grossProfit - expenses - cashGiftPayouts);
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllCustomerNamesSorted().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(name => {
+    const g = getCustomerTotalGifts(name);
+    const d = getCustomerRemainingDebt(name);
+    return `<div class="dropdown-item" data-name="${name.replace(/"/g, "&quot;")}">${name} — (هدايا: ${formatMoney(g)} | دين: ${formatMoney(d)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("cmbCustomer").value = el.dataset.name;
+      drop.style.display = "none";
+      refreshCustomerData(false);
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function refreshCustomerData(notify = false) {
+  const cust = (document.getElementById("cmbCustomer").value || "").trim();
+  const netProfit = computeNetStoreProfit();
+  document.getElementById("txtNetStoreProfit").value = formatMoney(netProfit);
+
+  if (!cust) {
+    currentGifts = 0;
+    currentDebt = 0;
+    document.getElementById("txtAvailableGifts").value = "0";
+    document.getElementById("txtCurrentDebt").value = "0";
+    document.getElementById("lblDeductPreview").textContent = `خصم من الدين: سيُخصم 0 ${getCurrencyLabel()} من الدين`;
+    document.getElementById("lblCashPayoutPreview").textContent = `صرف نقدي (مضاعفات 100): يُصرف 0 ${getCurrencyLabel()} نقداً`;
+    document.getElementById("lblRemainderPreview").textContent = `فائض الهدايا المتبقي بعد الصرف النقدي: 0 ${getCurrencyLabel()}`;
+    renderCustomerRedemptionHistory("");
+    if (notify) showToast("تم تحديث الأرصدة");
+    return;
+  }
+
+  currentGifts = getCustomerTotalGifts(cust);
+  currentDebt = getCustomerRemainingDebt(cust);
+
+  document.getElementById("txtAvailableGifts").value = String(currentGifts);
+  document.getElementById("txtCurrentDebt").value = String(currentDebt);
+
+  const deductAmount = Math.min(currentGifts, currentDebt);
+  const payableHundreds = Math.floor(currentGifts / 100) * 100;
+  const remainderAfterCash = Math.max(0, currentGifts - payableHundreds);
+
+  document.getElementById("lblDeductPreview").textContent =
+    `خصم من الدين: سيُخصم ${deductAmount} ${getCurrencyLabel()} من الدين`;
+  document.getElementById("lblCashPayoutPreview").textContent =
+    `صرف نقدي (مضاعفات 100): يُصرف ${payableHundreds} ${getCurrencyLabel()} نقداً`;
+  document.getElementById("lblRemainderPreview").textContent =
+    `فائض الهدايا المتبقي بعد الصرف النقدي: ${remainderAfterCash} ${getCurrencyLabel()}`;
+
+  renderCustomerRedemptionHistory(cust);
+  if (notify) showToast(`تم تحديث أرصدة العميل (${cust})`);
+}
+
+function renderCustomerRedemptionHistory(customerName) {
+  const tbody = document.getElementById("historyTableBody");
+  const target = normalizeArabic(customerName);
+  if (!target) {
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:18px; color:#64748b;">اختر عميلاً لعرض سجل استبدال وصرف الهدايا الخاص به</td></tr>`;
+    return;
+  }
+
+  const rows = (db.giftRedemptions || [])
+    .filter(r => normalizeArabic(r.customer_name ?? r.customer) === target)
+    .slice()
+    .reverse();
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:18px; color:#64748b;">لا توجد عمليات استبدال أو صرف هدايا مسجلة لهذا العميل بعد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.date || "-"}</td>
+      <td><strong>#${r.redemption_no ?? r.id}</strong></td>
+      <td>${r.redeem_type || "-"}</td>
+      <td style="color:#166534; font-weight:800;">${formatMoney(r.amount_redeemed)}</td>
+      <td style="color:#781E78; font-weight:800;">${formatMoney(r.remaining_gifts)}</td>
+      <td style="color:#b91c1c; font-weight:800;">${formatMoney(r.remaining_debt)}</td>
+    </tr>
+  `).join("");
+}
+
+function ensureCustomerRecord(customerName, dateStr) {
+  const target = normalizeArabic(customerName);
+  let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (!custObj) {
+    const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
+    custObj = {
+      id: nextId,
+      name: customerName,
+      phone: "",
+      previous_debt: 0,
+      previous_gifts: 0,
+      balance: currentDebt,
+      gifts_balance: currentGifts,
+      date: dateStr
+    };
+    db.customers.push(custObj);
+  }
+  return custObj;
+}
+
+/* ================= 1) استبدال الهدايا بخصمها من الدين ================= */
+async function handleRedeemAgainstDebt() {
+  const cust = (document.getElementById("cmbCustomer").value || "").trim();
+  if (!cust) {
+    showToast("الرجاء اختيار أو إدخال اسم العميل أولاً!");
+    document.getElementById("cmbCustomer").focus();
+    return;
+  }
+
+  refreshCustomerData(false);
+
+  if (currentGifts <= 0) {
+    showToast(`لا يوجد رصيد هدايا متاح للعميل (${cust})!`);
+    return;
+  }
+  if (currentDebt <= 0) {
+    showToast(`لا يوجد دين مستحق على العميل (${cust}) لخصم الهدايا منه!`);
+    return;
+  }
+
+  const expectedDeduct = Math.min(currentGifts, currentDebt);
+  const ok = confirm(
+    `تأكيد خصم مبلغ (${formatMoney(expectedDeduct)}) من هدايا العميل (${cust}) لتسديد دينه؟`
+  );
+  if (!ok) return;
+
+  const redNo = (document.getElementById("txtRedemptionNo").value || String(getNextGiftRedemptionNo())).trim();
+  const dt = (document.getElementById("txtDate").value || getTodayISO()).trim();
+
+  const remGifts = Math.max(0, currentGifts - expectedDeduct);
+  const remDebt = Math.max(0, currentDebt - expectedDeduct);
+
+  const custObj = ensureCustomerRecord(cust, dt);
+  custObj.gifts_balance = remGifts;
+  custObj.balance = remDebt;
+
+  // خصم المبلغ المستبدل من الفواتير الآجلة ذات المتبقي بالترتيب
+  let toDeduct = expectedDeduct;
+  const target = normalizeArabic(cust);
+  (db.sales || []).forEach(inv => {
+    if (toDeduct <= 0) return;
+    if (normalizeArabic(inv.customer ?? inv.customer_name) === target) {
+      const rem = Math.max(0, Number(inv.remaining ?? inv.remaining_amount ?? 0));
+      if (rem > 0) {
+        const d = Math.min(rem, toDeduct);
+        const nextRem = Math.max(0, rem - d);
+        inv.remaining = nextRem;
+        inv.remaining_amount = nextRem;
+        inv.paid = Number(inv.paid ?? inv.paid_amount ?? 0) + d;
+        inv.paid_amount = inv.paid;
+        toDeduct -= d;
+      }
+    }
+  });
+
+  db.giftRedemptions.push({
+    id: redNo,
+    redemption_no: redNo,
+    customer_name: cust,
+    redeem_type: "خصم من الدين",
+    amount_redeemed: expectedDeduct,
+    remaining_gifts: remGifts,
+    remaining_debt: remDebt,
+    date: dt
+  });
+
+  db.customerAccounts.push({
+    customer_name: cust,
+    invoice_no: `استبدال هدايا #${redNo}`,
+    amount: -expectedDeduct,
+    remaining: remDebt,
+    gifts: -expectedDeduct,
+    type: "استبدال هدايا (خصم من الدين)",
+    date: dt
+  });
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  showToast(
+    `تم استبدال الهدايا بنجاح! المخصوم: ${formatMoney(expectedDeduct)} | الدين المتبقي: ${formatMoney(remDebt)} | الهدايا المتبقية: ${formatMoney(remGifts)}`
+  );
+
+  document.getElementById("txtRedemptionNo").value = String(getNextGiftRedemptionNo());
+  refreshCustomerData(false);
+  await pushToCloud(false);
+}
+
+/* ================= 2) صرف الهدايا نقداً للعميل (مضاعفات 100) ================= */
+async function handlePayoutCash() {
+  const cust = (document.getElementById("cmbCustomer").value || "").trim();
+  if (!cust) {
+    showToast("الرجاء اختيار أو إدخال اسم العميل أولاً!");
+    document.getElementById("cmbCustomer").focus();
+    return;
+  }
+
+  refreshCustomerData(false);
+
+  const payableHundreds = Math.floor(currentGifts / 100) * 100;
+  if (payableHundreds < 100) {
+    showToast(
+      `رصيد هدايا العميل (${formatMoney(currentGifts)}) أقل من 100 ${getCurrencyLabel()}؛ يُصرف فقط ما يبلغ مئات كاملة (مضاعفات 100).`
+    );
+    return;
+  }
+
+  const remainder = currentGifts - payableHundreds;
+  const ok = confirm(
+    `تأكيد صرف مبلغ (${formatMoney(payableHundreds)}) نقداً للعميل (${cust})؟\n` +
+    `سيتبقى في رصيد هدايا العميل: ${formatMoney(remainder)}، وسيُخصم المبلغ المصروف من أرباح المحل.`
+  );
+  if (!ok) return;
+
+  const redNo = (document.getElementById("txtRedemptionNo").value || String(getNextGiftRedemptionNo())).trim();
+  const dt = (document.getElementById("txtDate").value || getTodayISO()).trim();
+
+  const custObj = ensureCustomerRecord(cust, dt);
+  custObj.gifts_balance = remainder;
+
+  db.giftRedemptions.push({
+    id: redNo,
+    redemption_no: redNo,
+    customer_name: cust,
+    redeem_type: "صرف نقدي",
+    amount_redeemed: payableHundreds,
+    remaining_gifts: remainder,
+    remaining_debt: currentDebt,
+    date: dt
+  });
+
+  db.vouchers.push({
+    id: `GIFT-${redNo}`,
+    type: "gift-payout",
+    party: cust,
+    amount: payableHundreds,
+    notes: `صرف هدايا نقداً للعميل (${cust}) - عملية #${redNo}`,
+    date: dt
+  });
+
+  db.customerAccounts.push({
+    customer_name: cust,
+    invoice_no: `صرف هدايا نقدي #${redNo}`,
+    amount: 0,
+    remaining: currentDebt,
+    gifts: -payableHundreds,
+    type: "صرف هدايا نقداً للعميل",
+    date: dt
+  });
+
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  showToast(
+    `تم صرف مبلغ الهدايا نقداً بنجاح! المصروف: ${formatMoney(payableHundreds)} | رصيد الهدايا المتبقي: ${formatMoney(remainder)}`
+  );
+
+  document.getElementById("txtRedemptionNo").value = String(getNextGiftRedemptionNo());
+  refreshCustomerData(false);
+  await pushToCloud(false);
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+function bindEvents() {
+  const custInput = document.getElementById("cmbCustomer");
+  const custDrop = document.getElementById("customerDropdown");
+
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    refreshCustomerData(false);
+  });
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+  custInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      custDrop.style.display = "none";
+      refreshCustomerData(false);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("customerSearchBox").contains(e.target)) {
+      custDrop.style.display = "none";
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initGiftRedemptionPage() {
+  document.getElementById("txtRedemptionNo").value = String(getNextGiftRedemptionNo());
+  document.getElementById("txtDate").value = getTodayISO();
+  refreshCustomerData(false);
+  bindEvents();
+  document.getElementById("cmbCustomer").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
