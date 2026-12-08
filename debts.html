@@ -1,0 +1,1197 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>كشف حساب وحركة ديون العملاء — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-gold-bg: #F5D76E;
+    --header-ink: #1e293b;
+    --primary-dark: #093256;
+    --teal: #008080;
+    --teal-dark: #006666;
+    --blue-btn: #1E6EBE;
+    --green-btn: #28A745;
+    --wa-btn: #128C7E;
+    --danger-btn: #DC3545;
+    --purple-lbl: #912382;
+    --bg-soft: #E6F0F0;
+    --panel-bg: #E6F0F0;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --border: #b8c9ce;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-header {
+    background: var(--header-gold-bg);
+    color: var(--header-ink);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #d4b243;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(9, 50, 86, 0.12);
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .btn-home-top {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .page-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .control-panel {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .field-block {
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .lbl-teal {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-debt {
+    background: #AF2323;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .lbl-gifts {
+    background: var(--purple-lbl);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input, select {
+    width: 100%;
+    height: 36px;
+    border: 1.5px solid #9fb3b8;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 2px 8px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--teal-dark);
+    box-shadow: inset 0 0 0 1px var(--teal-dark);
+  }
+
+  input[readonly] {
+    background: #f4f8f8;
+    cursor: default;
+  }
+
+  input.debt-val {
+    height: 40px;
+    font-size: 18px;
+    color: #b40000;
+    background: #fff7f7;
+  }
+
+  input.gifts-val {
+    height: 36px;
+    font-size: 14px;
+    color: #781e78;
+    background: #fcf4fc;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 210px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--teal-dark);
+    border-radius: 0 0 8px 8px;
+    z-index: 70;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e6f4f1;
+    color: var(--teal-dark);
+  }
+
+  .btn {
+    width: 100%;
+    height: 38px;
+    border: none;
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    transition: opacity 0.14s ease, transform 0.1s ease;
+  }
+
+  .btn:hover {
+    opacity: 0.94;
+    transform: translateY(-1px);
+  }
+
+  .btn-search { background: var(--blue-btn); }
+  .btn-pdf    { background: var(--green-btn); }
+  .btn-wa     { background: var(--wa-btn); }
+  .btn-close  { background: var(--danger-btn); margin-bottom: 4px; }
+
+  .hint-text {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #465050;
+    margin-top: 4px;
+  }
+
+  .table-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .table-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .table-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .count-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    background: #dcdcdc;
+    color: #111827;
+    font-weight: 800;
+  }
+
+  tbody tr:hover {
+    background: #f0fdf4;
+    cursor: pointer;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 560px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ورقة كشف الحساب المخصصة لتصدير / حفظ PDF في ملفات الجهاز */
+  #pdfStatementSheet {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body > *:not(#pdfStatementSheet) {
+      display: none !important;
+    }
+
+    #pdfStatementSheet {
+      display: block !important;
+      background: #ffffff;
+      color: #111827;
+      direction: rtl;
+    }
+
+    .stmt-header {
+      border: 2px solid #093256;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stmt-store-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #093256;
+    }
+
+    .stmt-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    .stmt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .stmt-table th, .stmt-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stmt-table th {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .stmt-footer-summary {
+      border: 1.5px solid #093256;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>كشف حساب العميل وحركة المبيعات والديون</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn-home-top" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="main-grid">
+    <!-- لوحة التحكم والبحث (يمين) -->
+    <aside class="control-panel">
+      <div class="field-block" id="customerSearchBox">
+        <div class="lbl-teal">اسم العميل (بحث ذكي)</div>
+        <input type="text" id="cmbCustomer" placeholder="ابحث أو اكتب اسم العميل" autocomplete="off" />
+        <div class="dropdown-list" id="customerDropdown"></div>
+      </div>
+
+      <div class="field-block">
+        <div class="lbl-teal">رقم هاتف / واتساب العميل</div>
+        <input type="text" id="txtCustomerPhone" value="-" readonly />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <div class="lbl-teal">السنة الميلادية</div>
+          <select id="cmbYear" onchange="searchCustomerDebts()">
+            <option value="الكل">الكل</option>
+            <option value="2026" selected>2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl-teal">الشهر</div>
+          <select id="cmbMonth" onchange="searchCustomerDebts()">
+            <option value="الكل" selected>الكل</option>
+            <option value="01">01</option>
+            <option value="02">02</option>
+            <option value="03">03</option>
+            <option value="04">04</option>
+            <option value="05">05</option>
+            <option value="06">06</option>
+            <option value="07">07</option>
+            <option value="08">08</option>
+            <option value="09">09</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-search" onclick="searchCustomerDebts()">بحث وتحديث الكشف</button>
+
+      <div class="field-block">
+        <div class="lbl-debt">إجمالي الدين المتبقي للعميل</div>
+        <input type="text" id="txtTotalDebt" class="debt-val" value="0" readonly />
+      </div>
+
+      <div class="field-block">
+        <div class="lbl-gifts">رصيد الهدايا المتاحة للعميل</div>
+        <input type="text" id="txtCustomerGifts" class="gifts-val" value="0 ريال" readonly />
+      </div>
+
+      <button type="button" class="btn btn-pdf" onclick="exportReportToPdf()">تصدير الكشف PDF</button>
+      <button type="button" class="btn btn-wa" onclick="sendReportViaWhatsApp()">إرسال عبر واتساب للعميل</button>
+      <button type="button" class="btn btn-close" onclick="goHome()">إغلاق</button>
+
+      <div class="hint-text">تلميح: انقر على أي فاتورة أو مرتجع لعرض تفاصيل الأصناف</div>
+    </aside>
+
+    <!-- جدول حركة المبيعات والديون والسداد والمرتجعات -->
+    <section class="table-card">
+      <div class="table-top-bar">
+        <h2 class="table-title" id="statementHeaderTitle">كشف حركة العميل</h2>
+        <span class="count-pill">عدد الحركات: <span id="movementsCount">0</span></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>رقم المرجع / الفاتورة / السند</th>
+              <th>المبلغ</th>
+              <th>نوع الحركة</th>
+            </tr>
+          </thead>
+          <tbody id="movementsTableBody">
+            <tr>
+              <td colspan="4" style="padding:20px; color:#64748b;">اختر عميلاً لعرض كشف حسابه وحركة ديونه</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- نافذة تفاصيل أصناف الفاتورة أو المرتجع -->
+<div class="modal-backdrop" id="invoiceItemsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="itemsModalTitle">تفاصيل الأصناف</h3>
+      <button type="button" class="btn-home-top" style="background:#dc2626;" onclick="closeItemsModal()">إغلاق</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الصنف</th>
+            <th>الكمية</th>
+            <th>السعر</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="itemsModalBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ورقة الكشف المنظمة للتصدير / الطباعة PDF باسم المحل -->
+<section id="pdfStatementSheet"></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    customers: [],
+    sales: [],
+    salesReturns: [],
+    receiptVouchers: [],
+    vouchers: [],
+    customerAccounts: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      customers: Array.isArray(parsed?.customers) ? parsed.customers : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      salesReturns: Array.isArray(parsed?.salesReturns) ? parsed.salesReturns : [],
+      receiptVouchers: Array.isArray(parsed?.receiptVouchers) ? parsed.receiptVouchers : [],
+      vouchers: Array.isArray(parsed?.vouchers) ? parsed.vouchers : [],
+      customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let currentRows = [];
+let isSyncing = false;
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getStoreName() {
+  return (db.store?.name || "جمال الوافي سوفت").trim() || "جمال الوافي سوفت";
+}
+
+function getCurrencyLabel() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function toWholeAmount(n) {
+  return Math.round(Number(n || 0));
+}
+
+function formatMoney(n) {
+  return `${toWholeAmount(n).toLocaleString("ar-EG")} ${getCurrencyLabel()}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2900);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+async function pushToCloud(notifyUser = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notifyUser) showToast("تمت المزامنة مع السحابة");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        const def = createDefaultState();
+        db = {
+          ...def,
+          ...remote,
+          store: { ...def.store, ...(remote.store || {}) },
+          customers: Array.isArray(remote.customers) ? remote.customers : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          salesReturns: Array.isArray(remote.salesReturns) ? remote.salesReturns : [],
+          receiptVouchers: Array.isArray(remote.receiptVouchers) ? remote.receiptVouchers : [],
+          vouchers: Array.isArray(remote.vouchers) ? remote.vouchers : [],
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        searchCustomerDebts();
+        setCloudStatus("محدث من السحابة ✓");
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+/* ================= العملاء والأرصدة والحركات ================= */
+function getAllCustomerNamesSorted() {
+  const set = new Set();
+  (db.customers || []).forEach(c => {
+    if (c?.name && String(c.name).trim()) set.add(String(c.name).trim());
+  });
+  (db.sales || []).forEach(s => {
+    const n = s?.customer ?? s?.customer_name;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.receiptVouchers || []).forEach(r => {
+    const n = r?.customer_name ?? r?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  (db.customerAccounts || []).forEach(a => {
+    const n = a?.customer_name ?? a?.customer;
+    if (n && String(n).trim()) set.add(String(n).trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+}
+
+function getCustomerPhone(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return "";
+  const cust = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  return cust?.phone ? String(cust.phone).trim() : "";
+}
+
+function getCustomerRemainingDebt(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+  const cust = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (cust && cust.balance !== undefined && cust.balance !== null && !Number.isNaN(Number(cust.balance))) {
+    return Math.max(0, toWholeAmount(cust.balance));
+  }
+  const prevDebt = Number(cust?.previous_debt ?? 0);
+  const salesRem = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.remaining ?? inv.remaining_amount ?? 0), 0);
+  return Math.max(0, toWholeAmount(prevDebt + salesRem));
+}
+
+function getCustomerTotalGifts(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+  const cust = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (cust && cust.gifts_balance !== undefined && cust.gifts_balance !== null && !Number.isNaN(Number(cust.gifts_balance))) {
+    return Math.max(0, toWholeAmount(cust.gifts_balance));
+  }
+  const opening = Number(cust?.previous_gifts ?? 0);
+  const fromSales = (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .reduce((sum, inv) => sum + Number(inv.totalGifts ?? inv.total_gifts ?? inv.gifts_amount ?? 0), 0);
+  return Math.max(0, toWholeAmount(opening + fromSales));
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllCustomerNamesSorted().filter(n => !q || normalizeArabic(n).includes(q));
+
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+
+  drop.innerHTML = matches.slice(0, 25).map(name => {
+    const d = getCustomerRemainingDebt(name);
+    return `<div class="dropdown-item" data-name="${name.replace(/"/g, "&quot;")}">${name} — (دين: ${formatMoney(d)})</div>`;
+  }).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("cmbCustomer").value = el.dataset.name;
+      drop.style.display = "none";
+      searchCustomerDebts();
+    });
+  });
+
+  drop.style.display = "block";
+}
+
+function matchesDateFilter(dateStr, yearVal, monthVal) {
+  const clean = String(dateStr || "").trim();
+  const filterY = yearVal && yearVal !== "الكل";
+  const filterM = monthVal && monthVal !== "الكل";
+  if (!filterY && !filterM) return true;
+  if (!clean) return false;
+
+  const parts = clean.split(/[-/]/);
+  if (parts.length >= 2) {
+    const yr = parts[0].length === 4 ? parts[0] : parts[parts.length - 1];
+    const mo = parts[1].padStart(2, "0");
+    if (filterY && yr !== yearVal) return false;
+    if (filterM && mo !== monthVal) return false;
+    return true;
+  }
+  if (filterY && !clean.includes(yearVal)) return false;
+  if (filterM && !clean.includes(`-${monthVal}-`)) return false;
+  return true;
+}
+
+function fetchCustomerMovements(customerName, yearVal, monthVal) {
+  const target = normalizeArabic(customerName);
+  const rows = [];
+
+  // 1. فواتير المبيعات
+  (db.sales || [])
+    .filter(inv => normalizeArabic(inv.customer ?? inv.customer_name) === target)
+    .filter(inv => matchesDateFilter(inv.date, yearVal, monthVal))
+    .slice()
+    .reverse()
+    .forEach(inv => {
+      const dt = String(inv.date || "-");
+      const invNo = String(inv.invoiceNo ?? inv.invoice_no ?? inv.id ?? "-");
+      const tot = toWholeAmount(inv.total ?? inv.total_amount ?? 0);
+      const rem = toWholeAmount(inv.remaining ?? inv.remaining_amount ?? 0);
+      const desc = rem > 0 ? `فاتورة مبيعات (متبقي دين: ${rem})` : "فاتورة مبيعات (مسددة)";
+      rows.push({
+        date: dt,
+        ref: `فاتورة مبيعات: ${invNo}`,
+        rawRef: invNo,
+        kind: "invoice",
+        amount: String(tot),
+        type: desc
+      });
+    });
+
+  // 2. سندات القبض
+  (db.receiptVouchers || [])
+    .filter(v => normalizeArabic(v.customer_name ?? v.customer) === target)
+    .filter(v => matchesDateFilter(v.date, yearVal, monthVal))
+    .slice()
+    .reverse()
+    .forEach(v => {
+      const dt = String(v.date || "-");
+      const vNo = String(v.voucher_no ?? v.voucherNo ?? v.id ?? "-");
+      const amt = toWholeAmount(v.amount ?? 0);
+      rows.push({
+        date: dt,
+        ref: `سند قبض: ${vNo}`,
+        rawRef: vNo,
+        kind: "receipt",
+        amount: String(amt),
+        type: v.notes ? `سند قبض / ${v.notes}` : "سند قبض / سداد"
+      });
+    });
+
+  // 3. مرتجعات المبيعات
+  (db.salesReturns || [])
+    .filter(ret => normalizeArabic(ret.customer ?? ret.customer_name) === target)
+    .filter(ret => matchesDateFilter(ret.date, yearVal, monthVal))
+    .slice()
+    .reverse()
+    .forEach(ret => {
+      const dt = String(ret.date || "-");
+      const retNo = String(ret.returnNo ?? ret.return_no ?? ret.id ?? "-");
+      const amt = toWholeAmount(ret.total ?? ret.total_amount ?? 0);
+      rows.push({
+        date: dt,
+        ref: `مرتجع مبيعات: ${retNo}`,
+        rawRef: retNo,
+        kind: "return",
+        amount: String(amt),
+        type: "مرتجع مبيعات"
+      });
+    });
+
+  // 4. قيود الأرصدة السابقة / التسويات في customerAccounts
+  (db.customerAccounts || [])
+    .filter(acc => normalizeArabic(acc.customer_name ?? acc.customer) === target)
+    .filter(acc => {
+      const invLabel = String(acc.invoice_no || "");
+      return invLabel.includes("رصيد") || invLabel.includes("استبدال") || invLabel.includes("صرف هدايا");
+    })
+    .filter(acc => matchesDateFilter(acc.date, yearVal, monthVal))
+    .slice()
+    .reverse()
+    .forEach(acc => {
+      rows.push({
+        date: String(acc.date || "-"),
+        ref: String(acc.invoice_no || "قيد حساب"),
+        rawRef: String(acc.invoice_no || ""),
+        kind: "account",
+        amount: String(toWholeAmount(acc.amount ?? 0)),
+        type: String(acc.type || "حركة حساب")
+      });
+    });
+
+  return rows;
+}
+
+function searchCustomerDebts() {
+  const customerName = (document.getElementById("cmbCustomer").value || "").trim();
+  const tbody = document.getElementById("movementsTableBody");
+
+  if (!customerName) {
+    document.getElementById("txtCustomerPhone").value = "-";
+    document.getElementById("txtTotalDebt").value = "0";
+    document.getElementById("txtCustomerGifts").value = `0 ${getCurrencyLabel()}`;
+    document.getElementById("statementHeaderTitle").textContent = "كشف حركة العميل";
+    document.getElementById("movementsCount").textContent = "0";
+    currentRows = [];
+    tbody.innerHTML = `<tr><td colspan="4" style="padding:20px; color:#64748b;">اختر عميلاً لعرض كشف حسابه وحركة ديونه</td></tr>`;
+    return;
+  }
+
+  const phone = getCustomerPhone(customerName);
+  document.getElementById("txtCustomerPhone").value = phone || "غير مسجل";
+
+  const yearVal = document.getElementById("cmbYear").value;
+  const monthVal = document.getElementById("cmbMonth").value;
+  const rows = fetchCustomerMovements(customerName, yearVal, monthVal);
+  currentRows = rows;
+
+  const debt = getCustomerRemainingDebt(customerName);
+  const gifts = getCustomerTotalGifts(customerName);
+
+  document.getElementById("txtTotalDebt").value = String(debt);
+  document.getElementById("txtCustomerGifts").value = `${gifts} ${getCurrencyLabel()}`;
+  document.getElementById("statementHeaderTitle").textContent = `كشف حركة العميل: ${customerName}`;
+  document.getElementById("movementsCount").textContent = String(rows.length);
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="padding:20px; color:#64748b;">لا توجد حركات مسجلة للعميل ضمن الفلترة المحددة</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, idx) => `
+    <tr onclick="openMovementDetails(${idx})">
+      <td>${r.date}</td>
+      <td>${r.ref}</td>
+      <td>${r.amount}</td>
+      <td>${r.type}</td>
+    </tr>
+  `).join("");
+}
+
+/* ================= تفاصيل أصناف الفاتورة أو المرتجع ================= */
+function openMovementDetails(idx) {
+  const row = currentRows[idx];
+  if (!row) return;
+
+  if (row.kind === "invoice") {
+    const inv = (db.sales || []).find(s => String(s.invoiceNo ?? s.invoice_no ?? s.id ?? "").trim() === row.rawRef.trim());
+    const items = Array.isArray(inv?.items) ? inv.items : [];
+    showItemsModal(`تفاصيل فاتورة المبيعات #${row.rawRef}`, items.map((it, i) => ({
+      index: i + 1,
+      name: it.productName || it.product_name || "-",
+      qty: it.qty ?? it.quantity ?? 0,
+      price: toWholeAmount(it.officialUnitPrice ?? it.unitPrice ?? it.unit_price ?? 0),
+      total: toWholeAmount(it.subTotalOfficial ?? ((it.officialUnitPrice ?? it.unitPrice ?? 0) * (it.qty ?? it.quantity ?? 0)))
+    })));
+    return;
+  }
+
+  if (row.kind === "return") {
+    const ret = (db.salesReturns || []).find(r => String(r.returnNo ?? r.return_no ?? r.id ?? "").trim() === row.rawRef.trim());
+    const items = Array.isArray(ret?.items) ? ret.items : [];
+    showItemsModal(`تفاصيل مرتجع المبيعات #${row.rawRef}`, items.map((it, i) => ({
+      index: i + 1,
+      name: it.name || it.productName || "-",
+      qty: it.qty ?? it.quantity ?? 0,
+      price: toWholeAmount(it.officialPrice ?? it.unitPrice ?? 0),
+      total: toWholeAmount(it.subTotal ?? ((it.officialPrice ?? it.unitPrice ?? 0) * (it.qty ?? 1)))
+    })));
+    return;
+  }
+
+  showToast(`${row.ref} — المبلغ: ${formatMoney(row.amount)} (${row.type})`);
+}
+
+function showItemsModal(title, items) {
+  document.getElementById("itemsModalTitle").textContent = title;
+  const body = document.getElementById("itemsModalBody");
+  if (!items.length) {
+    body.innerHTML = `<tr><td colspan="5" style="color:#64748b;">لا توجد تفاصيل أصناف مسجلة لهذا السجل</td></tr>`;
+  } else {
+    body.innerHTML = items.map(it => `
+      <tr>
+        <td>${it.index}</td>
+        <td>${it.name}</td>
+        <td>${it.qty}</td>
+        <td>${formatMoney(it.price)}</td>
+        <td>${formatMoney(it.total)}</td>
+      </tr>
+    `).join("");
+  }
+  document.getElementById("invoiceItemsModal").style.display = "flex";
+}
+
+function closeItemsModal() {
+  document.getElementById("invoiceItemsModal").style.display = "none";
+}
+
+/* ================= تصدير الكشف PDF باسم المحل وإرسال واتساب ================= */
+function exportReportToPdf() {
+  const customerName = (document.getElementById("cmbCustomer").value || "").trim();
+  if (!customerName) {
+    showToast("الرجاء اختيار العميل أولاً!");
+    document.getElementById("cmbCustomer").focus();
+    return;
+  }
+
+  if (!currentRows.length) {
+    searchCustomerDebts();
+  }
+
+  const storeName = getStoreName();
+  const phone = document.getElementById("txtCustomerPhone").value || "-";
+  const yearVal = document.getElementById("cmbYear").value;
+  const monthVal = document.getElementById("cmbMonth").value;
+  const debtVal = document.getElementById("txtTotalDebt").value || "0";
+  const giftsVal = document.getElementById("txtCustomerGifts").value || `0 ${getCurrencyLabel()}`;
+  const nowStr = new Date().toLocaleDateString("ar-EG");
+
+  const tableRowsHtml = currentRows.length
+    ? currentRows.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${r.date}</td>
+        <td>${r.ref}</td>
+        <td>${formatMoney(r.amount)}</td>
+        <td>${r.type}</td>
+      </tr>
+    `).join("")
+    : `<tr><td colspan="5">لا توجد حركات ضمن الفلترة المحددة</td></tr>`;
+
+  document.title = `كشف حساب ${customerName} - ${storeName}`;
+  document.getElementById("pdfStatementSheet").innerHTML = `
+    <div class="stmt-header">
+      <div>
+        <h2 class="stmt-store-name">${storeName}</h2>
+        <div style="font-size:12.5px; font-weight:700; color:#334155;">كشف حساب وحركة ديون العميل</div>
+      </div>
+      <div style="text-align:left; font-size:12px; font-weight:700;">
+        <div>تاريخ الإصدار: ${nowStr}</div>
+        <div>الفترة: سنة (${yearVal}) | شهر (${monthVal})</div>
+      </div>
+    </div>
+
+    <div class="stmt-meta-grid">
+      <div><strong>اسم العميل:</strong> ${customerName}</div>
+      <div><strong>رقم الهاتف / واتساب:</strong> ${phone}</div>
+      <div><strong>إجمالي الدين المتبقي:</strong> ${formatMoney(debtVal)}</div>
+      <div><strong>رصيد الهدايا المتاحة:</strong> ${giftsVal}</div>
+    </div>
+
+    <table class="stmt-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>التاريخ</th>
+          <th>رقم المرجع / الفاتورة / السند</th>
+          <th>المبلغ</th>
+          <th>نوع الحركة</th>
+        </tr>
+      </thead>
+      <tbody>${tableRowsHtml}</tbody>
+    </table>
+
+    <div class="stmt-footer-summary">
+      <div>المحل: ${storeName}</div>
+      <div>إجمالي الدين المتبقي: ${formatMoney(debtVal)}</div>
+      <div>رصيد الهدايا المتاحة: ${giftsVal}</div>
+    </div>
+  `;
+
+  window.print();
+}
+
+function sendReportViaWhatsApp() {
+  const customerName = (document.getElementById("cmbCustomer").value || "").trim();
+  if (!customerName) {
+    showToast("الرجاء اختيار العميل أولاً!");
+    document.getElementById("cmbCustomer").focus();
+    return;
+  }
+
+  if (!currentRows.length) {
+    searchCustomerDebts();
+  }
+
+  let phone = getCustomerPhone(customerName);
+  if (!phone) {
+    const entered = prompt("رقم هاتف العميل غير مسجل. الرجاء إدخال رقم واتساب العميل:");
+    if (!entered || !entered.trim()) return;
+    phone = entered.trim();
+  }
+
+  const cleanPhone = phone.replace(/\D/g, "");
+  const storeName = getStoreName();
+  const debtVal = document.getElementById("txtTotalDebt").value || "0";
+  const giftsVal = document.getElementById("txtCustomerGifts").value || `0 ${getCurrencyLabel()}`;
+
+  const lines = currentRows.map(r =>
+    `📅 ${r.date} | 📌 ${r.ref}\n💰 ${formatMoney(r.amount)} (${r.type})`
+  ).join("\n\n");
+
+  const msg =
+    `📄 *كشف حساب وحركة العميل: ${customerName}*\n` +
+    `🏪 *${storeName}*\n` +
+    `--------------------------------\n` +
+    (lines ? `${lines}\n--------------------------------\n` : "") +
+    `🔴 *إجمالي الدين المتبقي:* ${formatMoney(debtVal)}\n` +
+    `🎁 *رصيد الهدايا المتاحة:* ${giftsVal}`;
+
+  const url = cleanPhone
+    ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+  window.open(url, "_blank", "noopener");
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+function bindEvents() {
+  const custInput = document.getElementById("cmbCustomer");
+  const custDrop = document.getElementById("customerDropdown");
+
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    searchCustomerDebts();
+  });
+
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+
+  custInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      custDrop.style.display = "none";
+      searchCustomerDebts();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("customerSearchBox").contains(e.target)) {
+      custDrop.style.display = "none";
+    }
+  });
+
+  window.addEventListener("online", () => {
+    setCloudStatus("عاد الاتصال، جاري المزامنة...");
+    pullFromCloud();
+  });
+
+  window.addEventListener("offline", () => {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  });
+}
+
+(async function initDebtsPage() {
+  searchCustomerDebts();
+  bindEvents();
+  document.getElementById("cmbCustomer").focus();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
