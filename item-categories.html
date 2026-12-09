@@ -1,22 +1,19 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>أكواد وفئات الأصناف — جمال الوافي سوفت</title>
+<title>كشف أكواد وفئات الأصناف والأسعار الرسمية — جمال الوافي سوفت</title>
 <style>
   :root {
     --header-blue: #006699;
     --header-dark: #093256;
-    --teal: #008080;
     --bg-soft: #eef5f7;
     --card-bg: #ffffff;
     --ink: #172033;
-    --muted: #64748b;
     --success: #28a745;
     --whatsapp: #128c7e;
     --danger: #dc3545;
-    --border: #cbd5e1;
   }
 
   * {
@@ -34,7 +31,7 @@
   .top-header {
     background: var(--header-dark);
     color: #ffffff;
-    padding: 13px 16px;
+    padding: 14px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -85,12 +82,12 @@
   .btn-home {
     background: var(--header-blue);
     color: #ffffff;
-    padding: 7px 13px;
+    padding: 7px 14px;
     font-size: 12px;
   }
 
   .page-container {
-    max-width: 1120px;
+    max-width: 1060px;
     margin: 0 auto;
     padding: 14px;
   }
@@ -104,68 +101,19 @@
     margin-bottom: 14px;
   }
 
-  .filter-bar {
-    display: grid;
-    grid-template-columns: 180px 1fr auto auto;
-    gap: 10px;
-    align-items: end;
-  }
-
-  @media (max-width: 780px) {
-    .filter-bar {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .field-lbl {
-    background: var(--teal);
-    color: #ffffff;
-    text-align: center;
-    padding: 6px 8px;
-    font-size: 12px;
-    font-weight: 800;
-    border-radius: 6px 6px 0 0;
-  }
-
-  input, select {
-    width: 100%;
-    height: 40px;
-    border: 1.5px solid var(--border);
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-    background: #ffffff;
-    color: var(--ink);
-    font-size: 13.5px;
-    font-weight: 700;
-    padding: 4px 10px;
-    outline: none;
-  }
-
-  input:focus, select:focus {
-    border-color: var(--header-blue);
-  }
-
-  .btn-refresh {
-    height: 40px;
-    padding: 0 14px;
-    background: var(--header-blue);
-    color: #ffffff;
-    font-size: 13px;
-  }
-
   .summary-strip {
-    margin-top: 12px;
-    padding: 9px 12px;
+    padding: 10px 14px;
     background: #f0f9ff;
     border: 1px solid #bae6fd;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: var(--header-dark);
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
+    margin-bottom: 12px;
   }
 
   .table-wrap {
@@ -175,11 +123,11 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   th, td {
-    padding: 9px 10px;
+    padding: 10px;
     border-bottom: 1px solid #e2e8f0;
     text-align: center;
   }
@@ -198,14 +146,13 @@
     color: #093256;
     font-weight: 800;
     background: #eff6ff;
-    border-radius: 6px;
   }
 
   .actions-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 14px;
   }
 
   @media (max-width: 680px) {
@@ -254,7 +201,7 @@
 <body>
 
 <header class="top-header">
-  <h1>أكواد الأصناف وفئاتها وسعر البيع الرسمي</h1>
+  <h1>كشف أكواد الأصناف وأسمائها وفئاتها والسعر الرسمي</h1>
   <div class="header-meta">
     <span class="sync-badge" id="cloudSyncStatus">وضع أوفلاين (محفوظ محلياً)</span>
     <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
@@ -263,32 +210,13 @@
 
 <main class="page-container">
   <div class="card">
-    <div class="filter-bar">
-      <div>
-        <div class="field-lbl">الفئة / القسم</div>
-        <select id="cmbCategoryFilter" onchange="renderCatalogTable()">
-          <option value="الكل">الكل</option>
-        </select>
-      </div>
-
-      <div>
-        <div class="field-lbl">بحث بالكود أو اسم الصنف أو الفئة</div>
-        <input type="text" id="txtSearch" placeholder="اكتب كود الصنف أو اسمه أو فئته..." oninput="renderCatalogTable()" />
-      </div>
-
-      <button type="button" class="btn btn-refresh" onclick="refreshFromSources()">تحديث الكشف</button>
-      <button type="button" class="btn btn-refresh" style="background:#0f766e;" onclick="pullFromCloud(true)">مزامنة السحابة</button>
-    </div>
-
     <div class="summary-strip">
-      <span id="lblSummaryCount">عدد الأصناف: 0 | إجمالي الوحدات: 0</span>
+      <span id="lblSummaryCount">إجمالي الأصناف في الكشف: 0</span>
       <span id="lblReportDate"></span>
     </div>
-  </div>
 
-  <div class="card">
     <div class="table-wrap">
-      <table id="catalogTable">
+      <table>
         <thead>
           <tr>
             <th>م</th>
@@ -296,7 +224,6 @@
             <th>اسم الصنف</th>
             <th>فئة الصنف</th>
             <th>سعر البيع الرسمي</th>
-            <th>الكمية المتوفرة</th>
           </tr>
         </thead>
         <tbody id="catalogTableBody"></tbody>
@@ -304,7 +231,7 @@
     </div>
 
     <div class="actions-bar">
-      <button type="button" class="btn btn-pdf" onclick="preparePdfStatement('save')">تجهيز كشف PDF (حفظ / طباعة)</button>
+      <button type="button" class="btn btn-pdf" onclick="preparePdfStatement('save')">تجهيز الكشف PDF (حفظ / مشاركة)</button>
       <button type="button" class="btn btn-wa" onclick="preparePdfStatement('whatsapp')">إرسال الكشف عبر الواتساب</button>
       <button type="button" class="btn btn-close" onclick="goHome()">إغلاق</button>
     </div>
@@ -323,16 +250,15 @@ function loadState() {
     const parsed = raw ? JSON.parse(raw) : {};
     if (!Array.isArray(parsed.products)) parsed.products = [];
     if (!Array.isArray(parsed.categories)) parsed.categories = [];
-    if (!parsed.purchases) parsed.purchases = [];
     if (!parsed.store) parsed.store = { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 };
     return parsed;
   } catch (e) {
-    return { updatedAt: 0, products: [], categories: [], purchases: [], store: { name: "جمال الوافي سوفت", currency: "ريال" } };
+    return { updatedAt: 0, products: [], categories: [], store: { name: "جمال الوافي سوفت", currency: "ريال" } };
   }
 }
 
 let db = loadState();
-let filteredRows = [];
+let fullRows = [];
 let isSyncing = false;
 
 function showToast(msg) {
@@ -346,16 +272,6 @@ function showToast(msg) {
 function setCloudStatus(text) {
   const el = document.getElementById("cloudSyncStatus");
   if (el) el.textContent = text;
-}
-
-function normalizeArabic(str) {
-  return String(str || "")
-    .replace(/[\u064B-\u065F\u0670]/g, "")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .trim()
-    .toLowerCase();
 }
 
 function fmtPrice(num) {
@@ -372,7 +288,7 @@ function getTodayISO() {
   return `${y}-${m}-${day}`;
 }
 
-function calculateOfficialPrice(product) {
+function getOfficialPrice(product) {
   const directOfficial = Number(product.official_retail_price || 0);
   if (directOfficial > 0) return Math.round(directOfficial);
 
@@ -390,103 +306,42 @@ function calculateOfficialPrice(product) {
   return 0;
 }
 
-function populateCategoriesFilter() {
-  const select = document.getElementById("cmbCategoryFilter");
-  const prevVal = select.value || "الكل";
-  const set = new Set();
+function renderFullCatalog() {
+  fullRows = (db.products || []).map(p => ({
+    id: p.id ?? "",
+    name: String(p.name || "").trim(),
+    category: String(p.category || "").trim() || "عام",
+    officialPrice: getOfficialPrice(p)
+  }));
 
-  (db.categories || []).forEach(c => {
-    const val = typeof c === "string" ? c.trim() : String(c?.name || "").trim();
-    if (val) set.add(val);
-  });
-
-  (db.products || []).forEach(p => {
-    const val = String(p.category || "").trim();
-    if (val) set.add(val);
-  });
-
-  select.innerHTML = `<option value="الكل">الكل</option>`;
-  Array.from(set).sort((a, b) => a.localeCompare(b, "ar")).forEach(cat => {
-    const opt = document.createElement("option");
-    opt.value = cat;
-    opt.textContent = cat;
-    select.appendChild(opt);
-  });
-
-  if ([...select.options].some(o => o.value === prevVal)) {
-    select.value = prevVal;
-  } else {
-    select.value = "الكل";
-  }
-}
-
-function buildCatalogRows() {
-  const selectedCat = document.getElementById("cmbCategoryFilter").value || "الكل";
-  const query = normalizeArabic(document.getElementById("txtSearch").value || "");
-
-  return (db.products || [])
-    .map(p => {
-      const cat = String(p.category || "").trim() || "عام";
-      const officialPrice = calculateOfficialPrice(p);
-      const qty = Number(p.quantity ?? p.stockQuantity ?? 0);
-      return {
-        id: p.id ?? "",
-        name: String(p.name || "").trim(),
-        category: cat,
-        officialPrice,
-        qty
-      };
-    })
-    .filter(item => {
-      const matchesCat = selectedCat === "الكل" || normalizeArabic(item.category) === normalizeArabic(selectedCat);
-      const matchesQuery = !query
-        || String(item.id).toLowerCase().includes(query)
-        || normalizeArabic(item.name).includes(query)
-        || normalizeArabic(item.category).includes(query);
-      return matchesCat && matchesQuery;
-    });
-}
-
-function renderCatalogTable() {
-  filteredRows = buildCatalogRows();
   const tbody = document.getElementById("catalogTableBody");
-  let totalUnits = 0;
+  document.getElementById("lblSummaryCount").textContent = `إجمالي الأصناف في الكشف: ${fullRows.length}`;
 
-  if (!filteredRows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b; padding:18px;">لا توجد أصناف مطابقة للبحث أو الفئة المحددة</td></tr>`;
-    document.getElementById("lblSummaryCount").textContent = "عدد الأصناف: 0 | إجمالي الوحدات: 0";
+  if (!fullRows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b; padding:18px;">لا توجد أصناف مسجلة حالياً</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filteredRows.map((row, idx) => {
-    totalUnits += Number(row.qty || 0);
-    return `
-      <tr>
-        <td>${idx + 1}</td>
-        <td><strong>${row.id || "-"}</strong></td>
-        <td><strong>${row.name || "-"}</strong></td>
-        <td>${row.category}</td>
-        <td class="price-official">${fmtPrice(row.officialPrice)}</td>
-        <td>${row.qty}</td>
-      </tr>
-    `;
-  }).join("");
-
-  document.getElementById("lblSummaryCount").textContent =
-    `عدد الأصناف: ${filteredRows.length} | إجمالي الوحدات: ${totalUnits.toLocaleString("ar-EG")}`;
+  tbody.innerHTML = fullRows.map((row, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${row.id || "-"}</strong></td>
+      <td><strong>${row.name || "-"}</strong></td>
+      <td>${row.category}</td>
+      <td class="price-official">${fmtPrice(row.officialPrice)}</td>
+    </tr>
+  `).join("");
 }
 
-function buildPrintablePdfHtml(selectedCat, todayDate) {
+function buildPrintablePdfHtml(todayDate) {
   const storeName = db.store?.name || "جمال الوافي سوفت";
-  const totalUnits = filteredRows.reduce((s, r) => s + Number(r.qty || 0), 0);
-  const rowsHtml = filteredRows.map((r, i) => `
+  const rowsHtml = fullRows.map((r, i) => `
     <tr>
       <td>${i + 1}</td>
       <td>${r.id || "-"}</td>
       <td style="text-align:right; font-weight:700;">${r.name || "-"}</td>
       <td>${r.category}</td>
       <td style="font-weight:800; color:#093256;">${fmtPrice(r.officialPrice)}</td>
-      <td>${r.qty}</td>
     </tr>
   `).join("");
 
@@ -494,7 +349,7 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<title>كشف أكواد وفئات الأصناف - ${storeName}</title>
+<title>كشف أكواد وفئات الأصناف والأسعار الرسمية - ${storeName}</title>
 <style>
   @page { size: A4 portrait; margin: 14mm; }
   body {
@@ -507,9 +362,6 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
     border-bottom: 3px solid #093256;
     padding-bottom: 10px;
     margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
   .report-header h1 {
     margin: 0;
@@ -524,11 +376,11 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 13.5px;
   }
   th, td {
     border: 1px solid #cbd5e1;
-    padding: 7px 8px;
+    padding: 8px;
     text-align: center;
   }
   th {
@@ -544,17 +396,13 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
     border-radius: 6px;
     font-size: 13px;
     font-weight: 800;
-    display: flex;
-    justify-content: space-between;
   }
 </style>
 </head>
 <body>
   <div class="report-header">
-    <div>
-      <h1>${storeName} — كشف أكواد وفئات الأصناف</h1>
-      <div class="report-meta">الفئة: <strong>${selectedCat}</strong> | تاريخ الكشف: <strong>${todayDate}</strong></div>
-    </div>
+    <h1>${storeName} — كشف أكواد الأصناف وأسمائها وفئاتها والسعر الرسمي</h1>
+    <div class="report-meta">تاريخ الكشف: <strong>${todayDate}</strong></div>
   </div>
 
   <table>
@@ -565,15 +413,13 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
         <th>اسم الصنف</th>
         <th>فئة الصنف</th>
         <th>سعر البيع الرسمي</th>
-        <th>الكمية</th>
       </tr>
     </thead>
     <tbody>${rowsHtml}</tbody>
   </table>
 
   <div class="footer-box">
-    <span>إجمالي الأصناف: ${filteredRows.length}</span>
-    <span>إجمالي الكميات: ${totalUnits.toLocaleString("ar-EG")}</span>
+    إجمالي الأصناف: ${fullRows.length}
   </div>
 
   <script>
@@ -587,45 +433,44 @@ function buildPrintablePdfHtml(selectedCat, todayDate) {
 </html>`;
 }
 
-function buildWhatsAppText(selectedCat, todayDate) {
+function buildWhatsAppText(todayDate) {
   const storeName = db.store?.name || "جمال الوافي سوفت";
   const lines = [
-    `*${storeName} - كشف أكواد وفئات الأصناف*`,
-    `الفئة: *${selectedCat}* | التاريخ: *${todayDate}*`,
-    `عدد الأصناف: *${filteredRows.length}*`,
+    `*${storeName} - كشف أكواد الأصناف والأسعار الرسمية*`,
+    `التاريخ: *${todayDate}*`,
+    `إجمالي الأصناف: *${fullRows.length}*`,
     `-------------------------`
   ];
-  const maxLines = Math.min(filteredRows.length, 45);
+  const maxLines = Math.min(fullRows.length, 50);
   for (let i = 0; i < maxLines; i++) {
-    const r = filteredRows[i];
+    const r = fullRows[i];
     lines.push(`${i + 1}. [${r.id}] ${r.name} | فئة: ${r.category} | السعر الرسمي: *${fmtPrice(r.officialPrice)}*`);
   }
-  if (filteredRows.length > maxLines) {
+  if (fullRows.length > maxLines) {
     lines.push(`... وتم تجهيز بقية الأصناف في كشف PDF.`);
   }
   return encodeURIComponent(lines.join("\n"));
 }
 
 function preparePdfStatement(mode) {
-  if (!filteredRows.length) {
+  if (!fullRows.length) {
     showToast("لا توجد أصناف في الكشف لتجهيزها!");
     return;
   }
-  const selectedCat = document.getElementById("cmbCategoryFilter").value || "الكل";
   const todayDate = getTodayISO();
 
   const pdfWin = window.open("", "_blank");
   if (pdfWin) {
     pdfWin.document.open();
-    pdfWin.document.write(buildPrintablePdfHtml(selectedCat, todayDate));
+    pdfWin.document.write(buildPrintablePdfHtml(todayDate));
     pdfWin.document.close();
-    showToast("تم تجهيز كشف PDF؛ اختر (حفظ كـ PDF) لحفظه في الجهاز");
+    showToast("تم تجهيز كشف PDF؛ اختر (حفظ كـ PDF) لحفظه في الهاتف أو إرساله");
   } else {
     showToast("يرجى السماح بفتح النوافذ المنبثقة لتجهيز كشف PDF");
   }
 
   if (mode === "whatsapp") {
-    const encodedMsg = buildWhatsAppText(selectedCat, todayDate);
+    const encodedMsg = buildWhatsAppText(todayDate);
     setTimeout(() => {
       window.open(`https://wa.me/?text=${encodedMsg}`, "_blank");
     }, 350);
@@ -649,13 +494,8 @@ async function pushToCloud() {
   }
 }
 
-async function pullFromCloud(notifyUser = false) {
-  if (isSyncing) return;
-  if (!navigator.onLine) {
-    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
-    if (notifyUser) showToast("أنت في وضع أوفلاين، يتم العرض من الذاكرة المحلية");
-    return;
-  }
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) return;
   isSyncing = true;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4500);
@@ -673,13 +513,10 @@ async function pullFromCloud(notifyUser = false) {
       if (remoteTime > localTime) {
         db = remote;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        populateCategoriesFilter();
-        renderCatalogTable();
+        renderFullCatalog();
         setCloudStatus("متزامن مع السحابة ✓");
-        if (notifyUser) showToast("تم تحديث الكشف من السحابة");
       } else if (localTime > remoteTime) {
         await pushToCloud();
-        if (notifyUser) showToast("تمت مزامنة بياناتك المحلية مع السحابة");
       } else {
         setCloudStatus("متزامن مع السحابة ✓");
       }
@@ -692,25 +529,19 @@ async function pullFromCloud(notifyUser = false) {
   }
 }
 
-function refreshFromSources() {
-  db = loadState();
-  populateCategoriesFilter();
-  renderCatalogTable();
-  showToast("تم تحديث الكشف من البيانات المحلية");
-}
-
 function goHome() {
   window.location.href = "./index.html";
 }
 
 window.addEventListener("storage", (e) => {
   if (e.key === STORAGE_KEY) {
-    refreshFromSources();
+    db = loadState();
+    renderFullCatalog();
   }
 });
 
 window.addEventListener("online", () => {
-  pullFromCloud(false);
+  pullFromCloud();
 });
 
 window.addEventListener("offline", () => {
@@ -720,9 +551,8 @@ window.addEventListener("offline", () => {
 (function initPage() {
   document.getElementById("lblReportDate").textContent = `التاريخ: ${getTodayISO()}`;
   setCloudStatus(navigator.onLine ? "متصل بالسحابة" : "وضع أوفلاين (محفوظ محلياً)");
-  populateCategoriesFilter();
-  renderCatalogTable();
-  pullFromCloud(false);
+  renderFullCatalog();
+  pullFromCloud();
 })();
 </script>
 </body>
