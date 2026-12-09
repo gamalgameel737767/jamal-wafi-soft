@@ -1,0 +1,810 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>التحليل الذكي لحركة الأصناف — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --header-dark: #093256;
+    --teal: #008080;
+    --bg-soft: #eef5f7;
+    --card-bg: #ffffff;
+    --ink: #172033;
+    --muted: #52606d;
+    --success: #28a745;
+    --danger: #dc3545;
+    --purple: #9b2d82;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .top-title {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-home {
+    background: var(--header-dark);
+    color: #ffffff;
+    padding: 7px 13px;
+    font-size: 12px;
+  }
+
+  .page-wrap {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  .filter-bar {
+    background: #e8f5f5;
+    border: 1px solid var(--teal);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-group label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .filter-group select,
+  .filter-group input {
+    height: 34px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    padding: 2px 8px;
+    outline: none;
+  }
+
+  .filter-group select:focus,
+  .filter-group input:focus {
+    border-color: var(--header-blue);
+  }
+
+  .btn-analyze {
+    background: var(--success);
+    color: #ffffff;
+    height: 35px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .btn-sync {
+    background: var(--header-blue);
+    color: #ffffff;
+    height: 35px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .btn-close {
+    background: var(--danger);
+    color: #ffffff;
+    height: 35px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .kpi-card {
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .kpi-card .kpi-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.95;
+  }
+
+  .kpi-card .kpi-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  .kpi-sales { background: #008080; }
+  .kpi-purch { background: #1e5fa0; }
+  .kpi-net   { background: #28964b; }
+  .kpi-ret   { background: #9b2d82; }
+
+  .content-split {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 1020px) {
+    .content-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 520px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #dce8ee;
+    color: var(--header-dark);
+    font-weight: 800;
+    z-index: 2;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  tbody tr:hover {
+    background: #eef6ff;
+  }
+
+  .smart-box {
+    background: #fcfade;
+    border: 1px solid var(--header-blue);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .smart-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--header-blue);
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .smart-area {
+    width: 100%;
+    min-height: 455px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.65;
+    resize: vertical;
+    outline: none;
+    white-space: pre-wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 999;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-title">
+  <h1>متابعة حركة الأصناف (يومية / أسبوعية / شهرية / سنوية) والتحليل الذكي</h1>
+  <div class="header-actions">
+    <span class="sync-badge" id="cloudSyncStatus">وضع أوفلاين (محفوظ محلياً)</span>
+    <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label for="cmbPeriodType">الفترة الزمنية:</label>
+      <select id="cmbPeriodType" onchange="analyzeItemMovements()">
+        <option value="يومي">يومي</option>
+        <option value="أسبوعي">أسبوعي</option>
+        <option value="شهري" selected>شهري</option>
+        <option value="سنوي">سنوي</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="txtReferenceDate">تاريخ مرجعي:</label>
+      <input type="date" id="txtReferenceDate" onchange="analyzeItemMovements()" />
+    </div>
+
+    <div class="filter-group">
+      <label for="cmbMovementFilter">نوع الحركة:</label>
+      <select id="cmbMovementFilter" onchange="analyzeItemMovements()">
+        <option value="الكل">الكل</option>
+        <option value="مبيعات">مبيعات</option>
+        <option value="مشتريات">مشتريات</option>
+        <option value="مرتجع مبيعات">مرتجع مبيعات</option>
+        <option value="مرتجع مشتريات">مرتجع مشتريات</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="cmbProductFilter">الصنف:</label>
+      <select id="cmbProductFilter" onchange="analyzeItemMovements()">
+        <option value="__ALL__">جميع الأصناف</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-analyze" onclick="analyzeItemMovements()">تحليل الحركة الآن</button>
+    <button type="button" class="btn btn-sync" onclick="syncNow()">مزامنة سحابية</button>
+    <button type="button" class="btn btn-close" onclick="goHome()">إغلاق</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-sales">
+      <div class="kpi-sub" id="lblSalesSub">حركة المبيعات (0 صنف)</div>
+      <div class="kpi-val" id="lblSalesQtyVal">0 قطعة | 0 ريال</div>
+    </div>
+    <div class="kpi-card kpi-purch">
+      <div class="kpi-sub" id="lblPurchSub">حركة المشتريات (0 صنف)</div>
+      <div class="kpi-val" id="lblPurchQtyVal">0 قطعة | 0 ريال</div>
+    </div>
+    <div class="kpi-card kpi-net">
+      <div class="kpi-sub">صافي حركة الكمية</div>
+      <div class="kpi-val" id="lblNetQtyVal">0 قطعة</div>
+    </div>
+    <div class="kpi-card kpi-ret">
+      <div class="kpi-sub">مرتجع مبيعات + مشتريات</div>
+      <div class="kpi-val" id="lblReturnsVal">0 قطعة | 0 ريال</div>
+    </div>
+  </div>
+
+  <div class="content-split">
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>نوع الحركة</th>
+              <th>الصنف</th>
+              <th>الكمية</th>
+              <th>السعر / التكلفة</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody id="movementTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="smart-box">
+      <h2 class="smart-title">التحليل الذكي والتوصيات التشغيلية</h2>
+      <textarea id="txtSmartAnalysis" class="smart-area" readonly></textarea>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    sales: [],
+    purchases: [],
+    salesReturns: [],
+    purchaseReturns: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      purchases: Array.isArray(parsed?.purchases) ? parsed.purchases : [],
+      salesReturns: Array.isArray(parsed?.salesReturns) ? parsed.salesReturns : [],
+      purchaseReturns: Array.isArray(parsed?.purchaseReturns) ? parsed.purchaseReturns : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let isSyncing = false;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function getCurrency() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function fmtMoney(n) {
+  return `${Math.round(Number(n || 0)).toLocaleString("ar-EG")} ${getCurrency()}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function populateProductsFilter() {
+  const sel = document.getElementById("cmbProductFilter");
+  const prev = sel.value || "__ALL__";
+  const namesSet = new Set();
+
+  (db.products || []).forEach(p => {
+    if (p?.name) namesSet.add(String(p.name).trim());
+  });
+  (db.sales || []).forEach(s => (s.items || []).forEach(it => {
+    const n = it.productName ?? it.product_name ?? it.name;
+    if (n) namesSet.add(String(n).trim());
+  }));
+  (db.purchases || []).forEach(p => (p.items || []).forEach(it => {
+    const n = it.productName ?? it.product_name ?? it.name;
+    if (n) namesSet.add(String(n).trim());
+  }));
+
+  const sorted = Array.from(namesSet).sort((a, b) => a.localeCompare(b, "ar"));
+  sel.innerHTML = `<option value="__ALL__">جميع الأصناف</option>` +
+    sorted.map(name => `<option value="${name.replace(/"/g, "&quot;")}">${name}</option>`).join("");
+
+  if (Array.from(sel.options).some(o => o.value === prev)) {
+    sel.value = prev;
+  }
+}
+
+function resolveDateRange(periodType, refDateStr) {
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(refDateStr)
+    ? new Date(refDateStr + "T00:00:00")
+    : new Date();
+
+  const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+
+  if (periodType === "أسبوعي") {
+    const start = new Date(base);
+    start.setDate(base.getDate() - base.getDay());
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    return [fmt(start), fmt(end)];
+  }
+  if (periodType === "شهري") {
+    const start = new Date(base.getFullYear(), base.getMonth(), 1);
+    const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+    return [fmt(start), fmt(end)];
+  }
+  if (periodType === "سنوي") {
+    const y = base.getFullYear();
+    return [`${y}-01-01`, `${y}-12-31`];
+  }
+  const dStr = fmt(base);
+  return [dStr, dStr];
+}
+
+function collectMovementsInRange(startDate, endDate, selectedProduct) {
+  const rows = [];
+  const matchProd = (name) => {
+    if (selectedProduct === "__ALL__") return true;
+    return normalizeArabic(name) === normalizeArabic(selectedProduct);
+  };
+
+  // 1. المبيعات
+  (db.sales || []).forEach(inv => {
+    const dt = String(inv.date || "").slice(0, 10);
+    if (!dt || dt < startDate || dt > endDate) return;
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    items.forEach(it => {
+      const pName = String(it.productName ?? it.product_name ?? it.name ?? "").trim();
+      if (!pName || !matchProd(pName)) return;
+      const qty = Math.max(0, Number(it.qty ?? it.quantity ?? 0));
+      const unitPrice = Math.round(Number(it.officialUnitPrice ?? it.unitPrice ?? it.price ?? 0));
+      const total = Math.round(Number(it.subTotalOfficial ?? it.subTotal ?? (qty * unitPrice)));
+      rows.push({ date: dt, type: "مبيعات", item: pName, qty, unitPrice, total });
+    });
+  });
+
+  // 2. المشتريات
+  (db.purchases || []).forEach(inv => {
+    const dt = String(inv.date || "").slice(0, 10);
+    if (!dt || dt < startDate || dt > endDate) return;
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    items.forEach(it => {
+      const pName = String(it.productName ?? it.product_name ?? it.name ?? "").trim();
+      if (!pName || !matchProd(pName)) return;
+      const qty = Math.max(0, Number(it.qty ?? it.quantity ?? 0));
+      const unitPrice = Math.round(Number(it.unitCost ?? it.unitPrice ?? 0));
+      const total = Math.round(Number(it.wholesaleTotal ?? it.subTotal ?? (qty * unitPrice)));
+      rows.push({ date: dt, type: "مشتريات", item: pName, qty, unitPrice, total });
+    });
+  });
+
+  // 3. مرتجع مبيعات
+  (db.salesReturns || []).forEach(ret => {
+    const dt = String(ret.date || "").slice(0, 10);
+    if (!dt || dt < startDate || dt > endDate) return;
+    const items = Array.isArray(ret.items) ? ret.items : [];
+    items.forEach(it => {
+      const pName = String(it.name ?? it.productName ?? it.product_name ?? "").trim();
+      if (!pName || !matchProd(pName)) return;
+      const qty = Math.max(0, Number(it.qty ?? it.quantity ?? 0));
+      const unitPrice = Math.round(Number(it.officialPrice ?? it.unitPrice ?? 0));
+      const total = Math.round(Number(it.subTotal ?? (qty * unitPrice)));
+      rows.push({ date: dt, type: "مرتجع مبيعات", item: pName, qty, unitPrice, total });
+    });
+  });
+
+  // 4. مرتجع مشتريات
+  (db.purchaseReturns || []).forEach(ret => {
+    const dt = String(ret.date || "").slice(0, 10);
+    if (!dt || dt < startDate || dt > endDate) return;
+    const items = Array.isArray(ret.items) ? ret.items : [];
+    items.forEach(it => {
+      const pName = String(it.productName ?? it.name ?? it.product_name ?? "").trim();
+      if (!pName || !matchProd(pName)) return;
+      const qty = Math.max(0, Number(it.qty ?? it.quantity ?? 0));
+      const unitPrice = Math.round(Number(it.unitCost ?? it.unitPrice ?? 0));
+      const total = Math.round(Number(it.subTotal ?? (qty * unitPrice)));
+      rows.push({ date: dt, type: "مرتجع مشتريات", item: pName, qty, unitPrice, total });
+    });
+  });
+
+  rows.sort((a, b) => b.date.localeCompare(a.date));
+  return rows;
+}
+
+function analyzeItemMovements() {
+  const periodType = document.getElementById("cmbPeriodType").value;
+  const refDate = document.getElementById("txtReferenceDate").value || getTodayISO();
+  const movementFilter = document.getElementById("cmbMovementFilter").value;
+  const selectedProduct = document.getElementById("cmbProductFilter").value;
+
+  const [startDate, endDate] = resolveDateRange(periodType, refDate);
+  const baseRows = collectMovementsInRange(startDate, endDate, selectedProduct);
+
+  let salesQty = 0, salesAmt = 0, salesLines = 0;
+  let purchQty = 0, purchAmt = 0, purchLines = 0;
+  let retQty = 0, retAmt = 0;
+  const qtySoldByItem = new Map();
+
+  baseRows.forEach(r => {
+    if (r.type === "مبيعات") {
+      salesQty += r.qty;
+      salesAmt += r.total;
+      salesLines++;
+      qtySoldByItem.set(r.item, (qtySoldByItem.get(r.item) || 0) + r.qty);
+    } else if (r.type === "مشتريات") {
+      purchQty += r.qty;
+      purchAmt += r.total;
+      purchLines++;
+    } else if (r.type === "مرتجع مبيعات" || r.type === "مرتجع مشتريات") {
+      retQty += r.qty;
+      retAmt += r.total;
+    }
+  });
+
+  const netQty = (purchQty - salesQty) + (rSumByType(baseRows, "مرتجع مبيعات") - rSumByType(baseRows, "مرتجع مشتريات"));
+
+  document.getElementById("lblSalesSub").textContent = `حركة المبيعات (${salesLines} سجل)`;
+  document.getElementById("lblSalesQtyVal").textContent = `${salesQty} قطعة | ${fmtMoney(salesAmt)}`;
+  document.getElementById("lblPurchSub").textContent = `حركة المشتريات (${purchLines} سجل)`;
+  document.getElementById("lblPurchQtyVal").textContent = `${purchQty} قطعة | ${fmtMoney(purchAmt)}`;
+  document.getElementById("lblNetQtyVal").textContent = `${netQty >= 0 ? "+" : ""}${netQty} قطعة`;
+  document.getElementById("lblReturnsVal").textContent = `${retQty} قطعة | ${fmtMoney(retAmt)}`;
+
+  const filteredRows = baseRows.filter(r => movementFilter === "الكل" || r.type === movementFilter);
+  const tbody = document.getElementById("movementTableBody");
+
+  if (!filteredRows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:18px; color:#64748b;">لا توجد حركات أصناف مسجلة في هذه الفترة</td></tr>`;
+  } else {
+    tbody.innerHTML = filteredRows.map(r => `
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.type}</td>
+        <td>${r.item}</td>
+        <td>${r.qty}</td>
+        <td>${fmtMoney(r.unitPrice)}</td>
+        <td>${fmtMoney(r.total)}</td>
+      </tr>
+    `).join("");
+  }
+
+  buildSmartAnalysis(periodType, startDate, endDate, selectedProduct, salesQty, salesAmt, purchQty, purchAmt, retQty, retAmt, qtySoldByItem);
+}
+
+function rSumByType(rows, targetType) {
+  return rows.filter(r => r.type === targetType).reduce((acc, r) => acc + Number(r.qty || 0), 0);
+}
+
+function buildSmartAnalysis(periodType, startDate, endDate, selectedProduct, salesQty, salesAmt, purchQty, purchAmt, retQty, retAmt, qtySoldByItem) {
+  const lines = [];
+  lines.push(`• النطاق الزمني (${periodType}):`);
+  lines.push(`  من ${startDate} إلى ${endDate}`);
+  if (selectedProduct !== "__ALL__") {
+    lines.push(`• الصنف المحدد: ${selectedProduct}`);
+  }
+  lines.push("");
+
+  if (salesQty === 0 && purchQty === 0 && retQty === 0) {
+    lines.push("• لا توجد حركات أصناف مسجلة خلال هذه الفترة.");
+    lines.push("• توصية: غيّر التاريخ المرجعي أو اختر فترة (شهري / سنوي) لمراجعة الحركة.");
+    document.getElementById("txtSmartAnalysis").value = lines.join("\n");
+    return;
+  }
+
+  lines.push("• ملخص حركة الكميات والقيم:");
+  lines.push(`  - المباع: ${salesQty} قطعة (${fmtMoney(salesAmt)})`);
+  lines.push(`  - المشترى: ${purchQty} قطعة (${fmtMoney(purchAmt)})`);
+  lines.push(`  - المرتجعات: ${retQty} قطعة (${fmtMoney(retAmt)})`);
+  lines.push("");
+
+  if (qtySoldByItem.size > 0) {
+    let topItem = "";
+    let topQty = -1;
+    qtySoldByItem.forEach((q, name) => {
+      if (q > topQty) { topQty = q; topItem = name; }
+    });
+    lines.push("• الصنف الأكثر حركة في المبيعات:");
+    lines.push(`  ${topItem} (${topQty} قطعة)`);
+    lines.push("");
+  }
+
+  const lowStockItems = (db.products || [])
+    .filter(p => Number(p.min_limit || 0) > 0 && Number(p.quantity || 0) <= Number(p.min_limit || 0))
+    .map(p => `${p.name} (متوفر: ${Number(p.quantity || 0)} / حد الطلب: ${Number(p.min_limit || 0)})`);
+
+  if (lowStockItems.length > 0) {
+    lines.push("• أصناف وصلت إلى حد الطلب أو أقل:");
+    lowStockItems.slice(0, 6).forEach(info => lines.push(`  - ${info}`));
+    lines.push("");
+  }
+
+  lines.push("• التوصية الذكية:");
+  if (salesQty > purchQty && purchQty > 0) {
+    lines.push("  معدل التصريف أعلى من التوريد؛ يُنصح بتعزيز مخزون الأصناف سريعة الدوران لتفادي النفاذ.");
+  } else if (purchQty > salesQty * 2 && salesQty > 0) {
+    lines.push("  الكميات المشتراة أكبر بكثير من المبيعات؛ راقب دوران رأس المال وتواريخ الصلاحية.");
+  } else {
+    lines.push("  حركة التوريد والتصريف متوازنة؛ استمر في متابعة الأصناف الأعلى طلباً وحد الطلب.");
+  }
+
+  document.getElementById("txtSmartAnalysis").value = lines.join("\n");
+}
+
+async function pullFromCloud() {
+  if (isSyncing || !navigator.onLine) {
+    setCloudStatus(navigator.onLine ? "متصل بالسحابة" : "وضع أوفلاين (محفوظ محلياً)");
+    return;
+  }
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    setCloudStatus("جاري المزامنة...");
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = { ...createDefaultState(), ...remote };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        populateProductsFilter();
+        analyzeItemMovements();
+      }
+      setCloudStatus("متزامن مع السحابة ✓");
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pushToCloud() {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    showToast("أنت في وضع أوفلاين، البيانات محفوظة محلياً");
+    return;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    showToast("تمت المزامنة مع السحابة بنجاح");
+  } catch (e) {
+    setCloudStatus("تعذر الوصول للسحابة (محفوظ محلياً)");
+    showToast("تعذر الوصول للسحابة حالياً");
+  }
+}
+
+async function syncNow() {
+  await pullFromCloud();
+  await pushToCloud();
+}
+
+function goHome() {
+  window.location.href = "./index.html";
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    db = loadState();
+    populateProductsFilter();
+    analyzeItemMovements();
+  }
+});
+
+window.addEventListener("online", pullFromCloud);
+window.addEventListener("offline", () => setCloudStatus("وضع أوفلاين (محفوظ محلياً)"));
+
+(async function initPage() {
+  document.getElementById("txtReferenceDate").value = getTodayISO();
+  populateProductsFilter();
+  analyzeItemMovements();
+  await pullFromCloud();
+})();
+</script>
+</body>
+</html>
