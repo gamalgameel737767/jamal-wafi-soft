@@ -1,0 +1,729 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>أكواد وفئات الأصناف — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --header-dark: #093256;
+    --teal: #008080;
+    --bg-soft: #eef5f7;
+    --card-bg: #ffffff;
+    --ink: #172033;
+    --muted: #64748b;
+    --success: #28a745;
+    --whatsapp: #128c7e;
+    --danger: #dc3545;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .top-header {
+    background: var(--header-dark);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-home {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 7px 13px;
+    font-size: 12px;
+  }
+
+  .page-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid #d5e2e8;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    margin-bottom: 14px;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 180px 1fr auto auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  @media (max-width: 780px) {
+    .filter-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-lbl {
+    background: var(--teal);
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-blue);
+  }
+
+  .btn-refresh {
+    height: 40px;
+    padding: 0 14px;
+    background: var(--header-blue);
+    color: #ffffff;
+    font-size: 13px;
+  }
+
+  .summary-strip {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--header-dark);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+  }
+
+  th {
+    background: var(--header-blue);
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .price-official {
+    color: #093256;
+    font-weight: 800;
+    background: #eff6ff;
+    border-radius: 6px;
+  }
+
+  .actions-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 680px) {
+    .actions-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-pdf {
+    height: 44px;
+    background: var(--success);
+    color: #ffffff;
+    font-size: 14px;
+  }
+
+  .btn-wa {
+    height: 44px;
+    background: var(--whatsapp);
+    color: #ffffff;
+    font-size: 14px;
+  }
+
+  .btn-close {
+    height: 44px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 999;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>أكواد الأصناف وفئاتها وسعر البيع الرسمي</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">وضع أوفلاين (محفوظ محلياً)</span>
+    <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="card">
+    <div class="filter-bar">
+      <div>
+        <div class="field-lbl">الفئة / القسم</div>
+        <select id="cmbCategoryFilter" onchange="renderCatalogTable()">
+          <option value="الكل">الكل</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="field-lbl">بحث بالكود أو اسم الصنف أو الفئة</div>
+        <input type="text" id="txtSearch" placeholder="اكتب كود الصنف أو اسمه أو فئته..." oninput="renderCatalogTable()" />
+      </div>
+
+      <button type="button" class="btn btn-refresh" onclick="refreshFromSources()">تحديث الكشف</button>
+      <button type="button" class="btn btn-refresh" style="background:#0f766e;" onclick="pullFromCloud(true)">مزامنة السحابة</button>
+    </div>
+
+    <div class="summary-strip">
+      <span id="lblSummaryCount">عدد الأصناف: 0 | إجمالي الوحدات: 0</span>
+      <span id="lblReportDate"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table id="catalogTable">
+        <thead>
+          <tr>
+            <th>م</th>
+            <th>كود الصنف</th>
+            <th>اسم الصنف</th>
+            <th>فئة الصنف</th>
+            <th>سعر البيع الرسمي</th>
+            <th>الكمية المتوفرة</th>
+          </tr>
+        </thead>
+        <tbody id="catalogTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn btn-pdf" onclick="preparePdfStatement('save')">تجهيز كشف PDF (حفظ / طباعة)</button>
+      <button type="button" class="btn btn-wa" onclick="preparePdfStatement('whatsapp')">إرسال الكشف عبر الواتساب</button>
+      <button type="button" class="btn btn-close" onclick="goHome()">إغلاق</button>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!Array.isArray(parsed.products)) parsed.products = [];
+    if (!Array.isArray(parsed.categories)) parsed.categories = [];
+    if (!parsed.purchases) parsed.purchases = [];
+    if (!parsed.store) parsed.store = { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 };
+    return parsed;
+  } catch (e) {
+    return { updatedAt: 0, products: [], categories: [], purchases: [], store: { name: "جمال الوافي سوفت", currency: "ريال" } };
+  }
+}
+
+let db = loadState();
+let filteredRows = [];
+let isSyncing = false;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function fmtPrice(num) {
+  const n = Number(num || 0);
+  const cur = db.store?.currency ? ` ${db.store.currency}` : "";
+  return `${n.toLocaleString("ar-EG", { maximumFractionDigits: 2 })}${cur}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function calculateOfficialPrice(product) {
+  const directOfficial = Number(product.official_retail_price || 0);
+  if (directOfficial > 0) return Math.round(directOfficial);
+
+  const basePrice = Number(product.retail_price ?? product.selling_price ?? product.actual_retail_price ?? 0);
+  if (basePrice > 0) {
+    return Math.ceil(basePrice / 100) * 100;
+  }
+
+  const cost = Number(product.cost_price || 0);
+  const margin = Number(product.markup_percent ?? 20);
+  if (cost > 0) {
+    const actual = Math.round(cost * (1 + margin / 100));
+    return Math.ceil(actual / 100) * 100;
+  }
+  return 0;
+}
+
+function populateCategoriesFilter() {
+  const select = document.getElementById("cmbCategoryFilter");
+  const prevVal = select.value || "الكل";
+  const set = new Set();
+
+  (db.categories || []).forEach(c => {
+    const val = typeof c === "string" ? c.trim() : String(c?.name || "").trim();
+    if (val) set.add(val);
+  });
+
+  (db.products || []).forEach(p => {
+    const val = String(p.category || "").trim();
+    if (val) set.add(val);
+  });
+
+  select.innerHTML = `<option value="الكل">الكل</option>`;
+  Array.from(set).sort((a, b) => a.localeCompare(b, "ar")).forEach(cat => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  });
+
+  if ([...select.options].some(o => o.value === prevVal)) {
+    select.value = prevVal;
+  } else {
+    select.value = "الكل";
+  }
+}
+
+function buildCatalogRows() {
+  const selectedCat = document.getElementById("cmbCategoryFilter").value || "الكل";
+  const query = normalizeArabic(document.getElementById("txtSearch").value || "");
+
+  return (db.products || [])
+    .map(p => {
+      const cat = String(p.category || "").trim() || "عام";
+      const officialPrice = calculateOfficialPrice(p);
+      const qty = Number(p.quantity ?? p.stockQuantity ?? 0);
+      return {
+        id: p.id ?? "",
+        name: String(p.name || "").trim(),
+        category: cat,
+        officialPrice,
+        qty
+      };
+    })
+    .filter(item => {
+      const matchesCat = selectedCat === "الكل" || normalizeArabic(item.category) === normalizeArabic(selectedCat);
+      const matchesQuery = !query
+        || String(item.id).toLowerCase().includes(query)
+        || normalizeArabic(item.name).includes(query)
+        || normalizeArabic(item.category).includes(query);
+      return matchesCat && matchesQuery;
+    });
+}
+
+function renderCatalogTable() {
+  filteredRows = buildCatalogRows();
+  const tbody = document.getElementById("catalogTableBody");
+  let totalUnits = 0;
+
+  if (!filteredRows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b; padding:18px;">لا توجد أصناف مطابقة للبحث أو الفئة المحددة</td></tr>`;
+    document.getElementById("lblSummaryCount").textContent = "عدد الأصناف: 0 | إجمالي الوحدات: 0";
+    return;
+  }
+
+  tbody.innerHTML = filteredRows.map((row, idx) => {
+    totalUnits += Number(row.qty || 0);
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${row.id || "-"}</strong></td>
+        <td><strong>${row.name || "-"}</strong></td>
+        <td>${row.category}</td>
+        <td class="price-official">${fmtPrice(row.officialPrice)}</td>
+        <td>${row.qty}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("lblSummaryCount").textContent =
+    `عدد الأصناف: ${filteredRows.length} | إجمالي الوحدات: ${totalUnits.toLocaleString("ar-EG")}`;
+}
+
+function buildPrintablePdfHtml(selectedCat, todayDate) {
+  const storeName = db.store?.name || "جمال الوافي سوفت";
+  const totalUnits = filteredRows.reduce((s, r) => s + Number(r.qty || 0), 0);
+  const rowsHtml = filteredRows.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${r.id || "-"}</td>
+      <td style="text-align:right; font-weight:700;">${r.name || "-"}</td>
+      <td>${r.category}</td>
+      <td style="font-weight:800; color:#093256;">${fmtPrice(r.officialPrice)}</td>
+      <td>${r.qty}</td>
+    </tr>
+  `).join("");
+
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>كشف أكواد وفئات الأصناف - ${storeName}</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm; }
+  body {
+    font-family: "Tajawal", "Cairo", Tahoma, sans-serif;
+    color: #111827;
+    margin: 0;
+    direction: rtl;
+  }
+  .report-header {
+    border-bottom: 3px solid #093256;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .report-header h1 {
+    margin: 0;
+    font-size: 20px;
+    color: #093256;
+  }
+  .report-meta {
+    font-size: 12.5px;
+    color: #475569;
+    margin-top: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  th {
+    background: #093256;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  tr:nth-child(even) { background: #f8fafc; }
+  .footer-box {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="report-header">
+    <div>
+      <h1>${storeName} — كشف أكواد وفئات الأصناف</h1>
+      <div class="report-meta">الفئة: <strong>${selectedCat}</strong> | تاريخ الكشف: <strong>${todayDate}</strong></div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>م</th>
+        <th>كود الصنف</th>
+        <th>اسم الصنف</th>
+        <th>فئة الصنف</th>
+        <th>سعر البيع الرسمي</th>
+        <th>الكمية</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+
+  <div class="footer-box">
+    <span>إجمالي الأصناف: ${filteredRows.length}</span>
+    <span>إجمالي الكميات: ${totalUnits.toLocaleString("ar-EG")}</span>
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() {
+        window.print();
+      }, 250);
+    };
+  <\/script>
+</body>
+</html>`;
+}
+
+function buildWhatsAppText(selectedCat, todayDate) {
+  const storeName = db.store?.name || "جمال الوافي سوفت";
+  const lines = [
+    `*${storeName} - كشف أكواد وفئات الأصناف*`,
+    `الفئة: *${selectedCat}* | التاريخ: *${todayDate}*`,
+    `عدد الأصناف: *${filteredRows.length}*`,
+    `-------------------------`
+  ];
+  const maxLines = Math.min(filteredRows.length, 45);
+  for (let i = 0; i < maxLines; i++) {
+    const r = filteredRows[i];
+    lines.push(`${i + 1}. [${r.id}] ${r.name} | فئة: ${r.category} | السعر الرسمي: *${fmtPrice(r.officialPrice)}*`);
+  }
+  if (filteredRows.length > maxLines) {
+    lines.push(`... وتم تجهيز بقية الأصناف في كشف PDF.`);
+  }
+  return encodeURIComponent(lines.join("\n"));
+}
+
+function preparePdfStatement(mode) {
+  if (!filteredRows.length) {
+    showToast("لا توجد أصناف في الكشف لتجهيزها!");
+    return;
+  }
+  const selectedCat = document.getElementById("cmbCategoryFilter").value || "الكل";
+  const todayDate = getTodayISO();
+
+  const pdfWin = window.open("", "_blank");
+  if (pdfWin) {
+    pdfWin.document.open();
+    pdfWin.document.write(buildPrintablePdfHtml(selectedCat, todayDate));
+    pdfWin.document.close();
+    showToast("تم تجهيز كشف PDF؛ اختر (حفظ كـ PDF) لحفظه في الجهاز");
+  } else {
+    showToast("يرجى السماح بفتح النوافذ المنبثقة لتجهيز كشف PDF");
+  }
+
+  if (mode === "whatsapp") {
+    const encodedMsg = buildWhatsAppText(selectedCat, todayDate);
+    setTimeout(() => {
+      window.open(`https://wa.me/?text=${encodedMsg}`, "_blank");
+    }, 350);
+  }
+}
+
+async function pushToCloud() {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return;
+  }
+  try {
+    await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    setCloudStatus("متزامن مع السحابة ✓");
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر الوصول للسحابة)");
+  }
+}
+
+async function pullFromCloud(notifyUser = false) {
+  if (isSyncing) return;
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notifyUser) showToast("أنت في وضع أوفلاين، يتم العرض من الذاكرة المحلية");
+    return;
+  }
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    setCloudStatus("جاري المزامنة...");
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      if (!Array.isArray(remote.products)) remote.products = [];
+      if (!Array.isArray(remote.categories)) remote.categories = [];
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        populateCategoriesFilter();
+        renderCatalogTable();
+        setCloudStatus("متزامن مع السحابة ✓");
+        if (notifyUser) showToast("تم تحديث الكشف من السحابة");
+      } else if (localTime > remoteTime) {
+        await pushToCloud();
+        if (notifyUser) showToast("تمت مزامنة بياناتك المحلية مع السحابة");
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function refreshFromSources() {
+  db = loadState();
+  populateCategoriesFilter();
+  renderCatalogTable();
+  showToast("تم تحديث الكشف من البيانات المحلية");
+}
+
+function goHome() {
+  window.location.href = "./index.html";
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    refreshFromSources();
+  }
+});
+
+window.addEventListener("online", () => {
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(function initPage() {
+  document.getElementById("lblReportDate").textContent = `التاريخ: ${getTodayISO()}`;
+  setCloudStatus(navigator.onLine ? "متصل بالسحابة" : "وضع أوفلاين (محفوظ محلياً)");
+  populateCategoriesFilter();
+  renderCatalogTable();
+  pullFromCloud(false);
+})();
+</script>
+</body>
+</html>
