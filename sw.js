@@ -1,8 +1,9 @@
-﻿const CACHE_NAME = "jamal-wafi-soft-offline-cache";
+const CACHE_NAME = "jamal-wafi-soft-offline-cache";
 
 const APP_SHELL_FILES = [
   "./",
   "./index.html",
+  "./manifest.json",
   "./offline-db.js",
   "./add-customer.html",
   "./debts.html",
@@ -24,7 +25,6 @@ const APP_SHELL_FILES = [
   "./suppliers.html",
   "./vouchers.html"
 ];
-
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -95,4 +95,3 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
-
