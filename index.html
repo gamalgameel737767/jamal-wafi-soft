@@ -233,7 +233,7 @@
     display: block;
   }
 
-  /* لوحة التحكم الرئيسية */
+  /* لوحة التحكم الرئيسية المستوحاة من الصورة */
   .launcher-board {
     background: #eef4f6;
     border: 1px solid var(--border);
@@ -365,7 +365,6 @@
   .c-expenses  { background: #d96b1c; }
   .c-itemmove  { background: #1c589c; }
   .c-itemcats  { background: #8da9c4; color: #172033; }
-  .c-addcust   { background: #0d9488; }
 
   /* ألوان أزرار العمود الأيسر */
   .c-purch     { background: #4a3b2c; }
@@ -670,7 +669,6 @@
     <button type="button" class="top-quick-btn c-saleret" data-iface="sales-returns" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
     <button type="button" class="top-quick-btn c-receipt" data-iface="receipt-vouchers" onclick="openInterface('receipt-vouchers')">سندات قبض</button>
     <button type="button" class="top-quick-btn c-custdebt" data-iface="debts" onclick="openInterface('debts')">بحث ديون العملاء</button>
-    <button type="button" class="top-quick-btn c-addcust" data-iface="add-customer" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
     <button type="button" class="top-quick-btn c-redeem" data-iface="giftcards" onclick="openInterface('giftcards')">استبدال الكروت</button>
     <button type="button" class="top-quick-btn c-cardsdb" style="max-width:none; padding:6px 12px; font-size:12px;" data-iface="giftcards-db" onclick="openInterface('giftcards-db')">قاعدة البيانات (الكروت والهدايا)</button>
   </div>
@@ -682,7 +680,7 @@
   </div>
 
   <main class="container">
-    <!-- لوحة أزرار الواجهات المنفصلة -->
+    <!-- لوحة أزرار الواجهات المنفصلة حسب الصورة -->
     <section id="panel-launcher" class="section-panel active">
       <div class="launcher-board">
         <div class="launcher-banner">
@@ -691,7 +689,7 @@
         </div>
 
         <div class="launcher-grid">
-          <!-- العمود الأيسر -->
+          <!-- العمود الأيسر (حسب الصورة) -->
           <div class="launcher-col">
             <button type="button" class="iface-btn c-purch" data-iface="purchases" data-url="./purchases.html" onclick="openInterface('purchases')">فواتير مشتريات</button>
             <button type="button" class="iface-btn c-payment" data-iface="payment-vouchers" data-url="./vouchers.html" onclick="openInterface('payment-vouchers')">سندات صرف</button>
@@ -714,13 +712,12 @@
             </button>
           </div>
 
-          <!-- العمود الأيمن -->
+          <!-- العمود الأيمن (حسب الصورة) -->
           <div class="launcher-col">
             <button type="button" class="iface-btn c-sales" data-iface="sales" data-url="./sales.html" onclick="openInterface('sales')">فواتير المبيعات</button>
             <button type="button" class="iface-btn c-receipt" data-iface="receipt-vouchers" data-url="./receipt-vouchers.html" onclick="openInterface('receipt-vouchers')">سندات قبض</button>
             <button type="button" class="iface-btn c-redeem" data-iface="giftcards" data-url="./giftcards.html" onclick="openInterface('giftcards')">استبدال الكروت</button>
             <button type="button" class="iface-btn c-custdebt" data-iface="debts" data-url="./debts.html" onclick="openInterface('debts')">بحث ديون العملاء</button>
-            <button type="button" class="iface-btn c-addcust" data-iface="add-customer" data-url="./add-customer.html" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
             <button type="button" class="iface-btn c-saleret" data-iface="sales-returns" data-url="./sales-returns.html" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
             <button type="button" class="iface-btn c-expenses" data-iface="expenses-salaries" data-url="./expenses-salaries.html" onclick="openInterface('expenses-salaries')">المصروفات والرواتب</button>
             <button type="button" class="iface-btn c-itemmove" data-iface="item-movements" data-url="./item-movements.html" onclick="openInterface('item-movements')">حركة الأصناف</button>
@@ -884,24 +881,23 @@ const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
 const MODEL_COUNT = 20;
 
 const INTERFACE_CATALOG = [
-  { key: "sales",              label: "فواتير المبيعات",          url: "./sales.html" },
-  { key: "sales-returns",      label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
-  { key: "receipt-vouchers",   label: "سندات قبض",               url: "./receipt-vouchers.html" },
-  { key: "payment-vouchers",   label: "سندات صرف",               url: "./vouchers.html" },
-  { key: "expenses-salaries",  label: "المصروفات والرواتب",      url: "./expenses-salaries.html" },
-  { key: "debts",              label: "بحث ديون العملاء",        url: "./debts.html" },
-  { key: "add-customer",       label: "تسجيل عميل جديد",         url: "./add-customer.html" },
-  { key: "giftcards",          label: "استبدال الكروت",          url: "./giftcards.html" },
-  { key: "giftcards-db",       label: "قاعدة الكروت والهدايا",   url: "./giftcards-db.html" },
-  { key: "item-movements",     label: "حركة الأصناف",            url: "./item-movements.html" },
-  { key: "item-categories",    label: "أكواد وفئات الأصناف",     url: "./item-categories.html" },
-  { key: "purchases",          label: "فواتير مشتريات",          url: "./purchases.html" },
-  { key: "purchase-returns",   label: "فواتير مرتجع مشتريات",    url: "./purchase-returns.html" },
-  { key: "suppliers",          label: "تسجيل الموردين",          url: "./suppliers.html" },
-  { key: "supplier-debts",     label: "بحث ديون الموردين",       url: "./supplier-debts.html" },
-  { key: "inventory",          label: "تسجيل الأصناف",           url: "./inventory.html" },
-  { key: "stock-analysis",     label: "الجرد والتحليل",           url: "./stock-analysis.html" },
-  { key: "profits",            label: "حساب الارباح",            url: "./profits.html" }
+  { key: "sales",             label: "فواتير المبيعات",          url: "./sales.html" },
+  { key: "sales-returns",     label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
+  { key: "receipt-vouchers",  label: "سندات قبض",               url: "./receipt-vouchers.html" },
+  { key: "payment-vouchers",  label: "سندات صرف",               url: "./vouchers.html" },
+  { key: "expenses-salaries", label: "المصروفات والرواتب",      url: "./expenses-salaries.html" },
+  { key: "debts",             label: "بحث ديون العملاء",        url: "./debts.html" },
+  { key: "giftcards",         label: "استبدال الكروت",          url: "./giftcards.html" },
+  { key: "giftcards-db",      label: "قاعدة الكروت والهدايا",   url: "./giftcards-db.html" },
+  { key: "item-movements",    label: "حركة الأصناف",            url: "./item-movements.html" },
+  { key: "item-categories",   label: "أكواد وفئات الأصناف",     url: "./item-categories.html" },
+  { key: "purchases",         label: "فواتير مشتريات",          url: "./purchases.html" },
+  { key: "purchase-returns",  label: "فواتير مرتجع مشتريات",    url: "./purchase-returns.html" },
+  { key: "suppliers",         label: "تسجيل الموردين",          url: "./suppliers.html" },
+  { key: "supplier-debts",    label: "بحث ديون الموردين",       url: "./supplier-debts.html" },
+  { key: "inventory",         label: "تسجيل الأصناف",           url: "./inventory.html" },
+  { key: "stock-analysis",    label: "الجرد والتحليل",           url: "./stock-analysis.html" },
+  { key: "profits",           label: "حساب الارباح",            url: "./profits.html" }
 ];
 
 const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.key, item.url]));
@@ -909,7 +905,7 @@ const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.
 const ROLE_PRESETS = {
   admin: INTERFACE_CATALOG.map(i => i.key),
   gm: INTERFACE_CATALOG.map(i => i.key),
-  cashier: ["sales", "sales-returns", "receipt-vouchers", "expenses-salaries", "debts", "add-customer", "giftcards", "giftcards-db", "item-movements", "item-categories"],
+  cashier: ["sales", "sales-returns", "receipt-vouchers", "expenses-salaries", "debts", "giftcards", "giftcards-db", "item-movements", "item-categories"],
   purchaser: ["purchases", "purchase-returns", "payment-vouchers", "suppliers", "supplier-debts", "inventory", "stock-analysis", "item-movements", "item-categories"],
   custom: []
 };
