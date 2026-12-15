@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -95,6 +95,11 @@
   .btn-save { background: var(--success); color: #fff; }
   .btn-teal { background: var(--teal); color: #fff; }
   .btn-print { background: var(--header-blue); color: #fff; }
+  .btn-gm-kpi {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1.5px solid #008080;
+  }
 
   .page-container {
     max-width: 1280px;
@@ -102,20 +107,38 @@
     padding: 14px 14px 40px;
   }
 
-  /* بطاقات الملخص */
+  /* شريط زر المدير العام لإظهار الملخصات المالية */
+  .gm-kpi-bar {
+    display: none;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .gm-kpi-bar.visible {
+    display: flex;
+  }
+
+  /* بطاقات الملخص — مخفية افتراضياً ولا تظهر إلا للمدير العام عند الضغط على الزر */
   .kpi-grid {
-    display: grid;
+    display: none;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     margin-bottom: 14px;
   }
 
+  .kpi-grid.show-for-gm {
+    display: grid;
+  }
+
   @media (max-width: 860px) {
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi-grid.show-for-gm { grid-template-columns: repeat(2, 1fr); }
   }
 
   @media (max-width: 480px) {
-    .kpi-grid { grid-template-columns: 1fr; }
+    .kpi-grid.show-for-gm { grid-template-columns: 1fr; }
   }
 
   .kpi-box {
@@ -377,7 +400,7 @@
   }
 
   @media print {
-    .top-header, .tabs-bar, .no-print, .quick-chips, .actions-bar { display: none !important; }
+    .top-header, .tabs-bar, .gm-kpi-bar, .no-print, .quick-chips, .actions-bar { display: none !important; }
     body { background: #ffffff; }
     .panel-card { box-shadow: none; border-color: #cbd5e1; }
   }
@@ -396,8 +419,15 @@
 </header>
 
 <main class="page-container">
-  <!-- ملخص مالي سريع -->
-  <div class="kpi-grid">
+  <!-- زر يظهر للمدير العام فقط لإظهار أو إخفاء الملخصات المالية -->
+  <div class="gm-kpi-bar no-print" id="gmKpiBar">
+    <button type="button" class="btn btn-gm-kpi" id="btnToggleGmKpi" onclick="toggleGmKpiSummary()">
+      إظهار الملخصات المالية للمدير العام
+    </button>
+  </div>
+
+  <!-- ملخص مالي سريع — مخفي افتراضياً ولا يُعرض إلا للمدير العام بعد الضغط على الزر -->
+  <div class="kpi-grid" id="gmKpiGrid">
     <div class="kpi-box c-kpi-exp">
       <div class="kpi-sub">إجمالي المصروفات والسحبيات</div>
       <div class="kpi-val" id="kpiTotalExpenses">0 ريال</div>
@@ -692,6 +722,50 @@ function getTodayISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+function getActiveSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  } catch (e) {
+    return null;
+  }
+}
+
+function isGeneralManagerSession() {
+  const sess = getActiveSession();
+  if (!sess) return false;
+  return sess.role === "gm" || sess.role === "admin";
+}
+
+let gmKpiExpanded = false;
+
+function syncGmKpiVisibility() {
+  const canSee = isGeneralManagerSession();
+  const bar = document.getElementById("gmKpiBar");
+  const grid = document.getElementById("gmKpiGrid");
+  const btn = document.getElementById("btnToggleGmKpi");
+
+  if (!canSee) {
+    gmKpiExpanded = false;
+    if (bar) bar.classList.remove("visible");
+    if (grid) grid.classList.remove("show-for-gm");
+    return;
+  }
+
+  if (bar) bar.classList.add("visible");
+  if (grid) grid.classList.toggle("show-for-gm", gmKpiExpanded);
+  if (btn) {
+    btn.textContent = gmKpiExpanded
+      ? "إخفاء الملخصات المالية"
+      : "إظهار الملخصات المالية للمدير العام";
+  }
+}
+
+function toggleGmKpiSummary() {
+  if (!isGeneralManagerSession()) return;
+  gmKpiExpanded = !gmKpiExpanded;
+  syncGmKpiVisibility();
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -753,11 +827,9 @@ function nextVoucherCode(prefix) {
 }
 
 function getActiveOperatorName() {
-  try {
-    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (sess && sess.name) return sess.name;
-  } catch (e) {}
-  return "مدير عام";
+  const sess = getActiveSession();
+  if (sess && sess.name) return sess.name;
+  return "موظف";
 }
 
 async function pushToCloud(notify = false) {
@@ -963,7 +1035,6 @@ function recalcCustomerLoanPreview() {
 function applyCashLoanToCustomerDebt(customerName, phone, amount, voucherNo, date, notes) {
   const target = normalizeArabic(customerName);
 
-  // 1. التأكد من وجود العميل في قائمة العملاء
   let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
   if (!custObj) {
     db.customers.push({
@@ -976,7 +1047,6 @@ function applyCashLoanToCustomerDebt(customerName, phone, amount, voucherNo, dat
     custObj.phone = phone;
   }
 
-  // 2. تحديث رصيد ديون العميل في db.debts
   let debtObj = (db.debts || []).find(d => normalizeArabic(d.customer) === target);
   if (debtObj) {
     const prev = Number(debtObj.balance || 0);
@@ -992,7 +1062,6 @@ function applyCashLoanToCustomerDebt(customerName, phone, amount, voucherNo, dat
     });
   }
 
-  // 3. تسجيل حركة كشف حساب العميل
   db.customerAccounts.push({
     customer_name: customerName,
     invoice_no: `سحب نقدي: ${voucherNo}`,
@@ -1043,11 +1112,10 @@ function saveExpenseRecord() {
     category,
     beneficiary,
     amount,
-    employee_name: responsible || "مدير عام",
+    employee_name: responsible || getActiveOperatorName(),
     notes
   });
 
-  // تسجيل في سجل السندات العام أيضاً للتقارير الموحدة
   db.vouchers.push({
     id: voucherNo,
     type: isCustLoan ? "customer_loan" : "expense",
@@ -1055,10 +1123,9 @@ function saveExpenseRecord() {
     amount,
     notes,
     date,
-    createdBy: responsible || "مدير عام"
+    createdBy: responsible || getActiveOperatorName()
   });
 
-  // تهيئة حقول جديدة
   document.getElementById("txtExpVoucherNo").value = nextVoucherCode("EXP-");
   document.getElementById("txtExpAmount").value = "";
   document.getElementById("txtExpNotes").value = "";
@@ -1081,7 +1148,6 @@ function deleteExpenseRecord(idx) {
   if (!item) return;
   if (!confirm(`هل تريد حذف السجل رقم (${item.voucher_no})؟`)) return;
 
-  // إذا كان ديناً نقدياً على عميل، يتم خصمه من دين العميل عند الحذف
   if (item.category === "سحبية / دين نقدي لعميل" && item.beneficiary && item.beneficiary !== "-") {
     const target = normalizeArabic(item.beneficiary);
     const debtObj = (db.debts || []).find(d => normalizeArabic(d.customer) === target);
@@ -1211,6 +1277,9 @@ function saveSalaryVoucher() {
 
 /* ================= العرض الشامل ================= */
 function renderKPIs() {
+  syncGmKpiVisibility();
+  if (!isGeneralManagerSession()) return;
+
   let totalExp = 0;
   let totalCustLoans = 0;
   let totalSavInv = 0;
@@ -1330,7 +1399,7 @@ function goHome() {
 }
 
 window.addEventListener("storage", (e) => {
-  if (e.key === STORAGE_KEY) {
+  if (e.key === STORAGE_KEY || e.key === SESSION_KEY) {
     db = loadState();
     renderAll();
   }
