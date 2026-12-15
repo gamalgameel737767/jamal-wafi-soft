@@ -379,6 +379,7 @@
   /* أزرار الأسفل */
   .c-cardsdb   { background: #b58c38; width: 100%; max-width: 340px; }
   .c-exit      { background: #7d252b; }
+  .c-gm-reset  { background: #991b1b; border: 1px solid #fecaca; }
 
   /* شبكة اختيار أزرار الموظف من قبل المدير */
   .perms-box {
@@ -722,6 +723,7 @@
             <button type="button" class="iface-btn c-expenses" data-iface="expenses-salaries" data-url="./expenses-salaries.html" onclick="openInterface('expenses-salaries')">المصروفات والرواتب</button>
             <button type="button" class="iface-btn c-itemmove" data-iface="item-movements" data-url="./item-movements.html" onclick="openInterface('item-movements')">حركة الأصناف</button>
             <button type="button" class="iface-btn c-itemcats" data-iface="item-categories" data-url="./item-categories.html" onclick="openInterface('item-categories')">أكواد وفئات الأصناف</button>
+            <button type="button" id="gmResetSystemBtn" type="button" class="iface-btn c-gm-reset" style="display:none;" onclick="gmResetAllOperations()">تصفير النظام بالكامل</button>
             <button type="button" class="iface-btn c-exit" onclick="handleBoardExit()">إغلاق</button>
           </div>
         </div>
@@ -1330,12 +1332,80 @@ function applyRolePermissions() {
     btn.title = allowed ? `فتح واجهة ${btn.textContent.trim()}` : "غير متاح لصلاحية المستخدم الحالية";
   });
 
+  const gmResetBtn = document.getElementById("gmResetSystemBtn");
+  if (gmResetBtn) {
+    gmResetBtn.style.display = role === "gm" ? "block" : "none";
+  }
+
   const staffTab = document.querySelector('.sub-nav-btn[data-panel="staff"]');
   const settingsTab = document.querySelector('.sub-nav-btn[data-panel="settings"]');
   if (staffTab) staffTab.style.display = ["admin", "gm"].includes(role) ? "inline-flex" : "none";
   if (settingsTab) settingsTab.style.display = role === "admin" ? "inline-flex" : "none";
 
   switchPanel("launcher");
+}
+
+/* ================= تصفير آمن شامل من المدير العام محلياً وسحابياً ================= */
+async function gmResetAllOperations() {
+  if (currentSession?.role !== "gm") {
+    return showToast("هذا الإجراء متاح للمدير العام فقط");
+  }
+
+  const firstConfirm = confirm(
+    "تنبيه أمني: سيتم حذف جميع بيانات الشراء والبيع والمرتجعات والسندات والمصروفات والرواتب والديون والكروت والهدايا والأصناف والعملاء، وتهيئة النظام كأنه جديد في التخزين المحلي والسحابة على جميع الأجهزة. هل تريد المتابعة؟"
+  );
+  if (!firstConfirm) return;
+
+  const secondConfirm = confirm(
+    "تأكيد نهائي: هذا الحذف نهائي ولا يمكن التراجع عنه بعد المزامنة. اضغط (موافق) لتصفير النظام بالكامل الآن."
+  );
+  if (!secondConfirm) return;
+
+  const preservedStore = {
+    name: db.store?.name || "جمال الوافي سوفت",
+    currency: db.store?.currency || "ريال",
+    roundStep: Number(db.store?.roundStep || 0),
+    giftTemplate: Number(db.store?.giftTemplate || 1)
+  };
+
+  const wipedState = {
+    ...createEmptyState(),
+    updatedAt: Date.now(),
+    initialized: true,
+    admin: db.admin || null,
+    generalManager: db.generalManager || null,
+    staff: Array.isArray(db.staff) ? db.staff : [],
+    store: preservedStore,
+    giftCardModels: createDefaultGiftModels(),
+    customers: [],
+    products: [],
+    sales: [],
+    salesReturns: [],
+    purchases: [],
+    purchaseReturns: [],
+    vouchers: [],
+    receiptVouchers: [],
+    paymentVouchers: [],
+    operatingExpenses: [],
+    salaryVouchers: [],
+    debts: [],
+    giftCards: [],
+    giftRedemptions: []
+  };
+
+  db = wipedState;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+  if (window.caches && typeof caches.keys === "function") {
+    try {
+      const cacheNames = await caches.keys();
+      await Promise.all(cacheNames.map(name => caches.delete(name)));
+    } catch (e) {}
+  }
+
+  renderAll();
+  await pushToCloud(false);
+  showToast("تم تصفير وتهيئة النظام بالكامل ومزامنته محلياً وسحابياً");
 }
 
 function switchPanel(panelId) {
