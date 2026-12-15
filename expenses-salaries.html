@@ -1,0 +1,1373 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>المصروفات والرواتب والادخار — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --primary-dark: #093256;
+    --teal: #008080;
+    --orange-accent: #d96b1c;
+    --bg-soft: #e8f5f5;
+    --card-bg: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #52606d;
+    --success: #28a745;
+    --danger: #dc3545;
+    --purple: #6f46a8;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 19.5px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-home {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .btn-sync { background: var(--teal); color: #fff; }
+  .btn-save { background: var(--success); color: #fff; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-print { background: var(--header-blue); color: #fff; }
+
+  .page-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  /* بطاقات الملخص */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+
+  .kpi-box {
+    border-radius: 10px;
+    padding: 11px 10px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .kpi-sub { font-size: 11.5px; font-weight: 700; opacity: 0.95; }
+  .kpi-val { font-size: 16.5px; font-weight: 800; margin-top: 3px; }
+
+  .c-kpi-exp  { background: #d96b1c; }
+  .c-kpi-debt { background: #2c629c; }
+  .c-kpi-inv  { background: #6f46a8; }
+  .c-kpi-sal  { background: #196f78; }
+
+  /* أزرار التبويبات الثلاثة */
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .tabs-bar { grid-template-columns: 1fr; }
+  }
+
+  .tab-btn {
+    border: 1.5px solid var(--teal);
+    background: #ffffff;
+    color: var(--primary-dark);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .tab-btn.active {
+    background: var(--header-blue);
+    color: #ffffff;
+    border-color: var(--header-blue);
+    box-shadow: 0 4px 12px rgba(0, 102, 153, 0.22);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+  }
+
+  .panel-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--header-blue);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  .field-group {
+    position: relative;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 10px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-blue);
+    box-shadow: 0 0 0 2px rgba(0, 102, 153, 0.15);
+  }
+
+  input[readonly] {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  /* صندوق العميل عند اختيار سحبية / دين مالي لعميل */
+  .customer-debt-box {
+    display: none;
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+
+  .customer-debt-box.show {
+    display: block;
+  }
+
+  .debt-box-header {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 8px;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 185px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid var(--header-blue);
+    border-radius: 0 0 8px 8px;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .dropdown-item {
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dropdown-item:hover {
+    background: #e0f2fe;
+    color: var(--header-blue);
+  }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip-btn {
+    border: 1px solid #99d5d5;
+    background: #f0fdfa;
+    color: #0f766e;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .chip-btn:hover {
+    background: #ccfbf1;
+  }
+
+  .chip-btn.debt-chip {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e3a8a;
+  }
+
+  .chip-btn.invest-chip {
+    background: #f3e8ff;
+    border-color: #d8b4fe;
+    color: #6b21a8;
+  }
+
+  .actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 7px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #dce8ee;
+    color: var(--primary-dark);
+    font-weight: 800;
+    z-index: 4;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .b-exp    { background: #ffedd5; color: #9a3412; }
+  .b-debt   { background: #dbeafe; color: #1e40af; }
+  .b-invest { background: #f3e8ff; color: #6b21a8; }
+  .b-sal    { background: #dcfce7; color: #166534; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 250;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: none;
+  }
+
+  @media print {
+    .top-header, .tabs-bar, .no-print, .quick-chips, .actions-bar { display: none !important; }
+    body { background: #ffffff; }
+    .panel-card { box-shadow: none; border-color: #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>المصروفات والسحبيات والادخار والرواتب</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn btn-sync" onclick="syncNow()">مزامنة سحابية</button>
+    <button type="button" class="btn btn-print" onclick="window.print()">طباعة / حفظ PDF</button>
+    <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <!-- ملخص مالي سريع -->
+  <div class="kpi-grid">
+    <div class="kpi-box c-kpi-exp">
+      <div class="kpi-sub">إجمالي المصروفات والسحبيات</div>
+      <div class="kpi-val" id="kpiTotalExpenses">0 ريال</div>
+    </div>
+    <div class="kpi-box c-kpi-debt">
+      <div class="kpi-sub">سحبيات / سلف العملاء النقدية</div>
+      <div class="kpi-val" id="kpiCustomerCashLoans">0 ريال</div>
+    </div>
+    <div class="kpi-box c-kpi-inv">
+      <div class="kpi-sub">إجمالي الادخار والاستثمار والتخزين</div>
+      <div class="kpi-val" id="kpiSavingsInvest">0 ريال</div>
+    </div>
+    <div class="kpi-box c-kpi-sal">
+      <div class="kpi-sub">إجمالي الرواتب المنصرفة</div>
+      <div class="kpi-val" id="kpiTotalSalaries">0 ريال</div>
+    </div>
+  </div>
+
+  <!-- أزرار التبويبات -->
+  <div class="tabs-bar no-print">
+    <button type="button" class="tab-btn active" data-tab="expenses" onclick="switchTab('expenses')">1. المصروفات والسحبيات وديون العملاء</button>
+    <button type="button" class="tab-btn" data-tab="salaries" onclick="switchTab('salaries')">2. الرواتب وسنداتها</button>
+    <button type="button" class="tab-btn" data-tab="employees" onclick="switchTab('employees')">3. بيانات الموظفين والرواتب الأساسية</button>
+  </div>
+
+  <!-- ================= 1. تبويب المصروفات والسحبيات وديون العملاء والادخار ================= -->
+  <section id="tab-expenses" class="tab-panel active">
+    <div class="panel-card no-print">
+      <h2 class="panel-title">تسجيل مصروف / سحبية / دين نقدي لعميل / ادخار أو استثمار</h2>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="txtExpVoucherNo">رقم السند</label>
+          <input type="text" id="txtExpVoucherNo" readonly />
+        </div>
+
+        <div class="field-group">
+          <label for="txtExpDate">التاريخ</label>
+          <input type="date" id="txtExpDate" />
+        </div>
+
+        <div class="field-group">
+          <label for="cmbExpCategory">البند / نوع العملية</label>
+          <select id="cmbExpCategory" onchange="onExpenseCategoryChange()">
+            <option value="مصروف للبيت">مصروف للبيت</option>
+            <option value="إيجار المحل / البيت">إيجار المحل / البيت</option>
+            <option value="كهرباء وطاقة">كهرباء وطاقة</option>
+            <option value="مواصلات ونقل">مواصلات ونقل</option>
+            <option value="سحبية / دين نقدي لعميل">سحبية / دين نقدي لعميل (يُضاف لديونه)</option>
+            <option value="سحبيات شخصية">سحبيات شخصية</option>
+            <option value="ادخار">ادخار</option>
+            <option value="استثمار في مشروع / بضاعة">استثمار في مشروع / بضاعة محددة</option>
+            <option value="تخزين ومستودعات">تخزين ومستودعات</option>
+            <option value="صيانة وتجهيزات">صيانة وتجهيزات</option>
+            <option value="تغليف وأكياس">تغليف وأكياس</option>
+            <option value="تكاليف تشغيلية أخرى">تكاليف تشغيلية أخرى</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="txtExpAmount">المبلغ</label>
+          <input type="number" id="txtExpAmount" min="0" step="any" placeholder="0" oninput="recalcCustomerLoanPreview()" />
+        </div>
+
+        <div class="field-group">
+          <label for="txtExpResponsible">المسؤول / المنفذ</label>
+          <input type="text" id="txtExpResponsible" placeholder="مدير عام" />
+        </div>
+
+        <div class="field-group">
+          <label for="txtExpNotes" id="lblExpNotes">البيان / التفاصيل / وجهة الاستثمار</label>
+          <input type="text" id="txtExpNotes" placeholder="اكتب التفاصيل أو اسم المشروع/الادخار..." />
+        </div>
+      </div>
+
+      <!-- قسم يظهر تلقائياً عند اختيار: سحبية / دين نقدي لعميل -->
+      <div class="customer-debt-box" id="customerDebtSection">
+        <div class="debt-box-header">تسجيل مبلغ نقدي كدين على العميل (يُضاف مباشرة إلى إجمالي ديون العميل)</div>
+        <div class="form-grid">
+          <div class="field-group" id="custSearchWrapper">
+            <label for="txtLoanCustomerName">اسم العميل (بحث أو كتابة اسم عميل جديد)</label>
+            <input type="text" id="txtLoanCustomerName" placeholder="ابحث عن العميل أو اكتب اسمه..." autocomplete="off" />
+            <div class="dropdown-list" id="customerDropdown"></div>
+          </div>
+          <div class="field-group">
+            <label for="txtLoanCustomerPhone">رقم هاتف العميل (اختياري)</label>
+            <input type="text" id="txtLoanCustomerPhone" placeholder="770000000" />
+          </div>
+          <div class="field-group">
+            <label for="txtCustPrevDebt">رصيد الدين السابق للعميل</label>
+            <input type="text" id="txtCustPrevDebt" value="0" readonly />
+          </div>
+          <div class="field-group">
+            <label for="txtCustNewDebt">إجمالي دين العميل بعد هذا السحب</label>
+            <input type="text" id="txtCustNewDebt" value="0" readonly style="color:#b91c1c; font-weight:800;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- اختصارات سريعة للبند -->
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" onclick="quickSelectCat('مصروف للبيت')">+ مصروف للبيت</button>
+        <button type="button" class="chip-btn" onclick="quickSelectCat('إيجار المحل / البيت')">+ إيجار</button>
+        <button type="button" class="chip-btn" onclick="quickSelectCat('كهرباء وطاقة')">+ كهرباء</button>
+        <button type="button" class="chip-btn" onclick="quickSelectCat('مواصلات ونقل')">+ مواصلات ونقل</button>
+        <button type="button" class="chip-btn debt-chip" onclick="quickSelectCat('سحبية / دين نقدي لعميل')">+ دين مالي / سحبية لعميل</button>
+        <button type="button" class="chip-btn invest-chip" onclick="quickSelectCat('ادخار')">+ ادخار</button>
+        <button type="button" class="chip-btn invest-chip" onclick="quickSelectCat('استثمار في مشروع / بضاعة')">+ استثمار محدد</button>
+        <button type="button" class="chip-btn invest-chip" onclick="quickSelectCat('تخزين ومستودعات')">+ تخزين</button>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn btn-teal" onclick="saveExpenseRecord()">حفظ العملية ومزامنتها</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 class="panel-title" style="margin:0; border:none;">سجل المصروفات والسحبيات والادخار (<span id="expTableCount">0</span>)</h2>
+        <select id="cmbFilterExpType" style="width:220px; height:36px;" onchange="renderExpensesTable()">
+          <option value="الكل">عرض جميع البنود</option>
+          <option value="سحبية / دين نقدي لعميل">سحبيات وديون العملاء النقدية</option>
+          <option value="مصروف للبيت">مصروف للبيت</option>
+          <option value="إيجار المحل / البيت">الإيجار</option>
+          <option value="كهرباء وطاقة">الكهرباء والطاقة</option>
+          <option value="مواصلات ونقل">المواصلات والنقل</option>
+          <option value="ادخار">الادخار</option>
+          <option value="استثمار في مشروع / بضاعة">الاستثمار</option>
+          <option value="تخزين ومستودعات">التخزين</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم السند</th>
+              <th>التاريخ</th>
+              <th>البند / النوع</th>
+              <th>المستفيد / العميل</th>
+              <th>المبلغ</th>
+              <th>المسؤول</th>
+              <th>البيان / التفاصيل</th>
+              <th class="no-print">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="expTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. تبويب الرواتب وسنداتها ================= -->
+  <section id="tab-salaries" class="tab-panel">
+    <div class="panel-card no-print">
+      <h2 class="panel-title">إصدار سند صرف راتب للموظف</h2>
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="txtSalVoucherNo">رقم سند الراتب</label>
+          <input type="text" id="txtSalVoucherNo" readonly />
+        </div>
+        <div class="field-group">
+          <label for="txtSalDate">التاريخ</label>
+          <input type="date" id="txtSalDate" />
+        </div>
+        <div class="field-group">
+          <label for="cmbSalEmployee">الموظف</label>
+          <select id="cmbSalEmployee" onchange="onSalaryEmployeeSelected()"></select>
+        </div>
+        <div class="field-group">
+          <label for="txtSalBase">الراتب الأساسي</label>
+          <input type="number" id="txtSalBase" value="0" min="0" step="any" oninput="recalcNetSalary()" />
+        </div>
+        <div class="field-group">
+          <label for="txtSalBonus">مكافأة / حافز</label>
+          <input type="number" id="txtSalBonus" value="0" min="0" step="any" oninput="recalcNetSalary()" />
+        </div>
+        <div class="field-group">
+          <label for="txtSalDeduction">خصم / سلفة</label>
+          <input type="number" id="txtSalDeduction" value="0" min="0" step="any" oninput="recalcNetSalary()" />
+        </div>
+        <div class="field-group">
+          <label for="txtSalNet">صافي الراتب المستحق</label>
+          <input type="text" id="txtSalNet" value="0" readonly style="color:#166534; font-weight:800;" />
+        </div>
+        <div class="field-group">
+          <label for="txtSalNotes">ملاحظات السند</label>
+          <input type="text" id="txtSalNotes" placeholder="راتب شهر..." />
+        </div>
+      </div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-save" onclick="saveSalaryVoucher()">حفظ سند الراتب</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 class="panel-title">سجل سندات الرواتب المنصرفة (<span id="salTableCount">0</span>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم السند</th>
+              <th>التاريخ</th>
+              <th>الموظف</th>
+              <th>الدور</th>
+              <th>الأساسي</th>
+              <th>المكافأة</th>
+              <th>الخصم</th>
+              <th>الصافي المصروف</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="salTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. تبويب الموظفين والرواتب الأساسية ================= -->
+  <section id="tab-employees" class="tab-panel">
+    <div class="panel-card no-print">
+      <h2 class="panel-title">إضافة / تحديث بيانات موظف وراتبه الأساسي</h2>
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="txtEmpName">اسم الموظف</label>
+          <input type="text" id="txtEmpName" placeholder="اسم الموظف..." />
+        </div>
+        <div class="field-group">
+          <label for="txtEmpRole">الدور الوظيفي</label>
+          <input type="text" id="txtEmpRole" value="مبيعات" placeholder="مبيعات / مشتريات / مدير عام" />
+        </div>
+        <div class="field-group">
+          <label for="txtEmpBaseSalary">الراتب الأساسي الشهري</label>
+          <input type="number" id="txtEmpBaseSalary" value="0" min="0" step="any" />
+        </div>
+        <div class="field-group">
+          <label for="txtEmpPhone">رقم الهاتف</label>
+          <input type="text" id="txtEmpPhone" placeholder="770000000" />
+        </div>
+        <div class="field-group">
+          <label for="cmbEmpStatus">الحالة</label>
+          <select id="cmbEmpStatus">
+            <option value="نشط">نشط</option>
+            <option value="موقوف">موقوف</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-save" onclick="saveOrUpdateEmployee()">حفظ / تحديث الموظف</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 class="panel-title">قائمة الموظفين والرواتب الأساسية (<span id="empTableCount">0</span>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>م</th>
+              <th>اسم الموظف</th>
+              <th>الدور الوظيفي</th>
+              <th>الراتب الأساسي</th>
+              <th>رقم الهاتف</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed.store) parsed.store = { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 };
+    if (!Array.isArray(parsed.operatingExpenses)) parsed.operatingExpenses = [];
+    if (!Array.isArray(parsed.salaryVouchers)) parsed.salaryVouchers = [];
+    if (!Array.isArray(parsed.staff)) parsed.staff = [];
+    if (!Array.isArray(parsed.customers)) parsed.customers = [];
+    if (!Array.isArray(parsed.debts)) parsed.debts = [];
+    if (!Array.isArray(parsed.customerAccounts)) parsed.customerAccounts = [];
+    if (!Array.isArray(parsed.vouchers)) parsed.vouchers = [];
+    return parsed;
+  } catch (e) {
+    return {
+      updatedAt: 0,
+      store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+      operatingExpenses: [],
+      salaryVouchers: [],
+      staff: [],
+      customers: [],
+      debts: [],
+      customerAccounts: [],
+      vouchers: []
+    };
+  }
+}
+
+let db = loadState();
+let isSyncing = false;
+let selectedCustomerPrevDebt = 0;
+
+function getCurrency() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function fmt(val) {
+  const n = Math.round(Number(val || 0));
+  return `${n.toLocaleString("ar-EG")} ${getCurrency()}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function nextVoucherCode(prefix) {
+  const now = new Date();
+  const stamp = `${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`;
+  return `${prefix}${stamp}`;
+}
+
+function getActiveOperatorName() {
+  try {
+    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (sess && sess.name) return sess.name;
+  } catch (e) {}
+  return "مدير عام";
+}
+
+async function pushToCloud(notify = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notify) showToast("تم الحفظ محلياً وسيتم الرفع عند توفر الإنترنت");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("تم الحفظ محلياً وسحابياً ✓");
+    if (notify) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud(notify = false) {
+  if (isSyncing || !navigator.onLine) return false;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return false;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      if (!Array.isArray(remote.operatingExpenses)) remote.operatingExpenses = [];
+      if (!Array.isArray(remote.salaryVouchers)) remote.salaryVouchers = [];
+      if (!Array.isArray(remote.staff)) remote.staff = [];
+      if (!Array.isArray(remote.customers)) remote.customers = [];
+      if (!Array.isArray(remote.debts)) remote.debts = [];
+      if (!Array.isArray(remote.customerAccounts)) remote.customerAccounts = [];
+      if (!Array.isArray(remote.vouchers)) remote.vouchers = [];
+
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        renderAll();
+        setCloudStatus("متزامن مع السحابة ✓");
+        if (notify) showToast("تم جلب أحدث البيانات من السحابة");
+        return true;
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+    return true;
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function syncNow() {
+  await pullFromCloud(false);
+  await pushToCloud(true);
+}
+
+function saveAndSync(notify = true) {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  renderAll();
+  pushToCloud(notify);
+}
+
+/* ================= التنقل بين التبويبات ================= */
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+}
+
+/* ================= منطق المصروفات والسحبيات وديون العملاء النقدية ================= */
+function quickSelectCat(cat) {
+  const sel = document.getElementById("cmbExpCategory");
+  sel.value = cat;
+  onExpenseCategoryChange();
+  document.getElementById("txtExpAmount").focus();
+}
+
+function onExpenseCategoryChange() {
+  const cat = document.getElementById("cmbExpCategory").value;
+  const isCustLoan = cat === "سحبية / دين نقدي لعميل";
+  const box = document.getElementById("customerDebtSection");
+  box.classList.toggle("show", isCustLoan);
+
+  const notesLbl = document.getElementById("lblExpNotes");
+  const notesInput = document.getElementById("txtExpNotes");
+  if (cat === "ادخار") {
+    notesLbl.textContent = "جهة / هدف الادخار";
+    notesInput.placeholder = "مثال: ادخار شراء بضاعة موسمية / صندوق طوارئ...";
+  } else if (cat === "استثمار في مشروع / بضاعة") {
+    notesLbl.textContent = "اسم المشروع / الشيء المستثمر فيه";
+    notesInput.placeholder = "اكتب اسم الشيء أو المشروع المستثمر فيه...";
+  } else if (cat === "تخزين ومستودعات") {
+    notesLbl.textContent = "تفاصيل التخزين / البضاعة المخزنة";
+    notesInput.placeholder = "إيجار مخزن / تخزين موسمي...";
+  } else if (isCustLoan) {
+    notesLbl.textContent = "سبب السحب النقدي للعميل";
+    notesInput.placeholder = "سلفة نقدية / مبلغ دين مالي للعميل...";
+    lookupCustomerDebt();
+  } else {
+    notesLbl.textContent = "البيان / التفاصيل";
+    notesInput.placeholder = "اكتب البيان أو التفاصيل...";
+  }
+}
+
+function getAllKnownCustomers() {
+  const map = new Map();
+  (db.customers || []).forEach(c => {
+    const name = String(c?.name || "").trim();
+    if (name) map.set(normalizeArabic(name), { name, phone: c.phone || "" });
+  });
+  (db.debts || []).forEach(d => {
+    const name = String(d?.customer || "").trim();
+    if (name && !map.has(normalizeArabic(name))) {
+      map.set(normalizeArabic(name), { name, phone: d.phone || "" });
+    }
+  });
+  return Array.from(map.values());
+}
+
+function getCustomerCurrentDebt(customerName) {
+  const target = normalizeArabic(customerName);
+  if (!target) return 0;
+  const dObj = (db.debts || []).find(d => normalizeArabic(d.customer) === target);
+  if (dObj && dObj.balance !== undefined && dObj.balance !== null) {
+    return Math.max(0, Math.round(Number(dObj.balance || 0)));
+  }
+  let sum = 0;
+  (db.customerAccounts || []).forEach(acc => {
+    if (normalizeArabic(acc.customer_name) === target) {
+      sum += Number(acc.remaining ?? acc.amount ?? 0);
+    }
+  });
+  return Math.max(0, Math.round(sum));
+}
+
+function renderCustomerDropdown(query = "") {
+  const drop = document.getElementById("customerDropdown");
+  const q = normalizeArabic(query);
+  const matches = getAllKnownCustomers().filter(c => !q || normalizeArabic(c.name).includes(q));
+  if (!matches.length) {
+    drop.style.display = "none";
+    return;
+  }
+  drop.innerHTML = matches.map(c => `
+    <div class="dropdown-item" data-name="${c.name.replace(/"/g, "&quot;")}" data-phone="${(c.phone || "").replace(/"/g, "&quot;")}">
+      ${c.name} ${c.phone ? `(${c.phone})` : ""}
+    </div>
+  `).join("");
+
+  drop.querySelectorAll(".dropdown-item").forEach(el => {
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("txtLoanCustomerName").value = el.dataset.name;
+      if (el.dataset.phone) document.getElementById("txtLoanCustomerPhone").value = el.dataset.phone;
+      drop.style.display = "none";
+      lookupCustomerDebt();
+    });
+  });
+  drop.style.display = "block";
+}
+
+function lookupCustomerDebt() {
+  const name = (document.getElementById("txtLoanCustomerName").value || "").trim();
+  if (!name) {
+    selectedCustomerPrevDebt = 0;
+    document.getElementById("txtCustPrevDebt").value = "0";
+    recalcCustomerLoanPreview();
+    return;
+  }
+  const known = getAllKnownCustomers().find(c => normalizeArabic(c.name) === normalizeArabic(name));
+  if (known && known.phone && !document.getElementById("txtLoanCustomerPhone").value.trim()) {
+    document.getElementById("txtLoanCustomerPhone").value = known.phone;
+  }
+  selectedCustomerPrevDebt = getCustomerCurrentDebt(name);
+  document.getElementById("txtCustPrevDebt").value = fmt(selectedCustomerPrevDebt);
+  recalcCustomerLoanPreview();
+}
+
+function recalcCustomerLoanPreview() {
+  const amt = Math.max(0, Math.round(Number(document.getElementById("txtExpAmount").value || 0)));
+  const totalAfter = selectedCustomerPrevDebt + amt;
+  document.getElementById("txtCustNewDebt").value = fmt(totalAfter);
+}
+
+function applyCashLoanToCustomerDebt(customerName, phone, amount, voucherNo, date, notes) {
+  const target = normalizeArabic(customerName);
+
+  // 1. التأكد من وجود العميل في قائمة العملاء
+  let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === target);
+  if (!custObj) {
+    db.customers.push({
+      id: Date.now(),
+      name: customerName,
+      phone: phone || "",
+      createdAt: date
+    });
+  } else if (phone && !custObj.phone) {
+    custObj.phone = phone;
+  }
+
+  // 2. تحديث رصيد ديون العميل في db.debts
+  let debtObj = (db.debts || []).find(d => normalizeArabic(d.customer) === target);
+  if (debtObj) {
+    const prev = Number(debtObj.balance || 0);
+    debtObj.balance = prev + amount;
+    debtObj.updatedAt = date;
+    if (phone) debtObj.phone = phone;
+  } else {
+    db.debts.push({
+      customer: customerName,
+      phone: phone || "",
+      balance: amount,
+      updatedAt: date
+    });
+  }
+
+  // 3. تسجيل حركة كشف حساب العميل
+  db.customerAccounts.push({
+    customer_name: customerName,
+    invoice_no: `سحب نقدي: ${voucherNo}`,
+    amount: amount,
+    remaining: amount,
+    type: "دين نقدي / سحبية",
+    notes: notes || "سحب مبلغ نقدي دين على العميل",
+    date
+  });
+}
+
+function saveExpenseRecord() {
+  const voucherNo = (document.getElementById("txtExpVoucherNo").value || nextVoucherCode("EXP-")).trim();
+  const date = (document.getElementById("txtExpDate").value || getTodayISO()).trim();
+  const category = document.getElementById("cmbExpCategory").value;
+  const amount = Math.round(Number(document.getElementById("txtExpAmount").value || 0));
+  const responsible = (document.getElementById("txtExpResponsible").value || getActiveOperatorName()).trim();
+  let notes = (document.getElementById("txtExpNotes").value || "").trim();
+
+  if (amount <= 0) {
+    showToast("الرجاء إدخال مبلغ أكبر من الصفر!");
+    document.getElementById("txtExpAmount").focus();
+    return;
+  }
+
+  const isCustLoan = category === "سحبية / دين نقدي لعميل";
+  let beneficiary = "-";
+
+  if (isCustLoan) {
+    const custName = (document.getElementById("txtLoanCustomerName").value || "").trim();
+    const custPhone = (document.getElementById("txtLoanCustomerPhone").value || "").trim();
+    if (!custName) {
+      showToast("الرجاء إدخال أو اختيار اسم العميل لإضافة المبلغ إلى ديونه!");
+      document.getElementById("txtLoanCustomerName").focus();
+      return;
+    }
+    beneficiary = custName;
+    if (!notes) notes = `سحب نقدي / دين مالي للعميل (${custName})`;
+    applyCashLoanToCustomerDebt(custName, custPhone, amount, voucherNo, date, notes);
+  } else {
+    if (!notes) notes = category;
+  }
+
+  db.operatingExpenses.push({
+    id: Date.now(),
+    voucher_no: voucherNo,
+    date,
+    category,
+    beneficiary,
+    amount,
+    employee_name: responsible || "مدير عام",
+    notes
+  });
+
+  // تسجيل في سجل السندات العام أيضاً للتقارير الموحدة
+  db.vouchers.push({
+    id: voucherNo,
+    type: isCustLoan ? "customer_loan" : "expense",
+    party: isCustLoan ? beneficiary : category,
+    amount,
+    notes,
+    date,
+    createdBy: responsible || "مدير عام"
+  });
+
+  // تهيئة حقول جديدة
+  document.getElementById("txtExpVoucherNo").value = nextVoucherCode("EXP-");
+  document.getElementById("txtExpAmount").value = "";
+  document.getElementById("txtExpNotes").value = "";
+  document.getElementById("txtLoanCustomerName").value = "";
+  document.getElementById("txtLoanCustomerPhone").value = "";
+  selectedCustomerPrevDebt = 0;
+  document.getElementById("txtCustPrevDebt").value = "0";
+  document.getElementById("txtCustNewDebt").value = "0";
+
+  saveAndSync(true);
+  if (isCustLoan) {
+    showToast(`تم تسجيل السحب (${fmt(amount)}) وإضافته تلقائياً لديون العميل (${beneficiary})!`);
+  } else {
+    showToast(`تم حفظ العملية (${category}) برقم سند ${voucherNo}`);
+  }
+}
+
+function deleteExpenseRecord(idx) {
+  const item = db.operatingExpenses[idx];
+  if (!item) return;
+  if (!confirm(`هل تريد حذف السجل رقم (${item.voucher_no})؟`)) return;
+
+  // إذا كان ديناً نقدياً على عميل، يتم خصمه من دين العميل عند الحذف
+  if (item.category === "سحبية / دين نقدي لعميل" && item.beneficiary && item.beneficiary !== "-") {
+    const target = normalizeArabic(item.beneficiary);
+    const debtObj = (db.debts || []).find(d => normalizeArabic(d.customer) === target);
+    if (debtObj) {
+      debtObj.balance = Math.max(0, Number(debtObj.balance || 0) - Number(item.amount || 0));
+    }
+  }
+
+  db.operatingExpenses.splice(idx, 1);
+  saveAndSync(true);
+  showToast("تم حذف السجل وتحديث الأرصدة");
+}
+
+/* ================= منطق الموظفين والرواتب ================= */
+function saveOrUpdateEmployee() {
+  const name = (document.getElementById("txtEmpName").value || "").trim();
+  if (!name) {
+    showToast("الرجاء إدخال اسم الموظف!");
+    return;
+  }
+  const role = (document.getElementById("txtEmpRole").value || "مبيعات").trim();
+  const salary = Math.max(0, Math.round(Number(document.getElementById("txtEmpBaseSalary").value || 0)));
+  const phone = (document.getElementById("txtEmpPhone").value || "").trim();
+  const status = document.getElementById("cmbEmpStatus").value;
+
+  const existingIdx = (db.staff || []).findIndex(s => normalizeArabic(s.name) === normalizeArabic(name));
+  if (existingIdx >= 0) {
+    db.staff[existingIdx] = {
+      ...db.staff[existingIdx],
+      name,
+      role,
+      salary,
+      phone,
+      status
+    };
+  } else {
+    db.staff.push({
+      name,
+      role,
+      salary,
+      phone,
+      status,
+      username: "",
+      passHash: "",
+      accessRole: "cashier"
+    });
+  }
+
+  document.getElementById("txtEmpName").value = "";
+  document.getElementById("txtEmpPhone").value = "";
+  document.getElementById("txtEmpBaseSalary").value = "0";
+  saveAndSync(true);
+  showToast(`تم حفظ بيانات الموظف (${name}) بنجاح`);
+}
+
+function onSalaryEmployeeSelected() {
+  const name = document.getElementById("cmbSalEmployee").value;
+  const emp = (db.staff || []).find(s => s.name === name);
+  if (emp) {
+    document.getElementById("txtSalBase").value = Math.round(Number(emp.salary || 0));
+    recalcNetSalary();
+  }
+}
+
+function recalcNetSalary() {
+  const base = Math.max(0, Math.round(Number(document.getElementById("txtSalBase").value || 0)));
+  const bonus = Math.max(0, Math.round(Number(document.getElementById("txtSalBonus").value || 0)));
+  const ded = Math.max(0, Math.round(Number(document.getElementById("txtSalDeduction").value || 0)));
+  const net = Math.max(0, base + bonus - ded);
+  document.getElementById("txtSalNet").value = String(net);
+}
+
+function saveSalaryVoucher() {
+  const empName = (document.getElementById("cmbSalEmployee").value || "").trim();
+  if (!empName) {
+    showToast("الرجاء تسجيل موظف أولاً أو اختياره من القائمة!");
+    return;
+  }
+  const emp = (db.staff || []).find(s => s.name === empName);
+  const role = emp?.role || "موظف";
+  const base = Math.max(0, Math.round(Number(document.getElementById("txtSalBase").value || 0)));
+  const bonus = Math.max(0, Math.round(Number(document.getElementById("txtSalBonus").value || 0)));
+  const ded = Math.max(0, Math.round(Number(document.getElementById("txtSalDeduction").value || 0)));
+  const net = Math.max(0, base + bonus - ded);
+
+  if (net <= 0) {
+    showToast("صافي الراتب المستحق يجب أن يكون أكبر من الصفر!");
+    return;
+  }
+
+  const voucherNo = (document.getElementById("txtSalVoucherNo").value || nextVoucherCode("SAL-")).trim();
+  const date = (document.getElementById("txtSalDate").value || getTodayISO()).trim();
+  const notes = (document.getElementById("txtSalNotes").value || `سند راتب (${role})`).trim();
+
+  db.salaryVouchers.push({
+    id: Date.now(),
+    voucher_no: voucherNo,
+    date,
+    employee_name: empName,
+    role,
+    base_salary: base,
+    bonus,
+    deduction: ded,
+    net_paid: net,
+    notes
+  });
+
+  db.vouchers.push({
+    id: voucherNo,
+    type: "salary",
+    party: empName,
+    amount: net,
+    notes,
+    date,
+    createdBy: getActiveOperatorName()
+  });
+
+  document.getElementById("txtSalVoucherNo").value = nextVoucherCode("SAL-");
+  document.getElementById("txtSalBonus").value = "0";
+  document.getElementById("txtSalDeduction").value = "0";
+  document.getElementById("txtSalNotes").value = "";
+  recalcNetSalary();
+
+  saveAndSync(true);
+  showToast(`تم حفظ سند الراتب رقم (${voucherNo}) للموظف (${empName})`);
+}
+
+/* ================= العرض الشامل ================= */
+function renderKPIs() {
+  let totalExp = 0;
+  let totalCustLoans = 0;
+  let totalSavInv = 0;
+
+  (db.operatingExpenses || []).forEach(e => {
+    const amt = Number(e.amount || 0);
+    if (e.category === "سحبية / دين نقدي لعميل") {
+      totalCustLoans += amt;
+    } else if (["ادخار", "استثمار في مشروع / بضاعة", "تخزين ومستودعات"].includes(e.category)) {
+      totalSavInv += amt;
+    } else {
+      totalExp += amt;
+    }
+  });
+
+  const totalSal = (db.salaryVouchers || []).reduce((s, x) => s + Number(x.net_paid || 0), 0);
+
+  document.getElementById("kpiTotalExpenses").textContent = fmt(totalExp);
+  document.getElementById("kpiCustomerCashLoans").textContent = fmt(totalCustLoans);
+  document.getElementById("kpiSavingsInvest").textContent = fmt(totalSavInv);
+  document.getElementById("kpiTotalSalaries").textContent = fmt(totalSal);
+}
+
+function renderExpensesTable() {
+  const filterVal = document.getElementById("cmbFilterExpType").value;
+  const list = (db.operatingExpenses || [])
+    .map((item, idx) => ({ ...item, _idx: idx }))
+    .filter(item => filterVal === "الكل" || item.category === filterVal);
+
+  document.getElementById("expTableCount").textContent = list.length;
+  const tbody = document.getElementById("expTableBody");
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="color:#64748b; padding:16px;">لا توجد سجلات مطابقة</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = [...list].reverse().map(r => {
+    let badgeCls = "b-exp";
+    if (r.category === "سحبية / دين نقدي لعميل") badgeCls = "b-debt";
+    else if (["ادخار", "استثمار في مشروع / بضاعة", "تخزين ومستودعات"].includes(r.category)) badgeCls = "b-invest";
+
+    return `
+      <tr>
+        <td><strong>${r.voucher_no || "-"}</strong></td>
+        <td>${r.date || "-"}</td>
+        <td><span class="badge ${badgeCls}">${r.category || "-"}</span></td>
+        <td><strong>${r.beneficiary || "-"}</strong></td>
+        <td style="color:#b91c1c; font-weight:800;">${fmt(r.amount)}</td>
+        <td>${r.employee_name || "-"}</td>
+        <td>${r.notes || "-"}</td>
+        <td class="no-print">
+          <button type="button" class="btn" style="background:#fee2e2; color:#991b1b; padding:4px 9px; font-size:11.5px;" onclick="deleteExpenseRecord(${r._idx})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderEmployeesAndSalaries() {
+  const staffList = db.staff || [];
+  document.getElementById("empTableCount").textContent = staffList.length;
+
+  document.getElementById("empTableBody").innerHTML = staffList.length
+    ? staffList.map((emp, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${emp.name}</strong></td>
+          <td>${emp.role || "موظف"}</td>
+          <td>${fmt(emp.salary || 0)}</td>
+          <td>${emp.phone || "-"}</td>
+          <td><span class="badge b-sal">${emp.status || "نشط"}</span></td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="6" style="color:#64748b; padding:16px;">لا يوجد موظفون مسجلون بعد</td></tr>`;
+
+  const sel = document.getElementById("cmbSalEmployee");
+  const prevVal = sel.value;
+  sel.innerHTML = staffList.length
+    ? staffList.map(s => `<option value="${s.name.replace(/"/g, "&quot;")}">${s.name} (${s.role || "موظف"})</option>`).join("")
+    : `<option value="">-- أضف موظفاً أولاً من التبويب الثالث --</option>`;
+
+  if (prevVal && staffList.some(s => s.name === prevVal)) {
+    sel.value = prevVal;
+  }
+  onSalaryEmployeeSelected();
+
+  const salList = db.salaryVouchers || [];
+  document.getElementById("salTableCount").textContent = salList.length;
+  document.getElementById("salTableBody").innerHTML = salList.length
+    ? [...salList].reverse().map(s => `
+        <tr>
+          <td><strong>${s.voucher_no || "-"}</strong></td>
+          <td>${s.date || "-"}</td>
+          <td><strong>${s.employee_name || "-"}</strong></td>
+          <td>${s.role || "-"}</td>
+          <td>${fmt(s.base_salary)}</td>
+          <td>${fmt(s.bonus)}</td>
+          <td>${fmt(s.deduction)}</td>
+          <td style="color:#166534; font-weight:800;">${fmt(s.net_paid)}</td>
+          <td>${s.notes || "-"}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="9" style="color:#64748b; padding:16px;">لا توجد سندات رواتب مسجلة بعد</td></tr>`;
+}
+
+function renderAll() {
+  renderKPIs();
+  renderExpensesTable();
+  renderEmployeesAndSalaries();
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    db = loadState();
+    renderAll();
+  }
+});
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(async function initPage() {
+  document.getElementById("txtExpVoucherNo").value = nextVoucherCode("EXP-");
+  document.getElementById("txtSalVoucherNo").value = nextVoucherCode("SAL-");
+  document.getElementById("txtExpDate").value = getTodayISO();
+  document.getElementById("txtSalDate").value = getTodayISO();
+  document.getElementById("txtExpResponsible").value = getActiveOperatorName();
+
+  const custInput = document.getElementById("txtLoanCustomerName");
+  custInput.addEventListener("input", () => {
+    renderCustomerDropdown(custInput.value);
+    lookupCustomerDebt();
+  });
+  custInput.addEventListener("focus", () => renderCustomerDropdown(custInput.value));
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("custSearchWrapper").contains(e.target)) {
+      document.getElementById("customerDropdown").style.display = "none";
+    }
+  });
+
+  renderAll();
+  await pullFromCloud(false);
+})();
+</script>
+</body>
+</html>
