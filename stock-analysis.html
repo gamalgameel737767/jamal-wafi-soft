@@ -1,0 +1,879 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الجرد والتحليل الذكي — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-blue: #006699;
+    --primary-dark: #093256;
+    --teal: #008080;
+    --bg-soft: #E8F5F5;
+    --card-bg: #ffffff;
+    --ink: #1A1A1A;
+    --muted: #52606d;
+    --success: #28A745;
+    --danger: #DC3545;
+    --warning: #d97706;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .top-header {
+    background: var(--header-blue);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-home {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .btn-run { background: var(--success); color: #fff; }
+  .btn-print { background: var(--header-blue); color: #fff; }
+  .btn-save-path { background: #4338ca; color: #fff; }
+  .btn-whatsapp { background: #16a34a; color: #fff; }
+  .btn-sync { background: var(--teal); color: #fff; }
+
+  .page-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .filter-card {
+    background: #e8f5f5;
+    border: 1.5px solid var(--teal);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(0, 60, 80, 0.06);
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    height: 38px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-blue);
+    box-shadow: 0 0 0 2px rgba(0, 102, 153, 0.15);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #b8d8d8;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .kpi-box {
+    border-radius: 10px;
+    padding: 11px 10px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .kpi-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.95;
+  }
+
+  .kpi-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  .c-kpi-1 { background: #008080; }
+  .c-kpi-2 { background: #235a96; }
+  .c-kpi-3 { background: #28914b; }
+  .c-kpi-4 { background: #b42d2d; }
+
+  .content-split {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .content-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+  }
+
+  .panel-title {
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--header-blue);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #dce8ee;
+    color: var(--primary-dark);
+    font-weight: 800;
+    z-index: 5;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .st-ok { background: #dcfce7; color: #166534; }
+  .st-warn { background: #fef3c7; color: #92400e; }
+  .st-danger { background: #fee2e2; color: #991b1b; }
+  .st-idle { background: #e2e8f0; color: #334155; }
+
+  .insights-box {
+    background: #fcfbee;
+    border: 1px solid #e6dfb8;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: pre-line;
+    line-height: 1.75;
+    min-height: 360px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 200;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  #printAuditSheet {
+    display: none;
+  }
+
+  @media print {
+    body > *:not(#printAuditSheet) {
+      display: none !important;
+    }
+
+    #printAuditSheet {
+      display: block !important;
+      background: #ffffff;
+      color: #111827;
+      padding: 16px;
+      direction: rtl;
+    }
+
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #006699;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .p-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 12px;
+    }
+
+    .p-table th, .p-table td {
+      border: 1px solid #94a3b8;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .p-table th {
+      background: #e2e8f0;
+    }
+
+    .p-insights {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-line;
+      background: #f8fafc;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>الجرد والتحليل الذكي للمخزون</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn btn-sync" onclick="syncNow()">مزامنة سحابية</button>
+    <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="field-group">
+        <label for="cmbPeriodType">الفترة</label>
+        <select id="cmbPeriodType" onchange="runInventoryAudit()">
+          <option value="يومي">يومي</option>
+          <option value="أسبوعي">أسبوعي</option>
+          <option value="شهري" selected>شهري</option>
+          <option value="سنوي">سنوي</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="txtReferenceDate">التاريخ المرجعي</label>
+        <input type="date" id="txtReferenceDate" onchange="runInventoryAudit()" />
+      </div>
+
+      <div class="field-group">
+        <label for="cmbCategoryFilter">الفئة</label>
+        <select id="cmbCategoryFilter" onchange="runInventoryAudit()">
+          <option value="الكل">الكل</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="cmbStatusFilter">حالة الصنف</label>
+        <select id="cmbStatusFilter" onchange="runInventoryAudit()">
+          <option value="الكل">الكل</option>
+          <option value="منخفض أو نافد">منخفض أو نافد</option>
+          <option value="قريب الانتهاء أو منتهي">قريب الانتهاء أو منتهي</option>
+          <option value="راكد / بلا حركة">راكد / بلا حركة</option>
+          <option value="سليم ونشط">سليم ونشط</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="txtSearchItem">بحث بالاسم أو الكود</label>
+        <input type="text" id="txtSearchItem" placeholder="اكتب اسم أو كود الصنف..." oninput="runInventoryAudit()" />
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-run" onclick="runInventoryAudit()">تنفيذ الجرد والتحليل</button>
+      <button type="button" class="btn btn-print" onclick="printOrSavePdf()">طباعة / حفظ كشف الجرد PDF</button>
+      <button type="button" class="btn btn-save-path" onclick="saveAuditToChosenPath()">حفظ الكشف في مسار محدد</button>
+      <button type="button" class="btn btn-whatsapp" onclick="sendAuditViaWhatsApp()">إرسال الكشف عبر واتساب</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-box c-kpi-1" id="kpiTotalItems">
+      <div class="kpi-sub">الأصناف: 0 | الوحدات: 0</div>
+      <div class="kpi-val">جرد المخزون</div>
+    </div>
+    <div class="kpi-box c-kpi-2" id="kpiStockCost">
+      <div class="kpi-sub">قيمة المخزون بالتكلفة</div>
+      <div class="kpi-val">0 ريال</div>
+    </div>
+    <div class="kpi-box c-kpi-3" id="kpiStockRetail">
+      <div class="kpi-sub">قيمة المخزون بسعر البيع</div>
+      <div class="kpi-val">0 ريال</div>
+    </div>
+    <div class="kpi-box c-kpi-4" id="kpiAlerts">
+      <div class="kpi-sub">نواقص: 0 | انتهاء: 0</div>
+      <div class="kpi-val">راكد: 0</div>
+    </div>
+  </div>
+
+  <div class="content-split">
+    <div class="panel-card">
+      <h2 class="panel-title">جدول الجرد والتشخيص الذكي (<span id="auditRowsCount">0</span>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th>
+              <th>اسم الصنف</th>
+              <th>الفئة</th>
+              <th>الرصيد</th>
+              <th>مباع</th>
+              <th>مشتراة</th>
+              <th>الانتهاء</th>
+              <th>إجمالي التكلفة</th>
+              <th>إجمالي البيع</th>
+              <th>التشخيص</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 class="panel-title">تحليل المخزون والقرارات المقترحة</h2>
+      <div class="insights-box" id="txtInventoryInsights"></div>
+    </div>
+  </div>
+</main>
+
+<section id="printAuditSheet"></section>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    categories: [],
+    sales: [],
+    salesReturns: [],
+    purchases: [],
+    purchaseReturns: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      categories: Array.isArray(parsed?.categories) ? parsed.categories : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      salesReturns: Array.isArray(parsed?.salesReturns) ? parsed.salesReturns : [],
+      purchases: Array.isArray(parsed?.purchases) ? parsed.purchases : [],
+      purchaseReturns: Array.isArray(parsed?.purchaseReturns) ? parsed.purchaseReturns : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let lastAuditReport = null;
+let isSyncing = false;
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getCurrency() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function formatMoney(val) {
+  const n = Math.round(Number(val || 0));
+  return `${n.toLocaleString("ar-EG")} ${getCurrency()}`;
+}
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2900);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+async function pushToCloud(notify = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notify) showToast("تمت المزامنة مع السحابة");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud(notify = false) {
+  if (isSyncing || !navigator.onLine) return false;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return false;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(remote.updatedAt || 0);
+      if (remoteTime > localTime) {
+        db = {
+          ...createDefaultState(),
+          ...remote,
+          store: { ...createDefaultState().store, ...(remote.store || {}) },
+          products: Array.isArray(remote.products) ? remote.products : [],
+          categories: Array.isArray(remote.categories) ? remote.categories : [],
+          sales: Array.isArray(remote.sales) ? remote.sales : [],
+          salesReturns: Array.isArray(remote.salesReturns) ? remote.salesReturns : [],
+          purchases: Array.isArray(remote.purchases) ? remote.purchases : [],
+          purchaseReturns: Array.isArray(remote.purchaseReturns) ? remote.purchaseReturns : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        populateCategories();
+        runInventoryAudit();
+        setCloudStatus("محدث من السحابة ✓");
+        if (notify) showToast("تم جلب أحدث البيانات من السحابة");
+        return true;
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+    return true;
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function syncNow() {
+  await pullFromCloud(false);
+  await pushToCloud(true);
+}
+
+function populateCategories() {
+  const prev = document.getElementById("cmbCategoryFilter").value || "الكل";
+  const set = new Set();
+  (db.categories || []).forEach(c => {
+    const v = typeof c === "string" ? c.trim() : String(c?.name || "").trim();
+    if (v) set.add(v);
+  });
+  (db.products || []).forEach(p => {
+    const v = String(p?.category || "").trim();
+    if (v) set.add(v);
+  });
+
+  const sel = document.getElementById("cmbCategoryFilter");
+  sel.innerHTML = `<option value="الكل">الكل</option>` +
+    Array.from(set).sort((a, b) => a.localeCompare(b, "ar"))
+      .map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+
+  if ([...sel.options].some(o => o.value === prev)) {
+    sel.value = prev;
+  }
+}
+
+function resolveRange(periodType, refStr) {
+  const base = refStr && /^\d{4}-\d{2}-\d{2}$/.test(refStr)
+    ? new Date(refStr + "T00:00:00")
+    : new Date();
+
+  const fmtDate = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  if (periodType === "أسبوعي") { const start = new Date(base); start.setDate(base.getDate() - base.getDay()); const end = new Date(start); end.setDate(start.getDate() + 6); return [fmtDate(start), fmtDate(end)]; } if (periodType === "شهري") { const start = new Date(base.getFullYear(), base.getMonth(), 1); const end = new Date(base.getFullYear(), base.getMonth() + 1, 0); return [fmtDate(start), fmtDate(end)]; } if (periodType === "سنوي") { const y = base.getFullYear(); return [`${y}-01-01`, `${y}-12-31`]; } const dStr = fmtDate(base); return [dStr, dStr]; }  function getOfficialPrice(p) { const direct = Number(p.official_retail_price ?? p.retail_price ?? p.selling_price ?? 0); if (direct > 0) return Math.round(direct); const actual = Number(p.actual_retail_price ?? 0); if (actual > 0) return Math.ceil(actual / 100) * 100; const cost = Number(p.cost_price ?? 0); const margin = Number(p.markup_percent ?? 20); if (cost > 0) return Math.ceil(Math.round(cost * (1 + margin / 100)) / 100) * 100; return 0; }  function runInventoryAudit() { const periodType = document.getElementById("cmbPeriodType").value; const refDate = document.getElementById("txtReferenceDate").value \vert{}\vert{} getTodayISO(); const [startDate, endDate] = resolveRange(periodType, refDate); const selectedCat = document.getElementById("cmbCategoryFilter").value; const selectedStatus = document.getElementById("cmbStatusFilter").value; const query = normalizeArabic(document.getElementById("txtSearchItem").value \vert{}\vert{} "");  const soldInPeriod = new Map(); const boughtInPeriod = new Map();  (db.sales \vert{}\vert{} []).forEach(inv => { const dt = String(inv.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(inv.items)) { inv.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) soldInPeriod.set(pid, (soldInPeriod.get(pid) \vert{}\vert{} 0) + q); }); } });  (db.salesReturns \vert{}\vert{} []).forEach(ret => { const dt = String(ret.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(ret.items)) { ret.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) soldInPeriod.set(pid, Math.max(0, (soldInPeriod.get(pid) \vert{}\vert{} 0) - q)); }); } });  (db.purchases \vert{}\vert{} []).forEach(inv => { const dt = String(inv.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(inv.items)) { inv.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) boughtInPeriod.set(pid, (boughtInPeriod.get(pid) \vert{}\vert{} 0) + q); }); } });  (db.purchaseReturns \vert{}\vert{} []).forEach(ret => { const dt = String(ret.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(ret.items)) { ret.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) boughtInPeriod.set(pid, Math.max(0, (boughtInPeriod.get(pid) \vert{}\vert{} 0) - q)); }); } });  const todayStr = getTodayISO(); const nearExpDate = new Date(new Date(todayStr + "T00:00:00").getTime() + 30 * 86400000); const nearExpStr = `${nearExpDate.getFullYear()}-${String(nearExpDate.getMonth() + 1).padStart(2, "0")}-${String(nearExpDate.getDate()).padStart(2, "0")}`;
+
+  let totalSkuCount = 0;
+  let totalUnits = 0;
+  let totalCostVal = 0;
+  let totalRetailVal = 0;
+  let lowOrOutCount = 0;
+  let expiryAlertCount = 0;
+  let stagnantCount = 0;
+
+  const urgentReorderNames = [];
+  const expiryNames = [];
+  const topSoldNames = [];
+  const filteredRows = [];
+
+  (db.products || []).forEach(p => {
+    if (!p) return;
+    const id = Number(p.id || 0);
+    const name = String(p.name || "").trim();
+    const cat = String(p.category || "عام").trim() || "عام";
+    const stock = Math.max(0, Number(p.quantity || 0));
+    const minLimit = Math.max(0, Number(p.min_limit || 3));
+    const unitCost = Math.max(0, Math.round(Number(p.cost_price || 0)));
+    const unitRetail = Math.max(0, getOfficialPrice(p));
+    const soldQty = soldInPeriod.get(id) || 0;
+    const boughtQty = boughtInPeriod.get(id) || 0;
+    const expDate = String(p.expiry_date || "").trim();
+
+    const isLowOrOut = stock <= minLimit;
+    const isNearOrExpired = Boolean(expDate && expDate <= nearExpStr);
+    const isStagnant = stock > 0 && soldQty === 0 && boughtQty === 0;
+
+    let diag = "سليم ونشط";
+    let badgeClass = "st-ok";
+    if (stock === 0) {
+      diag = "نافد فوراً";
+      badgeClass = "st-danger";
+    } else if (expDate && expDate < todayStr) {
+      diag = "منتهي الصلاحية";
+      badgeClass = "st-danger";
+    } else if (isNearOrExpired) {
+      diag = "قريب الانتهاء";
+      badgeClass = "st-warn";
+    } else if (isLowOrOut) {
+      diag = "رصيد منخفض";
+      badgeClass = "st-warn";
+    } else if (isStagnant) {
+      diag = "راكد في الفترة";
+      badgeClass = "st-idle";
+    }
+
+    const matchesCat = selectedCat === "الكل" || cat === selectedCat;
+    if (matchesCat) {
+      totalSkuCount++;
+      totalUnits += stock;
+      totalCostVal += unitCost * stock;
+      totalRetailVal += unitRetail * stock;
+      if (isLowOrOut) {
+        lowOrOutCount++;
+        urgentReorderNames.push(`${name} (${stock})`);
+      }
+      if (isNearOrExpired) {
+        expiryAlertCount++;
+        expiryNames.push(`${name} [${expDate}]`);
+      }
+      if (isStagnant) stagnantCount++;
+      if (soldQty > 0) topSoldNames.push(`${name} (${soldQty})`);
+    }
+
+    const matchesQuery = !query ||
+      normalizeArabic(name).includes(query) ||
+      String(id).includes(query);
+
+    const matchesStatus = selectedStatus === "الكل" ||
+      (selectedStatus === "منخفض أو نافد" && isLowOrOut) ||
+      (selectedStatus === "قريب الانتهاء أو منتهي" && isNearOrExpired) ||
+      (selectedStatus === "راكد / بلا حركة" && isStagnant) ||
+      (selectedStatus === "سليم ونشط" && !isLowOrOut && !isNearOrExpired && !isStagnant);
+
+    if (matchesCat && matchesQuery && matchesStatus) {
+      filteredRows.push({
+        id,
+        name,
+        cat,
+        stock,
+        soldQty,
+        boughtQty,
+        expDate: expDate || "-",
+        costTotal: unitCost * stock,
+        retailTotal: unitRetail * stock,
+        diag,
+        badgeClass
+      });
+    }
+  });
+
+  document.getElementById("kpiTotalItems").innerHTML =
+    `<div class="kpi-sub">الأصناف: ${totalSkuCount} \vert{} الوحدات: ${totalUnits}</div><div class="kpi-val">جرد المخزون</div>`;
+  document.getElementById("kpiStockCost").innerHTML =
+    `<div class="kpi-sub">قيمة المخزون بالتكلفة</div><div class="kpi-val">${formatMoney(totalCostVal)}</div>`;
+  document.getElementById("kpiStockRetail").innerHTML =
+    `<div class="kpi-sub">قيمة المخزون بسعر البيع</div><div class="kpi-val">${formatMoney(totalRetailVal)}</div>`;
+  document.getElementById("kpiAlerts").innerHTML =
+    `<div class="kpi-sub">نواقص: ${lowOrOutCount} \vert{} انتهاء: ${expiryAlertCount}</div><div class="kpi-val">راكد: ${stagnantCount}</div>`;
+
+  document.getElementById("auditRowsCount").textContent = filteredRows.length;
+  const tbody = document.getElementById("auditTableBody");
+  tbody.innerHTML = filteredRows.length
+    ? filteredRows.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.cat}</td>
+          <td>${r.stock}</td>
+          <td>${r.soldQty}</td>
+          <td>${r.boughtQty}</td>
+          <td>${r.expDate}</td>
+          <td>${formatMoney(r.costTotal)}</td>
+          <td>${formatMoney(r.retailTotal)}</td>
+          <td><span class="status-badge ${r.badgeClass}">${r.diag}</span></td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="10" style="padding:18px; color:#64748b;">لا توجد أصناف مطابقة للفلاتر المحددة</td></tr>`;
+
+  const expectedMargin = Math.max(0, totalRetailVal - totalCostVal);
+  const lines = [];
+  lines.push(`• فترة الجرد (${periodType}): من ${startDate} إلى ${endDate}`); lines.push(`• هامش الربح الكامن في المخزون الحالي: ${formatMoney(expectedMargin)}`);
+  lines.push("");
+
+  if (urgentReorderNames.length) {
+    lines.push(`• أصناف تحتاج إعادة طلب عاجلة (${urgentReorderNames.length}):`); lines.push(`  ${urgentReorderNames.slice(0, 6).join("، ")}`);
+    lines.push("");
+  }
+
+  if (expiryNames.length) {
+    lines.push(`• تنبيه صلاحية خلال 30 يوماً أو منتهية (${expiryNames.length}):`); lines.push(`  ${expiryNames.slice(0, 6).join("، ")}`);
+    lines.push("");
+  }
+
+  if (topSoldNames.length) {
+    lines.push(`• أصناف تحركت في الفترة:`);
+    lines.push(`  ${topSoldNames.slice(0, 6).join("، ")}`); lines.push(""); }  lines.push("• توصية ذكية:"); if (expiryAlertCount > 0) { lines.push("  ابدأ بتصريف الأصناف القريبة من الانتهاء عبر عروض ترويجية أو ربطها بالهدايا لتفادي الخسارة."); } if (stagnantCount > 0) { lines.push(`  يوجد ${stagnantCount} صنفاً بلا حركة خلال الفترة؛ أعد تقييم تسعيرها أو عرضها في واجهة المحل.`);
+  }
+  if (lowOrOutCount > 0) {
+    lines.push("  جهّز فاتورة مشتريات للأصناف المنخفضة والنافدة الأكثر طلباً قبل نفادها بالكامل.");
+  }
+
+  const insightsText = lines.join("\n");
+  document.getElementById("txtInventoryInsights").textContent = insightsText;
+
+  lastAuditReport = {
+    storeName: db.store?.name || "جمال الوافي سوفت",
+    periodType,
+    startDate,
+    endDate,
+    selectedCat,
+    totalSkuCount,
+    totalUnits,
+    totalCostVal,
+    totalRetailVal,
+    expectedMargin,
+    lowOrOutCount,
+    expiryAlertCount,
+    stagnantCount,
+    rows: filteredRows,
+    insightsText
+  };
+}
+
+function buildPrintableAuditHtml(rep) {
+  const rowsHtml = (rep.rows || []).map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td>${r.name}</td>
+      <td>${r.cat}</td>
+      <td>${r.stock}</td>
+      <td>${r.soldQty}</td>
+      <td>${r.boughtQty}</td>
+      <td>${r.expDate}</td>
+      <td>${formatMoney(r.costTotal)}</td>
+      <td>${formatMoney(r.retailTotal)}</td>
+      <td>${r.diag}</td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="p-head">
+      <div>
+        <h2 style="margin:0; color:#006699;">${rep.storeName}</h2>
+        <div style="font-size:12px;">كشف الجرد والتحليل الذكي للمخزون (${rep.periodType})</div>
+      </div>
+      <div style="text-align:left; font-size:12px; font-weight:700;">
+        <div>الفترة: ${rep.startDate} إلى ${rep.endDate}</div>
+        <div>الفئة: ${rep.selectedCat} | الأصناف: ${rep.totalSkuCount} \vert{} الوحدات: ${rep.totalUnits}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:10px; font-size:12.5px; font-weight:700;">
+      قيمة التكلفة: ${formatMoney(rep.totalCostVal)} | قيمة البيع: ${formatMoney(rep.totalRetailVal)} \vert{} هامش الربح الكامن: ${formatMoney(rep.expectedMargin)}
+    </div>
+    <table class="p-table">
+      <thead>
+        <tr>
+          <th>الكود</th>
+          <th>الصنف</th>
+          <th>الفئة</th>
+          <th>الرصيد</th>
+          <th>مباع</th>
+          <th>مشتراة</th>
+          <th>الانتهاء</th>
+          <th>التكلفة</th>
+          <th>البيع</th>
+          <th>التشخيص</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml || `<tr><td colspan="10">لا توجد بيانات</td></tr>`}</tbody>
+    </table>
+    <div class="p-insights">${rep.insightsText}</div>
+  `;
+}
+
+function printOrSavePdf() {
+  if (!lastAuditReport) runInventoryAudit();
+  document.getElementById("printAuditSheet").innerHTML = buildPrintableAuditHtml(lastAuditReport);
+  showToast("افتح خيار (حفظ بتنسيق PDF / Save as PDF) من نافذة الطباعة");
+  window.print();
+}
+
+function buildAuditTextSummary(rep) {
+  const itemLines = (rep.rows || []).slice(0, 25).map((r, i) =>
+    `${i + 1}.${r.name} | رصيد: ${r.stock} \vert{} مباع: ${r.soldQty} | ${r.diag}` ).join("\n");  return ( `*كشف الجرد والتحليل الذكي — ${rep.storeName}*\n` +
+    `الفترة (${rep.periodType}):${rep.startDate} إلى ${rep.endDate}\n` + `الأصناف: ${rep.totalSkuCount} | إجمالي الوحدات: ${rep.totalUnits}\n` + `قيمة التكلفة: ${format
