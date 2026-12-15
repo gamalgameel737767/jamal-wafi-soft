@@ -233,7 +233,7 @@
     display: block;
   }
 
-  /* لوحة التحكم الرئيسية المستوحاة من الصورة */
+  /* لوحة التحكم الرئيسية */
   .launcher-board {
     background: #eef4f6;
     border: 1px solid var(--border);
@@ -668,7 +668,7 @@
     <span class="sales-strip-label">وصول سريع للمبيعات والعملاء:</span>
     <button type="button" class="top-quick-btn c-sales" data-iface="sales" onclick="openInterface('sales')">فواتير المبيعات</button>
     <button type="button" class="top-quick-btn c-saleret" data-iface="sales-returns" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
-    <button type="button" class="top-quick-btn c-receipt" data-iface="vouchers" onclick="openInterface('vouchers')">سندات قبض</button>
+    <button type="button" class="top-quick-btn c-receipt" data-iface="receipt-vouchers" onclick="openInterface('receipt-vouchers')">سندات قبض</button>
     <button type="button" class="top-quick-btn c-custdebt" data-iface="debts" onclick="openInterface('debts')">بحث ديون العملاء</button>
     <button type="button" class="top-quick-btn c-addcust" data-iface="add-customer" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
     <button type="button" class="top-quick-btn c-redeem" data-iface="giftcards" onclick="openInterface('giftcards')">استبدال الكروت</button>
@@ -682,7 +682,7 @@
   </div>
 
   <main class="container">
-    <!-- لوحة أزرار الواجهات المنفصلة حسب الصورة -->
+    <!-- لوحة أزرار الواجهات المنفصلة -->
     <section id="panel-launcher" class="section-panel active">
       <div class="launcher-board">
         <div class="launcher-banner">
@@ -691,10 +691,10 @@
         </div>
 
         <div class="launcher-grid">
-          <!-- العمود الأيسر (حسب الصورة) -->
+          <!-- العمود الأيسر -->
           <div class="launcher-col">
             <button type="button" class="iface-btn c-purch" data-iface="purchases" data-url="./purchases.html" onclick="openInterface('purchases')">فواتير مشتريات</button>
-            <button type="button" class="iface-btn c-payment" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">سندات صرف</button>
+            <button type="button" class="iface-btn c-payment" data-iface="payment-vouchers" data-url="./vouchers.html" onclick="openInterface('payment-vouchers')">سندات صرف</button>
             <button type="button" class="iface-btn c-suppliers" data-iface="suppliers" data-url="./suppliers.html" onclick="openInterface('suppliers')">تسجيل الموردين</button>
             <button type="button" class="iface-btn c-regitems" data-iface="inventory" data-url="./inventory.html" onclick="openInterface('inventory')">تسجيل الأصناف</button>
             <button type="button" class="iface-btn c-supdebt" data-iface="supplier-debts" data-url="./supplier-debts.html" onclick="openInterface('supplier-debts')">بحث ديون الموردين</button>
@@ -714,10 +714,10 @@
             </button>
           </div>
 
-          <!-- العمود الأيمن (حسب الصورة) -->
+          <!-- العمود الأيمن -->
           <div class="launcher-col">
             <button type="button" class="iface-btn c-sales" data-iface="sales" data-url="./sales.html" onclick="openInterface('sales')">فواتير المبيعات</button>
-            <button type="button" class="iface-btn c-receipt" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">سندات قبض</button>
+            <button type="button" class="iface-btn c-receipt" data-iface="receipt-vouchers" data-url="./receipt-vouchers.html" onclick="openInterface('receipt-vouchers')">سندات قبض</button>
             <button type="button" class="iface-btn c-redeem" data-iface="giftcards" data-url="./giftcards.html" onclick="openInterface('giftcards')">استبدال الكروت</button>
             <button type="button" class="iface-btn c-custdebt" data-iface="debts" data-url="./debts.html" onclick="openInterface('debts')">بحث ديون العملاء</button>
             <button type="button" class="iface-btn c-addcust" data-iface="add-customer" data-url="./add-customer.html" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
@@ -886,7 +886,8 @@ const MODEL_COUNT = 20;
 const INTERFACE_CATALOG = [
   { key: "sales",              label: "فواتير المبيعات",          url: "./sales.html" },
   { key: "sales-returns",      label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
-  { key: "vouchers",           label: "السندات والمصروفات",      url: "./vouchers.html" },
+  { key: "receipt-vouchers",   label: "سندات قبض",               url: "./receipt-vouchers.html" },
+  { key: "payment-vouchers",   label: "سندات صرف",               url: "./vouchers.html" },
   { key: "expenses-salaries",  label: "المصروفات والرواتب",      url: "./expenses-salaries.html" },
   { key: "debts",              label: "بحث ديون العملاء",        url: "./debts.html" },
   { key: "add-customer",       label: "تسجيل عميل جديد",         url: "./add-customer.html" },
@@ -908,8 +909,8 @@ const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.
 const ROLE_PRESETS = {
   admin: INTERFACE_CATALOG.map(i => i.key),
   gm: INTERFACE_CATALOG.map(i => i.key),
-  cashier: ["sales", "sales-returns", "vouchers", "expenses-salaries", "debts", "add-customer", "giftcards", "giftcards-db", "item-movements", "item-categories"],
-  purchaser: ["purchases", "purchase-returns", "suppliers", "supplier-debts", "inventory", "stock-analysis", "item-movements", "item-categories"],
+  cashier: ["sales", "sales-returns", "receipt-vouchers", "expenses-salaries", "debts", "add-customer", "giftcards", "giftcards-db", "item-movements", "item-categories"],
+  purchaser: ["purchases", "purchase-returns", "payment-vouchers", "suppliers", "supplier-debts", "inventory", "stock-analysis", "item-movements", "item-categories"],
   custom: []
 };
 
@@ -949,6 +950,10 @@ function createEmptyState() {
     sales: [],
     purchases: [],
     vouchers: [],
+    receiptVouchers: [],
+    paymentVouchers: [],
+    operatingExpenses: [],
+    salaryVouchers: [],
     debts: [],
     giftCards: [],
     giftRedemptions: [],
@@ -988,6 +993,10 @@ function normalizeState(rawObj) {
     sales: Array.isArray(rawObj.sales) ? rawObj.sales : [],
     purchases: Array.isArray(rawObj.purchases) ? rawObj.purchases : [],
     vouchers: Array.isArray(rawObj.vouchers) ? rawObj.vouchers : [],
+    receiptVouchers: Array.isArray(rawObj.receiptVouchers) ? rawObj.receiptVouchers : [],
+    paymentVouchers: Array.isArray(rawObj.paymentVouchers) ? rawObj.paymentVouchers : [],
+    operatingExpenses: Array.isArray(rawObj.operatingExpenses) ? rawObj.operatingExpenses : [],
+    salaryVouchers: Array.isArray(rawObj.salaryVouchers) ? rawObj.salaryVouchers : [],
     debts: Array.isArray(rawObj.debts) ? rawObj.debts : [],
     giftCards: Array.isArray(rawObj.giftCards) ? rawObj.giftCards : [],
     giftRedemptions: Array.isArray(rawObj.giftRedemptions) ? rawObj.giftRedemptions : [],
@@ -1528,6 +1537,10 @@ function saveGeneralManager() {
     db.sales = [];
     db.purchases = [];
     db.vouchers = [];
+    db.receiptVouchers = [];
+    db.paymentVouchers = [];
+    db.operatingExpenses = [];
+    db.salaryVouchers = [];
     db.debts = [];
     db.giftCards = [];
     db.giftRedemptions = [];
@@ -1551,4 +1564,113 @@ function saveStoreSettings() {
 }
 
 function changeAdminPassword() {
-  if
+  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
+  const nextPass = document.getElementById("newAdminPassInput").value;
+  if (!nextPass || nextPass.length < 4) return showToast("أدخل كلمة مرور من 4 أحرف على الأقل");
+  db.admin.passHash = hashPass(nextPass);
+  document.getElementById("newAdminPassInput").value = "";
+  saveState();
+  showToast("تم تحديث كلمة مرور الأدمن");
+}
+
+async function factoryResetLock() {
+  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
+  if (!confirm("سيتم تفريغ جميع البيانات محلياً وسحابياً وإعادة النظام لوضع تسجيل أدمن جديد. هل أنت متأكد؟")) return;
+  db = createEmptyState();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  await pushToCloud(false);
+  logout();
+  showToast("تم تفريغ النظام وفتح تسجيل الأدمن الأول");
+}
+
+/* ================= النسخ الاحتياطي JSON ================= */
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `jamal_wafi_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير النسخة الاحتياطية JSON");
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      db = normalizeState(imported);
+      saveState();
+      showToast("تم استيراد النسخة الاحتياطية بنجاح");
+    } catch (err) {
+      showToast("ملف JSON غير صالح");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= العرض الشامل ================= */
+function renderAll() {
+  const storeName = db.store.name || "جمال الوافي سوفت";
+  document.getElementById("topStoreTitle").textContent = storeName;
+  document.getElementById("boardWelcomeTitle").textContent = `مرحباً بك في نظام ${storeName}`;
+  document.getElementById("cfgStoreName").value = db.store.name || "";
+  document.getElementById("cfgCurrency").value = db.store.currency || "";
+  document.getElementById("cfgRoundStep").value = db.store.roundStep || 0;
+  if (db.generalManager && !document.getElementById("gmNameInput").value) {
+    document.getElementById("gmNameInput").value = db.generalManager.name || "";
+  }
+
+  document.getElementById("staffBody").innerHTML = db.staff.map((emp, i) => {
+    const allowedCount = Array.isArray(emp.allowedInterfaces)
+      ? emp.allowedInterfaces.length
+      : (ROLE_PRESETS[emp.accessRole] || ROLE_PRESETS.cashier).length;
+    return `
+      <tr>
+        <td><strong>${emp.name}</strong></td>
+        <td>${emp.phone || "-"}</td>
+        <td>${emp.role || "موظف"}</td>
+        <td><code>${emp.username}</code></td>
+        <td>${allowedCount} من ${INTERFACE_CATALOG.length}</td>
+        <td>${fmt(emp.salary)}</td>
+        <td>
+          <button class="btn btn-sm btn-accent" onclick="startEditStaff(${i})">تعديل والصلاحيات</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteStaff(${i})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    db = loadState();
+    syncAuthScreen();
+    if (currentSession) renderAll();
+  }
+});
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(async function initApp() {
+  renderStaffButtonsChecklist(ROLE_PRESETS.cashier);
+  syncAuthScreen();
+  await pullFromCloud(false);
+  syncAuthScreen();
+  if (currentSession && db.initialized) {
+    openAppShell();
+  }
+})();
+</script>
+</body>
+</html>
