@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -365,6 +365,7 @@
   .c-expenses  { background: #d96b1c; }
   .c-itemmove  { background: #1c589c; }
   .c-itemcats  { background: #8da9c4; color: #172033; }
+  .c-addcust   { background: #0d9488; }
 
   /* ألوان أزرار العمود الأيسر */
   .c-purch     { background: #4a3b2c; }
@@ -669,6 +670,7 @@
     <button type="button" class="top-quick-btn c-saleret" data-iface="sales-returns" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
     <button type="button" class="top-quick-btn c-receipt" data-iface="vouchers" onclick="openInterface('vouchers')">سندات قبض</button>
     <button type="button" class="top-quick-btn c-custdebt" data-iface="debts" onclick="openInterface('debts')">بحث ديون العملاء</button>
+    <button type="button" class="top-quick-btn c-addcust" data-iface="add-customer" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
     <button type="button" class="top-quick-btn c-redeem" data-iface="giftcards" onclick="openInterface('giftcards')">استبدال الكروت</button>
     <button type="button" class="top-quick-btn c-cardsdb" style="max-width:none; padding:6px 12px; font-size:12px;" data-iface="giftcards-db" onclick="openInterface('giftcards-db')">قاعدة البيانات (الكروت والهدايا)</button>
   </div>
@@ -718,8 +720,9 @@
             <button type="button" class="iface-btn c-receipt" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">سندات قبض</button>
             <button type="button" class="iface-btn c-redeem" data-iface="giftcards" data-url="./giftcards.html" onclick="openInterface('giftcards')">استبدال الكروت</button>
             <button type="button" class="iface-btn c-custdebt" data-iface="debts" data-url="./debts.html" onclick="openInterface('debts')">بحث ديون العملاء</button>
+            <button type="button" class="iface-btn c-addcust" data-iface="add-customer" data-url="./add-customer.html" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
             <button type="button" class="iface-btn c-saleret" data-iface="sales-returns" data-url="./sales-returns.html" onclick="openInterface('sales-returns')">فواتير مرتجع مبيعات</button>
-            <button type="button" class="iface-btn c-expenses" data-iface="vouchers" data-url="./vouchers.html" onclick="openInterface('vouchers')">المصروفات والرواتب</button>
+            <button type="button" class="iface-btn c-expenses" data-iface="expenses-salaries" data-url="./expenses-salaries.html" onclick="openInterface('expenses-salaries')">المصروفات والرواتب</button>
             <button type="button" class="iface-btn c-itemmove" data-iface="item-movements" data-url="./item-movements.html" onclick="openInterface('item-movements')">حركة الأصناف</button>
             <button type="button" class="iface-btn c-itemcats" data-iface="item-categories" data-url="./item-categories.html" onclick="openInterface('item-categories')">أكواد وفئات الأصناف</button>
             <button type="button" class="iface-btn c-exit" onclick="handleBoardExit()">إغلاق</button>
@@ -881,21 +884,23 @@ const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
 const MODEL_COUNT = 20;
 
 const INTERFACE_CATALOG = [
-  { key: "sales",            label: "فواتير المبيعات",          url: "./sales.html" },
-  { key: "sales-returns",    label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
-  { key: "vouchers",         label: "السندات والمصروفات",      url: "./vouchers.html" },
-  { key: "debts",            label: "بحث ديون العملاء",        url: "./debts.html" },
-  { key: "giftcards",        label: "استبدال الكروت",          url: "./giftcards.html" },
-  { key: "giftcards-db",     label: "قاعدة الكروت والهدايا",   url: "./giftcards-db.html" },
-  { key: "item-movements",   label: "حركة الأصناف",            url: "./item-movements.html" },
-  { key: "item-categories",  label: "أكواد وفئات الأصناف",     url: "./item-categories.html" },
-  { key: "purchases",        label: "فواتير مشتريات",          url: "./purchases.html" },
-  { key: "purchase-returns", label: "فواتير مرتجع مشتريات",    url: "./purchase-returns.html" },
-  { key: "suppliers",        label: "تسجيل الموردين",          url: "./suppliers.html" },
-  { key: "supplier-debts",   label: "بحث ديون الموردين",       url: "./supplier-debts.html" },
-  { key: "inventory",        label: "تسجيل الأصناف",           url: "./inventory.html" },
-  { key: "stock-analysis",   label: "الجرد والتحليل",           url: "./stock-analysis.html" },
-  { key: "profits",          label: "حساب الارباح",            url: "./profits.html" }
+  { key: "sales",              label: "فواتير المبيعات",          url: "./sales.html" },
+  { key: "sales-returns",      label: "فواتير مرتجع مبيعات",     url: "./sales-returns.html" },
+  { key: "vouchers",           label: "السندات والمصروفات",      url: "./vouchers.html" },
+  { key: "expenses-salaries",  label: "المصروفات والرواتب",      url: "./expenses-salaries.html" },
+  { key: "debts",              label: "بحث ديون العملاء",        url: "./debts.html" },
+  { key: "add-customer",       label: "تسجيل عميل جديد",         url: "./add-customer.html" },
+  { key: "giftcards",          label: "استبدال الكروت",          url: "./giftcards.html" },
+  { key: "giftcards-db",       label: "قاعدة الكروت والهدايا",   url: "./giftcards-db.html" },
+  { key: "item-movements",     label: "حركة الأصناف",            url: "./item-movements.html" },
+  { key: "item-categories",    label: "أكواد وفئات الأصناف",     url: "./item-categories.html" },
+  { key: "purchases",          label: "فواتير مشتريات",          url: "./purchases.html" },
+  { key: "purchase-returns",   label: "فواتير مرتجع مشتريات",    url: "./purchase-returns.html" },
+  { key: "suppliers",          label: "تسجيل الموردين",          url: "./suppliers.html" },
+  { key: "supplier-debts",     label: "بحث ديون الموردين",       url: "./supplier-debts.html" },
+  { key: "inventory",          label: "تسجيل الأصناف",           url: "./inventory.html" },
+  { key: "stock-analysis",     label: "الجرد والتحليل",           url: "./stock-analysis.html" },
+  { key: "profits",            label: "حساب الارباح",            url: "./profits.html" }
 ];
 
 const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.key, item.url]));
@@ -903,7 +908,7 @@ const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.
 const ROLE_PRESETS = {
   admin: INTERFACE_CATALOG.map(i => i.key),
   gm: INTERFACE_CATALOG.map(i => i.key),
-  cashier: ["sales", "sales-returns", "vouchers", "debts", "giftcards", "giftcards-db", "item-movements", "item-categories"],
+  cashier: ["sales", "sales-returns", "vouchers", "expenses-salaries", "debts", "add-customer", "giftcards", "giftcards-db", "item-movements", "item-categories"],
   purchaser: ["purchases", "purchase-returns", "suppliers", "supplier-debts", "inventory", "stock-analysis", "item-movements", "item-categories"],
   custom: []
 };
@@ -1546,113 +1551,4 @@ function saveStoreSettings() {
 }
 
 function changeAdminPassword() {
-  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
-  const nextPass = document.getElementById("newAdminPassInput").value;
-  if (!nextPass || nextPass.length < 4) return showToast("أدخل كلمة مرور من 4 أحرف على الأقل");
-  db.admin.passHash = hashPass(nextPass);
-  document.getElementById("newAdminPassInput").value = "";
-  saveState();
-  showToast("تم تحديث كلمة مرور الأدمن");
-}
-
-async function factoryResetLock() {
-  if (currentSession?.role !== "admin") return showToast("متاح للأدمن فقط");
-  if (!confirm("سيتم تفريغ جميع البيانات محلياً وسحابياً وإعادة النظام لوضع تسجيل أدمن جديد. هل أنت متأكد؟")) return;
-  db = createEmptyState();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  await pushToCloud(false);
-  logout();
-  showToast("تم تفريغ النظام وفتح تسجيل الأدمن الأول");
-}
-
-/* ================= النسخ الاحتياطي JSON ================= */
-function exportBackupJSON() {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `jamal_wafi_backup_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("تم تصدير النسخة الاحتياطية JSON");
-}
-
-function importBackupJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const imported = JSON.parse(e.target.result);
-      db = normalizeState(imported);
-      saveState();
-      showToast("تم استيراد النسخة الاحتياطية بنجاح");
-    } catch (err) {
-      showToast("ملف JSON غير صالح");
-    }
-  };
-  reader.readAsText(file);
-}
-
-/* ================= العرض الشامل ================= */
-function renderAll() {
-  const storeName = db.store.name || "جمال الوافي سوفت";
-  document.getElementById("topStoreTitle").textContent = storeName;
-  document.getElementById("boardWelcomeTitle").textContent = `مرحباً بك في نظام ${storeName}`;
-  document.getElementById("cfgStoreName").value = db.store.name || "";
-  document.getElementById("cfgCurrency").value = db.store.currency || "";
-  document.getElementById("cfgRoundStep").value = db.store.roundStep || 0;
-  if (db.generalManager && !document.getElementById("gmNameInput").value) {
-    document.getElementById("gmNameInput").value = db.generalManager.name || "";
-  }
-
-  document.getElementById("staffBody").innerHTML = db.staff.map((emp, i) => {
-    const allowedCount = Array.isArray(emp.allowedInterfaces)
-      ? emp.allowedInterfaces.length
-      : (ROLE_PRESETS[emp.accessRole] || ROLE_PRESETS.cashier).length;
-    return `
-      <tr>
-        <td><strong>${emp.name}</strong></td>
-        <td>${emp.phone || "-"}</td>
-        <td>${emp.role || "موظف"}</td>
-        <td><code>${emp.username}</code></td>
-        <td>${allowedCount} من ${INTERFACE_CATALOG.length}</td>
-        <td>${fmt(emp.salary)}</td>
-        <td>
-          <button class="btn btn-sm btn-accent" onclick="startEditStaff(${i})">تعديل والصلاحيات</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteStaff(${i})">حذف</button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-window.addEventListener("storage", (e) => {
-  if (e.key === STORAGE_KEY) {
-    db = loadState();
-    syncAuthScreen();
-    if (currentSession) renderAll();
-  }
-});
-
-window.addEventListener("online", () => {
-  setCloudStatus("عاد الاتصال، جاري المزامنة...");
-  pullFromCloud(false);
-});
-
-window.addEventListener("offline", () => {
-  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
-});
-
-(async function initApp() {
-  renderStaffButtonsChecklist(ROLE_PRESETS.cashier);
-  syncAuthScreen();
-  await pullFromCloud(false);
-  syncAuthScreen();
-  if (currentSession && db.initialized) {
-    openAppShell();
-  }
-})();
-</script>
-</body>
-</html>
+  if
