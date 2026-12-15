@@ -1,0 +1,916 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حساب الأرباح — جمال الوافي سوفت</title>
+<style>
+  :root {
+    --header-teal: #196f78;
+    --primary-dark: #093256;
+    --accent-blue: #006699;
+    --teal-light: #e6f4f4;
+    --bg-soft: #e9f2f3;
+    --card-bg: #ffffff;
+    --ink: #172033;
+    --muted: #52606d;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --warning: #b45309;
+    --purple: #6f46a8;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .top-header {
+    background: var(--header-teal);
+    color: #ffffff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+
+  .top-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
+
+  .btn-home {
+    background: var(--primary-dark);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .btn-sync { background: #0ea5a4; color: #ffffff; }
+  .btn-print { background: var(--accent-blue); color: #ffffff; }
+  .btn-filter { background: var(--header-teal); color: #ffffff; }
+  .btn-light { background: #e2e8f0; color: var(--ink); }
+
+  .page-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 14px 40px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid #cfe0e0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0, 60, 80, 0.07);
+  }
+
+  .panel-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--header-teal);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    height: 39px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 10px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--header-teal);
+    box-shadow: 0 0 0 2px rgba(25, 111, 120, 0.16);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    border-radius: 11px;
+    padding: 13px 12px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .kpi-lbl { font-size: 12px; font-weight: 700; opacity: 0.95; }
+  .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: 11px; opacity: 0.9; margin-top: 3px; }
+
+  .c-sales   { background: #0284c7; }
+  .c-cogs    { background: #475569; }
+  .c-gross   { background: #0f766e; }
+  .c-deduct  { background: #d97706; }
+  .c-net-pos { background: #15803d; }
+  .c-net-neg { background: #b91c1c; }
+
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid #dbe5ec;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+
+  .stat-box-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .stat-box-val {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-top: 3px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--teal-light);
+    color: var(--primary-dark);
+    font-weight: 800;
+    z-index: 3;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .b-sale    { background: #dcfce7; color: #166534; }
+  .b-sret    { background: #fee2e2; color: #991b1b; }
+  .b-exp     { background: #ffedd5; color: #9a3412; }
+  .b-sal     { background: #e0f2fe; color: #075985; }
+  .b-gift    { background: #f3e8ff; color: #6b21a8; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 250;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: none;
+  }
+
+  @media print {
+    .top-header, .no-print { display: none !important; }
+    body { background: #ffffff; }
+    .panel-card { box-shadow: none; border-color: #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <h1>حساب الأرباح وتحليل الصافي</h1>
+  <div class="header-meta">
+    <span class="sync-badge" id="cloudSyncStatus">متصل بالتخزين المحلي والسحابي</span>
+    <button type="button" class="btn btn-sync" onclick="syncNow()">مزامنة سحابية</button>
+    <button type="button" class="btn btn-print" onclick="window.print()">طباعة / حفظ PDF</button>
+    <button type="button" class="btn btn-home" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</header>
+
+<main class="page-container">
+  <!-- فلاتر الفترة الزمنية -->
+  <section class="panel-card no-print">
+    <div class="panel-title">
+      <span>تصفية حسب الفترة الزمنية</span>
+      <span style="font-size:12px; color:var(--muted);" id="activePeriodLabel">الفترة: جميع السجلات</span>
+    </div>
+    <div class="filter-grid">
+      <div class="field-group">
+        <label for="cmbPeriodPreset">نطاق سريع</label>
+        <select id="cmbPeriodPreset" onchange="onPeriodPresetChange()">
+          <option value="all">جميع السجلات</option>
+          <option value="today">اليوم</option>
+          <option value="month">الشهر الحالي</option>
+          <option value="custom">فترة مخصصة</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="txtDateFrom">من تاريخ</label>
+        <input type="date" id="txtDateFrom" onchange="onCustomDateChange()" />
+      </div>
+      <div class="field-group">
+        <label for="txtDateTo">إلى تاريخ</label>
+        <input type="date" id="txtDateTo" onchange="onCustomDateChange()" />
+      </div>
+      <div class="field-group">
+        <label for="cmbEntryFilter">نوع القيود في الجدول</label>
+        <select id="cmbEntryFilter" onchange="renderLedgerTable()">
+          <option value="all">جميع القيود</option>
+          <option value="sale">فواتير المبيعات</option>
+          <option value="sret">مرتجع المبيعات</option>
+          <option value="exp">المصروفات والسحبيات</option>
+          <option value="sal">الرواتب المنصرفة</option>
+          <option value="gift">صرف الهدايا النقدية</option>
+        </select>
+      </div>
+      <div class="field-group" style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-filter" style="flex:1; height:39px;" onclick="recalculateAndRender(true)">تحديث الحساب</button>
+        <button type="button" class="btn btn-light" style="height:39px;" onclick="resetFilters()">الكل</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- المؤشرات الرئيسية للأرباح -->
+  <section class="kpi-grid">
+    <div class="kpi-card c-sales">
+      <div class="kpi-lbl">إجمالي المبيعات (الصافي بعد المرتجع)</div>
+      <div class="kpi-val" id="kpiNetSales">0 ريال</div>
+      <div class="kpi-sub" id="kpiGrossSalesSub">إجمالي الفواتير: 0 ريال</div>
+    </div>
+
+    <div class="kpi-card c-cogs">
+      <div class="kpi-lbl">تكلفة البضاعة المباعة (COGS)</div>
+      <div class="kpi-val" id="kpiCogs">0 ريال</div>
+      <div class="kpi-sub">مخصوماً منها مرتجع المبيعات</div>
+    </div>
+
+    <div class="kpi-card c-gross">
+      <div class="kpi-lbl">مجمل الربح التشغيلي</div>
+      <div class="kpi-val" id="kpiGrossProfit">0 ريال</div>
+      <div class="kpi-sub" id="kpiMarginPctSub">هامش الربح: 0%</div>
+    </div>
+
+    <div class="kpi-card c-deduct">
+      <div class="kpi-lbl">المصروفات والرواتب والهدايا</div>
+      <div class="kpi-val" id="kpiTotalDeductions">0 ريال</div>
+      <div class="kpi-sub">خصومات مباشرة من الربح</div>
+    </div>
+
+    <div class="kpi-card c-net-pos" id="kpiNetProfitCard">
+      <div class="kpi-lbl">صافي الربح النهائي</div>
+      <div class="kpi-val" id="kpiNetProfit">0 ريال</div>
+      <div class="kpi-sub" id="kpiNetStatusSub">ربح إيجابي</div>
+    </div>
+  </section>
+
+  <!-- تفاصيل البنود المؤثرة -->
+  <section class="panel-card">
+    <h2 class="panel-title">تفصيل مكونات الأرباح والخصومات</h2>
+    <div class="breakdown-grid">
+      <div class="stat-box">
+        <div class="stat-box-title">إجمالي فواتير المبيعات</div>
+        <div class="stat-box-val" id="bdSalesTotal">0 ريال</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">إجمالي مرتجع المبيعات</div>
+        <div class="stat-box-val" style="color:var(--danger);" id="bdSalesReturnsTotal">0 ريال</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">المصروفات والسحبيات (غير الديون)</div>
+        <div class="stat-box-val" style="color:var(--warning);" id="bdExpensesTotal">0 ريال</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">إجمالي الرواتب المنصرفة</div>
+        <div class="stat-box-val" style="color:var(--accent-blue);" id="bdSalariesTotal">0 ريال</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">صرف الهدايا نقداً للعملاء</div>
+        <div class="stat-box-val" style="color:var(--purple);" id="bdGiftPayoutsTotal">0 ريال</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">سحبيات / ديون نقدية للعملاء (أصول مدينة)</div>
+        <div class="stat-box-val" id="bdCustomerLoansTotal">0 ريال</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- سجل تفصيلي للقيود -->
+  <section class="panel-card">
+    <h2 class="panel-title">
+      <span>سجل حركة الأرباح والخصومات (<span id="ledgerCount">0</span>)</span>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>النوع</th>
+            <th>المرجع / البيان</th>
+            <th>المبلغ</th>
+            <th>التكلفة / الأثر على الربح</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "JAMAL_WAFI_SOFT_V3_DATA";
+const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
+const SESSION_KEY = "JAMAL_WAFI_ACTIVE_SESSION_V1";
+
+function createDefaultState() {
+  return {
+    updatedAt: 0,
+    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    products: [],
+    sales: [],
+    salesReturns: [],
+    operatingExpenses: [],
+    salaryVouchers: [],
+    giftRedemptions: [],
+    vouchers: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+      store: { ...def.store, ...(parsed?.store || {}) },
+      products: Array.isArray(parsed?.products) ? parsed.products : [],
+      sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
+      salesReturns: Array.isArray(parsed?.salesReturns) ? parsed.salesReturns : [],
+      operatingExpenses: Array.isArray(parsed?.operatingExpenses) ? parsed.operatingExpenses : [],
+      salaryVouchers: Array.isArray(parsed?.salaryVouchers) ? parsed.salaryVouchers : [],
+      giftRedemptions: Array.isArray(parsed?.giftRedemptions) ? parsed.giftRedemptions : [],
+      vouchers: Array.isArray(parsed?.vouchers) ? parsed.vouchers : []
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+let db = loadState();
+let isSyncing = false;
+let currentLedgerRows = [];
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim()
+    .toLowerCase();
+}
+
+function getCurrency() {
+  return (db.store?.currency || "ريال").trim() || "ريال";
+}
+
+function fmt(val) {
+  const n = Math.round(Number(val || 0));
+  return `${n.toLocaleString("ar-EG")} ${getCurrency()}`;
+}
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getCurrentMonthPrefix() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function setCloudStatus(text) {
+  const el = document.getElementById("cloudSyncStatus");
+  if (el) el.textContent = text;
+}
+
+async function pushToCloud(notify = false) {
+  if (!navigator.onLine) {
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    if (notify) showToast("أنت في وضع أوفلاين، البيانات محفوظة محلياً");
+    return false;
+  }
+  try {
+    setCloudStatus("جاري الرفع للسحابة...");
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatus("متزامن مع السحابة ✓");
+    if (notify) showToast("تمت المزامنة مع السحابة بنجاح");
+    return true;
+  } catch (e) {
+    setCloudStatus("محفوظ محلياً (تعذر السحابة)");
+    return false;
+  }
+}
+
+async function pullFromCloud(notify = false) {
+  if (isSyncing || !navigator.onLine) return false;
+  isSyncing = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(FIREBASE_DB_URL, { cache: "no-store", signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return false;
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      const def = createDefaultState();
+      const merged = {
+        ...def,
+        ...remote,
+        store: { ...def.store, ...(remote.store || {}) },
+        products: Array.isArray(remote.products) ? remote.products : [],
+        sales: Array.isArray(remote.sales) ? remote.sales : [],
+        salesReturns: Array.isArray(remote.salesReturns) ? remote.salesReturns : [],
+        operatingExpenses: Array.isArray(remote.operatingExpenses) ? remote.operatingExpenses : [],
+        salaryVouchers: Array.isArray(remote.salaryVouchers) ? remote.salaryVouchers : [],
+        giftRedemptions: Array.isArray(remote.giftRedemptions) ? remote.giftRedemptions : [],
+        vouchers: Array.isArray(remote.vouchers) ? remote.vouchers : []
+      };
+
+      const localTime = Number(db.updatedAt || 0);
+      const remoteTime = Number(merged.updatedAt || 0);
+
+      if (remoteTime > localTime) {
+        db = merged;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        recalculateAndRender(false);
+        setCloudStatus("محدث من السحابة ✓");
+        if (notify) showToast("تم جلب أحدث البيانات من السحابة");
+        return true;
+      } else if (localTime > remoteTime) {
+        await pushToCloud(false);
+      } else {
+        setCloudStatus("متزامن مع السحابة ✓");
+      }
+    }
+    return true;
+  } catch (e) {
+    clearTimeout(timer);
+    setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function syncNow() {
+  await pullFromCloud(false);
+  await pushToCloud(true);
+}
+
+/* ================= تصفية التاريخ وحساب الأرباح ================= */
+function inSelectedDateRange(dateStr) {
+  const d = String(dateStr || "").slice(0, 10);
+  const preset = document.getElementById("cmbPeriodPreset").value;
+
+  if (preset === "today") {
+    return d === getTodayISO();
+  }
+  if (preset === "month") {
+    return d.startsWith(getCurrentMonthPrefix());
+  }
+
+  const fromVal = (document.getElementById("txtDateFrom").value || "").trim();
+  const toVal = (document.getElementById("txtDateTo").value || "").trim();
+
+  if (fromVal && d && d < fromVal) return false;
+  if (toVal && d && d > toVal) return false;
+  if ((fromVal || toVal) && !d) return false;
+  return true;
+}
+
+function onPeriodPresetChange() {
+  const preset = document.getElementById("cmbPeriodPreset").value;
+  const fromEl = document.getElementById("txtDateFrom");
+  const toEl = document.getElementById("txtDateTo");
+  const labelEl = document.getElementById("activePeriodLabel");
+
+  if (preset === "today") {
+    const t = getTodayISO();
+    fromEl.value = t;
+    toEl.value = t;
+    labelEl.textContent = `الفترة: اليوم (${t})`;
+  } else if (preset === "month") {
+    const mp = getCurrentMonthPrefix();
+    fromEl.value = `${mp}-01`;
+    toEl.value = getTodayISO();
+    labelEl.textContent = `الفترة: الشهر الحالي (${mp})`;
+  } else if (preset === "all") {
+    fromEl.value = "";
+    toEl.value = "";
+    labelEl.textContent = "الفترة: جميع السجلات";
+  } else {
+    labelEl.textContent = "الفترة: مخصصة";
+  }
+  recalculateAndRender(false);
+}
+
+function onCustomDateChange() {
+  document.getElementById("cmbPeriodPreset").value = "custom";
+  const f = document.getElementById("txtDateFrom").value || "البداية";
+  const t = document.getElementById("txtDateTo").value || "النهاية";
+  document.getElementById("activePeriodLabel").textContent = `الفترة: من ${f} إلى ${t}`;
+  recalculateAndRender(false);
+}
+
+function resetFilters() {
+  document.getElementById("cmbPeriodPreset").value = "all";
+  document.getElementById("txtDateFrom").value = "";
+  document.getElementById("txtDateTo").value = "";
+  document.getElementById("cmbEntryFilter").value = "all";
+  document.getElementById("activePeriodLabel").textContent = "الفترة: جميع السجلات";
+  recalculateAndRender(true);
+}
+
+function findProductCost(item) {
+  const prod = (db.products || []).find(p => Number(p.id) === Number(item?.productId ?? item?.product_id))
+    || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item?.productName ?? item?.product_name));
+  const rawCost = Number(item?.unitCost ?? item?.unit_cost ?? prod?.cost_price ?? prod?.costPrice ?? 0);
+  return Math.max(0, rawCost);
+}
+
+function recalculateAndRender(notify = false) {
+  let salesTotal = 0;
+  let salesCogs = 0;
+  let salesReturnsTotal = 0;
+  let salesReturnsCogs = 0;
+  let expensesTotal = 0;
+  let customerLoansTotal = 0;
+  let salariesTotal = 0;
+  let giftPayoutsTotal = 0;
+
+  const ledger = [];
+
+  // 1. فواتير المبيعات
+  (db.sales || []).forEach(inv => {
+    const dt = String(inv?.date || inv?.invoice_date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    let invSaleVal = Number(inv.total ?? inv.total_amount ?? 0);
+    let invCogsVal = 0;
+
+    if (items.length > 0) {
+      let sumItems = 0;
+      items.forEach(it => {
+        const qty = Number(it.qty ?? it.quantity ?? 0);
+        const unitSell = Number(it.actualUnitPrice ?? it.officialUnitPrice ?? it.officialUnit ?? it.unitPrice ?? 0);
+        sumItems += unitSell * qty;
+        invCogsVal += findProductCost(it) * qty;
+      });
+      if (invSaleVal <= 0 && sumItems > 0) invSaleVal = sumItems;
+    }
+
+    salesTotal += invSaleVal;
+    salesCogs += invCogsVal;
+
+    const invNo = inv.invoiceNo ?? inv.invoice_no ?? inv.id ?? "-";
+    const cust = inv.customer ?? inv.customer_name ?? "عميل";
+    ledger.push({
+      typeKey: "sale",
+      typeLabel: "فاتورة مبيعات",
+      badgeCls: "b-sale",
+      date: dt || "-",
+      desc: `فاتورة #${invNo} — ${cust}`,
+      amount: invSaleVal,
+      profitImpact: invSaleVal - invCogsVal
+    });
+  });
+
+  // 2. مرتجع المبيعات
+  (db.salesReturns || []).forEach(ret => {
+    const dt = String(ret?.date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+
+    const retVal = Number(ret.total ?? ret.total_amount ?? 0);
+    let retCogsVal = 0;
+    const items = Array.isArray(ret.items) ? ret.items : [];
+    items.forEach(it => {
+      const qty = Number(it.qty ?? it.quantity ?? 0);
+      retCogsVal += findProductCost(it) * qty;
+    });
+
+    salesReturnsTotal += retVal;
+    salesReturnsCogs += retCogsVal;
+
+    const retNo = ret.returnNo ?? ret.return_no ?? ret.id ?? "-";
+    const cust = ret.customer ?? ret.customer_name ?? "عميل";
+    ledger.push({
+      typeKey: "sret",
+      typeLabel: "مرتجع مبيعات",
+      badgeCls: "b-sret",
+      date: dt || "-",
+      desc: `مرتجع #${retNo} — ${cust}`,
+      amount: retVal,
+      profitImpact: -(retVal - retCogsVal)
+    });
+  });
+
+  // 3. المصروفات والسحبيات وديون العملاء النقدية
+  (db.operatingExpenses || []).forEach(exp => {
+    const dt = String(exp?.date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+
+    const amt = Number(exp.amount || 0);
+    const cat = String(exp.category || "مصروف");
+    const vNo = exp.voucher_no ?? exp.id ?? "-";
+    const note = exp.notes || cat;
+
+    if (cat === "سحبية / دين نقدي لعميل") {
+      customerLoansTotal += amt;
+      return;
+    }
+
+    expensesTotal += amt;
+    ledger.push({
+      typeKey: "exp",
+      typeLabel: cat,
+      badgeCls: "b-exp",
+      date: dt || "-",
+      desc: `سند ${vNo} — ${note}`,
+      amount: amt,
+      profitImpact: -amt
+    });
+  });
+
+  // 4. الرواتب المنصرفة
+  (db.salaryVouchers || []).forEach(sal => {
+    const dt = String(sal?.date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+
+    const net = Number(sal.net_paid ?? sal.amount ?? 0);
+    salariesTotal += net;
+    const vNo = sal.voucher_no ?? sal.id ?? "-";
+    const emp = sal.employee_name || "موظف";
+    ledger.push({
+      typeKey: "sal",
+      typeLabel: "سند راتب",
+      badgeCls: "b-sal",
+      date: dt || "-",
+      desc: `سند ${vNo} — ${emp} (${sal.notes || "راتب"})`,
+      amount: net,
+      profitImpact: -net
+    });
+  });
+
+  // 5. صرف الهدايا نقداً للعملاء
+  const recordedGiftIds = new Set();
+  (db.giftRedemptions || []).forEach(r => {
+    const dt = String(r?.date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+    if (r?.redeem_type === "صرف نقدي") {
+      const amt = Number(r.amount_redeemed || 0);
+      giftPayoutsTotal += amt;
+      const rNo = r.redemption_no ?? r.id ?? "-";
+      recordedGiftIds.add(`GIFT-${rNo}`);
+      ledger.push({
+        typeKey: "gift",
+        typeLabel: "صرف هدايا نقدي",
+        badgeCls: "b-gift",
+        date: dt || "-",
+        desc: `عملية #${rNo} — ${r.customer_name || r.customer || "عميل"}`,
+        amount: amt,
+        profitImpact: -amt
+      });
+    }
+  });
+
+  (db.vouchers || []).forEach(v => {
+    const dt = String(v?.date || "").trim();
+    if (!inSelectedDateRange(dt)) return;
+    if (v?.type === "gift-payout" && !recordedGiftIds.has(String(v.id || ""))) {
+      const amt = Number(v.amount || 0);
+      giftPayoutsTotal += amt;
+      ledger.push({
+        typeKey: "gift",
+        typeLabel: "صرف هدايا نقدي",
+        badgeCls: "b-gift",
+        date: dt || "-",
+        desc: v.notes || `صرف هدايا للعميل ${v.party || ""}`,
+        amount: amt,
+        profitImpact: -amt
+      });
+    }
+  });
+
+  const netSales = salesTotal - salesReturnsTotal;
+  const netCogs = Math.max(0, salesCogs - salesReturnsCogs);
+  const grossProfit = netSales - netCogs;
+  const totalDeductions = expensesTotal + salariesTotal + giftPayoutsTotal;
+  const netProfit = grossProfit - totalDeductions;
+  const marginPct = netSales > 0 ? ((grossProfit / netSales) * 100) : 0;
+
+  document.getElementById("kpiNetSales").textContent = fmt(netSales);
+  document.getElementById("kpiGrossSalesSub").textContent = `إجمالي الفواتير: ${fmt(salesTotal)}`;
+  document.getElementById("kpiCogs").textContent = fmt(netCogs);
+  document.getElementById("kpiGrossProfit").textContent = fmt(grossProfit);
+  document.getElementById("kpiMarginPctSub").textContent = `هامش الربح: ${marginPct.toFixed(1)}%`;
+  document.getElementById("kpiTotalDeductions").textContent = fmt(totalDeductions);
+  document.getElementById("kpiNetProfit").textContent = fmt(netProfit);
+
+  const netCard = document.getElementById("kpiNetProfitCard");
+  const netSub = document.getElementById("kpiNetStatusSub");
+  if (netProfit >= 0) {
+    netCard.className = "kpi-card c-net-pos";
+    netSub.textContent = "صافي ربح إيجابي";
+  } else {
+    netCard.className = "kpi-card c-net-neg";
+    netSub.textContent = "صافي خسارة للفترة المحددة";
+  }
+
+  document.getElementById("bdSalesTotal").textContent = fmt(salesTotal);
+  document.getElementById("bdSalesReturnsTotal").textContent = fmt(salesReturnsTotal);
+  document.getElementById("bdExpensesTotal").textContent = fmt(expensesTotal);
+  document.getElementById("bdSalariesTotal").textContent = fmt(salariesTotal);
+  document.getElementById("bdGiftPayoutsTotal").textContent = fmt(giftPayoutsTotal);
+  document.getElementById("bdCustomerLoansTotal").textContent = fmt(customerLoansTotal);
+
+  currentLedgerRows = ledger.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  renderLedgerTable();
+
+  if (notify) showToast("تم تحديث حساب الأرباح بنجاح");
+}
+
+function renderLedgerTable() {
+  const filterKey = document.getElementById("cmbEntryFilter").value;
+  const rows = currentLedgerRows.filter(r => filterKey === "all" || r.typeKey === filterKey);
+  document.getElementById("ledgerCount").textContent = rows.length;
+
+  const tbody = document.getElementById("ledgerTableBody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:16px; color:#64748b;">لا توجد قيود مطابقة للفترة أو الفلتر المحدد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const impact = Math.round(Number(r.profitImpact || 0));
+    const impactColor = impact >= 0 ? "var(--success)" : "var(--danger)";
+    const sign = impact > 0 ? "+" : "";
+    return `
+      <tr>
+        <td>${r.date}</td>
+        <td><span class="badge ${r.badgeCls}">${r.typeLabel}</span></td>
+        <td>${r.desc}</td>
+        <td>${fmt(r.amount)}</td>
+        <td style="color:${impactColor}; font-weight:800;">${sign}${fmt(impact)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function goHome() {
+  db.updatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.location.href = "./index.html";
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY || e.key === SESSION_KEY) {
+    db = loadState();
+    recalculateAndRender(false);
+  }
+});
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+(async function initProfitsPage() {
+  recalculateAndRender(false);
+  await pullFromCloud(false);
+})();
+</script>
+</body>
+</html>
