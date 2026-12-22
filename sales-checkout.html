@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -652,11 +652,30 @@ function createDefaultState() {
   };
 }
 
+function normalizeDigits(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
+    .replace(/[٫،,]/g, ".")
+    .trim();
+}
+
+function parseNumericValue(val) {
+  const cleaned = normalizeDigits(val).replace(/[^0-9.\-]/g, "");
+  const n = parseFloat(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     const def = createDefaultState();
+    const mergedSettings = {
+      ...def.storeGiftSettings,
+      ...(parsed?.storeGiftSettings || {}),
+      ...(parsed?.giftSettings || {})
+    };
     return {
       ...def,
       ...(parsed && typeof parsed === "object" ? parsed : {}),
@@ -666,7 +685,7 @@ function loadState() {
       sales: Array.isArray(parsed?.sales) ? parsed.sales : [],
       customerAccounts: Array.isArray(parsed?.customerAccounts) ? parsed.customerAccounts : [],
       giftCardModels: Array.isArray(parsed?.giftCardModels) ? parsed.giftCardModels : [],
-      storeGiftSettings: { ...def.storeGiftSettings, ...(parsed?.storeGiftSettings || {}) }
+      storeGiftSettings: mergedSettings
     };
   } catch (e) {
     return createDefaultState();
@@ -675,7 +694,7 @@ function loadState() {
 
 let db = loadState();
 let parsedItems = [];
-let configuredCardModels = []; // [{ cardCategory, giftValue }, ...] مرتبة تنازلياً حسب ضبط المدير العام
+let configuredCardModels = [];
 let cardCounts = [];
 let giftBreakdownByCard = new Map();
 let invoiceTotal = 0;
@@ -684,14 +703,6 @@ let cardsGiftAmount = 0;
 let calculatedTotalGifts = 0;
 let lastSavedInvoiceSnapshot = null;
 let isSyncing = false;
-
-function normalizeDigits(str) {
-  if (str === null || str === undefined) return "";
-  return String(str)
-    .replace(/[٠-٩]/g, d => "0123456789"["٠-٩".indexOf(d)])
-    .replace(/[٫،,]/g, ".")
-    .trim();
-}
 
 function normalizeArabic(str) {
   return String(str || "")
@@ -774,23 +785,35 @@ async function pullFromCloud() {
       const remoteTime = Number(remote.updatedAt || 0);
       if (remoteTime > localTime) {
         const def = createDefaultState();
+        const remoteModels = Array.isArray(remote.giftCardModels) && remote.giftCardModels.length > 0
+          ? remote.giftCardModels
+          : db.giftCardModels;
+        const remoteSettings = {
+          ...def.storeGiftSettings,
+          ...(db.storeGiftSettings || {}),
+          ...(remote.storeGiftSettings || {}),
+          ...(remote.giftSettings || {})
+        };
         db = {
           ...def,
           ...remote,
           store: { ...def.store, ...(remote.store || {}) },
-          products: Array.isArray(remote.products) ? remote.products : [],
-          customers: Array.isArray(remote.customers) ? remote.customers : [],
-          sales: Array.isArray(remote.sales) ? remote.sales : [],
-          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : [],
-          giftCardModels: Array.isArray(remote.giftCardModels) ? remote.giftCardModels : [],
-          storeGiftSettings: { ...def.storeGiftSettings, ...(remote.storeGiftSettings || {}) }
+          products: Array.isArray(remote.products) ? remote.products : db.products,
+          customers: Array.isArray(remote.customers) ? remote.customers : db.customers,
+          sales: Array.isArray(remote.sales) ? remote.sales : db.sales,
+          customerAccounts: Array.isArray(remote.customerAccounts) ? remote.customerAccounts : db.customerAccounts,
+          giftCardModels: remoteModels,
+          storeGiftSettings: remoteSettings
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         if (Array.isArray(db.giftCardModels) && db.giftCardModels.length > 0) {
           const mapObj = {};
-          db.giftCardModels.forEach(m => {
-            const idx = Number(m.modelIndex ?? 0);
-            mapObj[idx] = [Number(m.cardAmount || 0), Number(m.giftAmount || 0)];
+          db.giftCardModels.forEach((m, idx) => {
+            const mIdx = Number(m?.modelIndex ?? idx);
+            mapObj[mIdx] = [
+              parseNumericValue(m?.cardAmount ?? m?.category ?? m?.card_amount ?? m?.[0] ?? 0),
+              parseNumericValue(m?.giftAmount ?? m?.giftValue ?? m?.gift_amount ?? m?.[1] ?? 0)
+            ];
           });
           localStorage.setItem(GIFT_CONFIG_KEY, JSON.stringify(mapObj));
         }
@@ -815,34 +838,48 @@ async function pullFromCloud() {
 }
 
 /* ================= تحميل نماذج كروت الهدايا كما ضبطها المدير العام ================= */
+function extractPairFromModel(m) {
+  if (!m) return [0, 0];
+  if (Array.isArray(m)) {
+    return [parseNumericValue(m[0]), parseNumericValue(m[1])];
+  }
+  if (typeof m === "object") {
+    const cat = parseNumericValue(
+      m.cardAmount ?? m.category ?? m.card_amount ?? m.cardValue ?? m.amount ?? m.minAmount ?? 0
+    );
+    const gift = parseNumericValue(
+      m.giftAmount ?? m.giftValue ?? m.gift_amount ?? m.gift ?? m.bonus ?? m.reward ?? 0
+    );
+    return [cat, gift];
+  }
+  return [0, 0];
+}
+
 function loadGiftCardConfig() {
   const modelsList = [];
   const seenCategories = new Set();
 
   let rawModels = [];
   if (Array.isArray(db.giftCardModels) && db.giftCardModels.length > 0) {
-    rawModels = db.giftCardModels.map(m => [
-      Number(m?.cardAmount ?? m?.[0] ?? 0),
-      Number(m?.giftAmount ?? m?.[1] ?? 0)
-    ]);
+    rawModels = db.giftCardModels.map(extractPairFromModel);
+  } else if (db.giftCardsConfig && typeof db.giftCardsConfig === "object") {
+    rawModels = Object.values(db.giftCardsConfig).map(extractPairFromModel);
   } else {
     try {
       const savedMap = JSON.parse(localStorage.getItem(GIFT_CONFIG_KEY) || "{}");
-      if (savedMap && typeof savedMap === "object") {
+      if (Array.isArray(savedMap)) {
+        rawModels = savedMap.map(extractPairFromModel);
+      } else if (savedMap && typeof savedMap === "object") {
         rawModels = Object.keys(savedMap)
-          .map(k => Number(k))
-          .sort((a, b) => a - b)
-          .map(k => [
-            Number(savedMap[k]?.[0] ?? 0),
-            Number(savedMap[k]?.[1] ?? 0)
-          ]);
+          .sort((a, b) => Number(a) - Number(b))
+          .map(k => extractPairFromModel(savedMap[k]));
       }
     } catch (e) {}
   }
 
   rawModels.forEach(pair => {
-    const catVal = Math.max(0, Number(pair?.[0] || 0));
-    const giftVal = Math.max(0, Number(pair?.[1] || 0));
+    const catVal = Math.max(0, parseNumericValue(pair?.[0]));
+    const giftVal = Math.max(0, parseNumericValue(pair?.[1]));
     if (catVal > 0 && !seenCategories.has(catVal)) {
       seenCategories.add(catVal);
       modelsList.push({
@@ -852,7 +889,6 @@ function loadGiftCardConfig() {
     }
   });
 
-  // ترتيب الفئات المضبوطة من الأكبر إلى الأصغر لتوزيع المبلغ المدفوع بدقة
   modelsList.sort((a, b) => b.cardCategory - a.cardCategory);
   configuredCardModels = modelsList;
   cardCounts = new Array(configuredCardModels.length).fill(0);
@@ -894,12 +930,17 @@ function loadPendingDraft() {
     productName: String(it.productName ?? it.product_name ?? "").trim(),
     qty: Math.max(1, parseInt(normalizeDigits(it.quantity ?? it.qty ?? 1), 10) || 1),
     category: String(it.category || "عام").trim() || "عام",
-    fallbackOfficialPrice: Math.max(0, Math.round(Number(it.unitPrice ?? it.officialPrice ?? 0)))
+    fallbackOfficialPrice: Math.max(0, Math.round(parseNumericValue(it.unitPrice ?? it.officialPrice ?? 0)))
   }));
 
   invoiceTotal = parsedItems.reduce((sum, it) => sum + (it.fallbackOfficialPrice * it.qty), 0);
-  if (invoiceTotal <= 0 && draft?.total_amount) {
-    invoiceTotal = Math.max(0, Number(draft.total_amount));
+  const draftTotal = parseNumericValue(draft?.total_amount ?? draft?.total ?? 0);
+  if (invoiceTotal <= 0 && draftTotal > 0) {
+    invoiceTotal = draftTotal;
+  }
+  if (invoiceTotal <= 0) {
+    const domTotal = parseNumericValue(document.getElementById("etTotalAmount").value);
+    if (domTotal > 0) invoiceTotal = domTotal;
   }
 
   document.getElementById("etInvoiceNo").value = invNo;
@@ -995,11 +1036,11 @@ function refreshCustomerBalanceSummary(customerName) {
 
 /* ================= حساب فرق السعر والكروت والهدايا ================= */
 function isStoreGiftEnabled() {
-  return Boolean(db.storeGiftSettings?.enabled);
+  return Boolean(db.storeGiftSettings?.enabled ?? db.storeGiftSettings?.active);
 }
 
 function getStoreGiftPercent() {
-  const pct = Number(db.storeGiftSettings?.percent ?? 0);
+  const pct = parseNumericValue(db.storeGiftSettings?.percent ?? db.storeGiftSettings?.ratio ?? 0);
   return Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
 }
 
@@ -1021,15 +1062,15 @@ function resolveProductPricingFromDb(item) {
     || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.productName));
 
   if (prod) {
-    const dbActual = Math.round(Number(prod.actual_retail_price ?? prod.actualRetailPrice ?? 0));
-    const dbOfficial = Math.round(Number(prod.official_retail_price ?? prod.retail_price ?? prod.selling_price ?? 0));
+    const dbActual = Math.round(parseNumericValue(prod.actual_retail_price ?? prod.actualRetailPrice ?? 0));
+    const dbOfficial = Math.round(parseNumericValue(prod.official_retail_price ?? prod.retail_price ?? prod.selling_price ?? 0));
     if (dbOfficial > 0) officialPrice = dbOfficial;
     if (dbActual > 0) {
       actualPrice = dbActual;
     } else if (officialPrice > 0) {
       actualPrice = officialPrice;
     }
-    hiddenUnitCost = Math.max(0, Math.round(Number(prod.cost_price ?? prod.costPrice ?? 0)));
+    hiddenUnitCost = Math.max(0, Math.round(parseNumericValue(prod.cost_price ?? prod.costPrice ?? 0)));
     expDate = String(prod.expiry_date || "").trim();
   }
 
@@ -1066,10 +1107,12 @@ function updateDiffGiftHintText() {
 }
 
 function calculatePaymentAndCards() {
-  const rawPaid = normalizeDigits(document.getElementById("etPaidAmount").value || "0");
-  let paid = parseFloat(rawPaid);
-  if (!Number.isFinite(paid) || paid < 0) paid = 0;
+  if (invoiceTotal <= 0) {
+    const domTotal = parseNumericValue(document.getElementById("etTotalAmount").value);
+    if (domTotal > 0) invoiceTotal = domTotal;
+  }
 
+  const paid = Math.max(0, parseNumericValue(document.getElementById("etPaidAmount").value || "0"));
   const remaining = Math.max(0, invoiceTotal - paid);
   document.getElementById("etRemainingAmount").value = String(toWholeAmount(remaining));
 
@@ -1138,10 +1181,7 @@ async function confirmAndSaveInvoice() {
   recomputeOfficialTotalAndPriceDifferenceGifts();
   calculatePaymentAndCards();
 
-  const rawPaid = normalizeDigits(document.getElementById("etPaidAmount").value || "0");
-  let paid = parseFloat(rawPaid);
-  if (!Number.isFinite(paid) || paid < 0) paid = 0;
-
+  const paid = Math.max(0, parseNumericValue(document.getElementById("etPaidAmount").value || "0"));
   const invNo = (document.getElementById("etInvoiceNo").value || "1").trim();
   const invDate = (document.getElementById("etDate").value || getTodayISO()).trim();
 
@@ -1154,7 +1194,6 @@ async function confirmAndSaveInvoice() {
     const subTotalOfficial = officialUnit * item.qty;
     totalOfficialCalc += subTotalOfficial;
 
-    // خصم الكمية من المخزون
     const prod = (db.products || []).find(p => Number(p.id) === Number(item.productId))
       || (db.products || []).find(p => normalizeArabic(p.name) === normalizeArabic(item.productName));
     if (prod) {
@@ -1176,7 +1215,6 @@ async function confirmAndSaveInvoice() {
   const paymentType = determinePaymentType(paid, finalRemaining);
   const cardsSummary = buildCardsAndGiftsSummary();
 
-  // تحديث سجل العميل وأرصدته
   let custObj = (db.customers || []).find(c => normalizeArabic(c.name) === normalizeArabic(customerName));
   if (!custObj) {
     const nextId = (db.customers || []).reduce((m, c) => Math.max(m, Number(c.id || 0)), 0) + 1;
@@ -1228,7 +1266,6 @@ async function confirmAndSaveInvoice() {
     date: invDate
   });
 
-  // مسح المسودة المؤقتة بعد تأكيد الحفظ
   localStorage.removeItem(DRAFT_SALES_KEY);
   delete db.pendingSalesDraft;
   db.updatedAt = Date.now();
@@ -1363,11 +1400,8 @@ function closeAddCustomerModal() {
 async function saveNewCustomer() {
   const name = (document.getElementById("newCustName").value || "").trim();
   const phone = (document.getElementById("newCustPhone").value || "").trim();
-  const rawPrevDebt = parseFloat(normalizeDigits(document.getElementById("newCustPrevDebt").value || "0"));
-  const rawPrevGifts = parseFloat(normalizeDigits(document.getElementById("newCustPrevGifts").value || "0"));
-
-  const prevDebt = Number.isFinite(rawPrevDebt) && rawPrevDebt > 0 ? rawPrevDebt : 0;
-  const prevGifts = Number.isFinite(rawPrevGifts) && rawPrevGifts > 0 ? rawPrevGifts : 0;
+  const prevDebt = Math.max(0, parseNumericValue(document.getElementById("newCustPrevDebt").value || "0"));
+  const prevGifts = Math.max(0, parseNumericValue(document.getElementById("newCustPrevGifts").value || "0"));
 
   if (!name) {
     showToast("أدخل اسم العميل أولاً");
@@ -1440,8 +1474,7 @@ function closePriceDiffGiftModal() {
 
 async function savePriceDiffGiftConfig() {
   const enabled = document.getElementById("cbDiffGiftEnabled").checked;
-  const rawPct = parseFloat(normalizeDigits(document.getElementById("etDiffGiftPercent").value || "0"));
-  const pct = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, rawPct)) : 0;
+  const pct = Math.max(0, Math.min(100, parseNumericValue(document.getElementById("etDiffGiftPercent").value || "0")));
 
   db.storeGiftSettings = { enabled, percent: pct };
   db.updatedAt = Date.now();
@@ -1478,7 +1511,12 @@ function bindEvents() {
     }
   });
 
-  paidInput.addEventListener("input", calculatePaymentAndCards);
+  ["input", "change", "keyup", "paste"].forEach(evtName => {
+    paidInput.addEventListener(evtName, () => {
+      requestAnimationFrame(calculatePaymentAndCards);
+    });
+  });
+
   paidInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
