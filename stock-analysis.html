@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -103,7 +103,7 @@
   .btn-sync { background: var(--teal); color: #fff; }
 
   .page-container {
-    max-width: 1320px;
+    max-width: 1360px;
     margin: 0 auto;
     padding: 14px 14px 40px;
   }
@@ -119,7 +119,7 @@
 
   .filter-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
     gap: 10px;
     align-items: end;
   }
@@ -149,6 +149,64 @@
   input:focus, select:focus {
     border-color: var(--header-blue);
     box-shadow: 0 0 0 2px rgba(0, 102, 153, 0.15);
+  }
+
+  .quick-lookup-bar {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: #ffffff;
+    border: 1px solid #b8d8d8;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .lookup-chip {
+    background: #eef6fa;
+    color: var(--primary-dark);
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+
+  .status-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .status-card-btn {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .status-card-btn.active {
+    border-color: var(--header-blue);
+    background: #e6f3fa;
+    box-shadow: 0 0 0 2px rgba(0, 102, 153, 0.14);
+  }
+
+  .status-card-btn .st-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .status-card-btn .st-count {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--teal);
+    margin-top: 2px;
   }
 
   .toolbar-actions {
@@ -206,7 +264,7 @@
 
   .content-split {
     display: grid;
-    grid-template-columns: 1.65fr 1fr;
+    grid-template-columns: 1.7fr 1fr;
     gap: 12px;
     align-items: start;
   }
@@ -236,7 +294,7 @@
 
   .table-wrap {
     overflow-x: auto;
-    max-height: 500px;
+    max-height: 520px;
     overflow-y: auto;
   }
 
@@ -274,6 +332,7 @@
   .st-warn { background: #fef3c7; color: #92400e; }
   .st-danger { background: #fee2e2; color: #991b1b; }
   .st-idle { background: #e2e8f0; color: #334155; }
+  .st-damaged { background: #fae8ff; color: #701a75; }
 
   .insights-box {
     background: #fcfbee;
@@ -372,6 +431,24 @@
   <div class="filter-card">
     <div class="filter-grid">
       <div class="field-group">
+        <label for="cmbStatusFilter">جرد كلي حسب الحالة</label>
+        <select id="cmbStatusFilter" onchange="onStatusFilterChange()">
+          <option value="الكل" selected>جرد عام (كل الحالات)</option>
+          <option value="تالف">الأصناف التالفة</option>
+          <option value="منتهي الصلاحية">الأصناف المنتهية الصلاحية</option>
+          <option value="قريب الانتهاء">قريبة الانتهاء</option>
+          <option value="راكد / بلا حركة">راكد / بلا حركة (مع مدة الركود)</option>
+          <option value="منخفض أو نافد">منخفض أو نافد</option>
+          <option value="سليم ونشط">سليم ونشط</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="txtStagnantDays">حد الركود (بالأيام)</label>
+        <input type="number" id="txtStagnantDays" min="1" value="30" oninput="runInventoryAudit()" />
+      </div>
+
+      <div class="field-group">
         <label for="cmbPeriodType">الفترة</label>
         <select id="cmbPeriodType" onchange="runInventoryAudit()">
           <option value="يومي">يومي</option>
@@ -387,35 +464,57 @@
       </div>
 
       <div class="field-group">
-        <label for="cmbCategoryFilter">الفئة</label>
+        <label for="cmbCategoryFilter">الفئة (اختياري)</label>
         <select id="cmbCategoryFilter" onchange="runInventoryAudit()">
           <option value="الكل">الكل</option>
         </select>
       </div>
 
       <div class="field-group">
-        <label for="cmbStatusFilter">حالة الصنف</label>
-        <select id="cmbStatusFilter" onchange="runInventoryAudit()">
-          <option value="الكل">الكل</option>
-          <option value="منخفض أو نافد">منخفض أو نافد</option>
-          <option value="قريب الانتهاء أو منتهي">قريب الانتهاء أو منتهي</option>
-          <option value="راكد / بلا حركة">راكد / بلا حركة</option>
-          <option value="سليم ونشط">سليم ونشط</option>
-        </select>
-      </div>
-
-      <div class="field-group">
-        <label for="txtSearchItem">بحث بالاسم أو الكود</label>
-        <input type="text" id="txtSearchItem" placeholder="اكتب اسم أو كود الصنف..." oninput="runInventoryAudit()" />
+        <label for="txtSearchItem">بحث سريع بالكود أو الاسم</label>
+        <input type="text" id="txtSearchItem" placeholder="اكتب كود أو اسم الصنف..." oninput="handleItemLookupAndAudit()" />
       </div>
     </div>
 
+    <div class="quick-lookup-bar" id="quickLookupBar">
+      <span>معاينة الكود التلقائية: اكتب رقم الكود أو اسم الصنف لعرض بياناته فوراً</span>
+      <span class="lookup-chip" id="lookupResultChip">لا يوجد بحث نشط</span>
+    </div>
+
     <div class="toolbar-actions">
-      <button type="button" class="btn btn-run" onclick="runInventoryAudit()">تنفيذ الجرد والتحليل</button>
+      <button type="button" class="btn btn-run" onclick="runInventoryAudit()">تنفيذ الجرد الكلي</button>
       <button type="button" class="btn btn-print" onclick="printOrSavePdf()">طباعة / حفظ كشف الجرد PDF</button>
       <button type="button" class="btn btn-save-path" onclick="saveAuditToChosenPath()">حفظ الكشف في مسار محدد</button>
       <button type="button" class="btn btn-whatsapp" onclick="sendAuditViaWhatsApp()">إرسال الكشف عبر واتساب</button>
     </div>
+  </div>
+
+  <!-- ملخص كلي تفاعلي حسب الحالة -->
+  <div class="status-summary-strip" id="statusSummaryStrip">
+    <button type="button" class="status-card-btn active" data-status="الكل" onclick="selectStatusCard('الكل')">
+      <div class="st-name">جرد عام</div>
+      <div class="st-count" id="cntAll">0</div>
+    </button>
+    <button type="button" class="status-card-btn" data-status="تالف" onclick="selectStatusCard('تالف')">
+      <div class="st-name">تالف</div>
+      <div class="st-count" id="cntDamaged">0</div>
+    </button>
+    <button type="button" class="status-card-btn" data-status="منتهي الصلاحية" onclick="selectStatusCard('منتهي الصلاحية')">
+      <div class="st-name">منتهي الصلاحية</div>
+      <div class="st-count" id="cntExpired">0</div>
+    </button>
+    <button type="button" class="status-card-btn" data-status="قريب الانتهاء" onclick="selectStatusCard('قريب الانتهاء')">
+      <div class="st-name">قريب الانتهاء</div>
+      <div class="st-count" id="cntNearExp">0</div>
+    </button>
+    <button type="button" class="status-card-btn" data-status="راكد / بلا حركة" onclick="selectStatusCard('راكد / بلا حركة')">
+      <div class="st-name">راكد / بلا حركة</div>
+      <div class="st-count" id="cntIdle">0</div>
+    </button>
+    <button type="button" class="status-card-btn" data-status="منخفض أو نافد" onclick="selectStatusCard('منخفض أو نافد')">
+      <div class="st-name">منخفض أو نافد</div>
+      <div class="st-count" id="cntLow">0</div>
+    </button>
   </div>
 
   <div class="kpi-grid">
@@ -424,22 +523,22 @@
       <div class="kpi-val">جرد المخزون</div>
     </div>
     <div class="kpi-box c-kpi-2" id="kpiStockCost">
-      <div class="kpi-sub">قيمة المخزون بالتكلفة</div>
+      <div class="kpi-sub">قيمة الحالة بالتكلفة</div>
       <div class="kpi-val">0 ريال</div>
     </div>
     <div class="kpi-box c-kpi-3" id="kpiStockRetail">
-      <div class="kpi-sub">قيمة المخزون بسعر البيع</div>
+      <div class="kpi-sub">قيمة الحالة بسعر البيع</div>
       <div class="kpi-val">0 ريال</div>
     </div>
     <div class="kpi-box c-kpi-4" id="kpiAlerts">
-      <div class="kpi-sub">نواقص: 0 | انتهاء: 0</div>
+      <div class="kpi-sub">تالف: 0 | انتهاء: 0</div>
       <div class="kpi-val">راكد: 0</div>
     </div>
   </div>
 
   <div class="content-split">
     <div class="panel-card">
-      <h2 class="panel-title">جدول الجرد والتشخيص الذكي (<span id="auditRowsCount">0</span>)</h2>
+      <h2 class="panel-title">جدول الجرد الكلي حسب الحالة (<span id="auditRowsCount">0</span>)</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -448,12 +547,12 @@
               <th>اسم الصنف</th>
               <th>الفئة</th>
               <th>الرصيد</th>
-              <th>مباع</th>
-              <th>مشتراة</th>
+              <th>تالف</th>
+              <th>مدة الركود</th>
               <th>الانتهاء</th>
               <th>إجمالي التكلفة</th>
               <th>إجمالي البيع</th>
-              <th>التشخيص</th>
+              <th>الحالة / التشخيص</th>
             </tr>
           </thead>
           <tbody id="auditTableBody"></tbody>
@@ -462,7 +561,7 @@
     </div>
 
     <div class="panel-card">
-      <h2 class="panel-title">تحليل المخزون والقرارات المقترحة</h2>
+      <h2 class="panel-title">تحليل الحالة والقرارات المقترحة</h2>
       <div class="insights-box" id="txtInventoryInsights"></div>
     </div>
   </div>
@@ -548,6 +647,10 @@ function showToast(msg) {
 function setCloudStatus(text) {
   const el = document.getElementById("cloudSyncStatus");
   if (el) el.textContent = text;
+}
+
+function goHome() {
+  window.location.href = "./index.html";
 }
 
 async function pushToCloud(notify = false) {
@@ -652,151 +755,377 @@ function resolveRange(periodType, refStr) {
     : new Date();
 
   const fmtDate = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  if (periodType === "أسبوعي") { const start = new Date(base); start.setDate(base.getDate() - base.getDay()); const end = new Date(start); end.setDate(start.getDate() + 6); return [fmtDate(start), fmtDate(end)]; } if (periodType === "شهري") { const start = new Date(base.getFullYear(), base.getMonth(), 1); const end = new Date(base.getFullYear(), base.getMonth() + 1, 0); return [fmtDate(start), fmtDate(end)]; } if (periodType === "سنوي") { const y = base.getFullYear(); return [`${y}-01-01`, `${y}-12-31`]; } const dStr = fmtDate(base); return [dStr, dStr]; }  function getOfficialPrice(p) { const direct = Number(p.official_retail_price ?? p.retail_price ?? p.selling_price ?? 0); if (direct > 0) return Math.round(direct); const actual = Number(p.actual_retail_price ?? 0); if (actual > 0) return Math.ceil(actual / 100) * 100; const cost = Number(p.cost_price ?? 0); const margin = Number(p.markup_percent ?? 20); if (cost > 0) return Math.ceil(Math.round(cost * (1 + margin / 100)) / 100) * 100; return 0; }  function runInventoryAudit() { const periodType = document.getElementById("cmbPeriodType").value; const refDate = document.getElementById("txtReferenceDate").value \vert{}\vert{} getTodayISO(); const [startDate, endDate] = resolveRange(periodType, refDate); const selectedCat = document.getElementById("cmbCategoryFilter").value; const selectedStatus = document.getElementById("cmbStatusFilter").value; const query = normalizeArabic(document.getElementById("txtSearchItem").value \vert{}\vert{} "");  const soldInPeriod = new Map(); const boughtInPeriod = new Map();  (db.sales \vert{}\vert{} []).forEach(inv => { const dt = String(inv.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(inv.items)) { inv.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) soldInPeriod.set(pid, (soldInPeriod.get(pid) \vert{}\vert{} 0) + q); }); } });  (db.salesReturns \vert{}\vert{} []).forEach(ret => { const dt = String(ret.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(ret.items)) { ret.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) soldInPeriod.set(pid, Math.max(0, (soldInPeriod.get(pid) \vert{}\vert{} 0) - q)); }); } });  (db.purchases \vert{}\vert{} []).forEach(inv => { const dt = String(inv.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(inv.items)) { inv.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) boughtInPeriod.set(pid, (boughtInPeriod.get(pid) \vert{}\vert{} 0) + q); }); } });  (db.purchaseReturns \vert{}\vert{} []).forEach(ret => { const dt = String(ret.date \vert{}\vert{} "").slice(0, 10); if (dt >= startDate && dt <= endDate && Array.isArray(ret.items)) { ret.items.forEach(it => { const pid = Number(it.productId ?? it.product_id ?? 0); const q = Number(it.qty ?? it.quantity ?? 0); if (pid > 0 && q > 0) boughtInPeriod.set(pid, Math.max(0, (boughtInPeriod.get(pid) \vert{}\vert{} 0) - q)); }); } });  const todayStr = getTodayISO(); const nearExpDate = new Date(new Date(todayStr + "T00:00:00").getTime() + 30 * 86400000); const nearExpStr = `${nearExpDate.getFullYear()}-${String(nearExpDate.getMonth() + 1).padStart(2, "0")}-${String(nearExpDate.getDate()).padStart(2, "0")}`;
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-  let totalSkuCount = 0;
-  let totalUnits = 0;
-  let totalCostVal = 0;
-  let totalRetailVal = 0;
-  let lowOrOutCount = 0;
-  let expiryAlertCount = 0;
-  let stagnantCount = 0;
+  if (periodType === "أسبوعي") {
+    const start = new Date(base);
+    start.setDate(base.getDate() - base.getDay());
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    return [fmtDate(start), fmtDate(end)];
+  }
+  if (periodType === "شهري") {
+    const start = new Date(base.getFullYear(), base.getMonth(), 1);
+    const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+    return [fmtDate(start), fmtDate(end)];
+  }
+  if (periodType === "سنوي") {
+    const y = base.getFullYear();
+    return [`${y}-01-01`, `${y}-12-31`];
+  }
+  const dStr = fmtDate(base);
+  return [dStr, dStr];
+}
 
-  const urgentReorderNames = [];
-  const expiryNames = [];
-  const topSoldNames = [];
-  const filteredRows = [];
+function getOfficialPrice(p) {
+  const direct = Number(p.official_retail_price ?? p.retail_price ?? p.selling_price ?? 0);
+  if (direct > 0) return Math.round(direct);
+  const actual = Number(p.actual_retail_price ?? 0);
+  if (actual > 0) return Math.ceil(actual / 100) * 100;
+  const cost = Number(p.cost_price ?? p.cost ?? 0);
+  const margin = Number(p.markup_percent ?? 20);
+  if (cost > 0) return Math.ceil(Math.round(cost * (1 + margin / 100)) / 100) * 100;
+  return 0;
+}
 
-  (db.products || []).forEach(p => {
-    if (!p) return;
-    const id = Number(p.id || 0);
+function getProductCode(p) {
+  return String(p.code ?? p.barcode ?? p.sku ?? p.id ?? "").trim();
+}
+
+function getProductStock(p) {
+  return Math.max(0, Number(p.quantity ?? p.stock ?? p.qty ?? 0));
+}
+
+function getDamagedQty(p) {
+  const direct = Number(p.damaged_qty ?? p.damaged ?? p.damage_qty ?? 0);
+  if (direct > 0) return Math.max(0, direct);
+  const statusText = normalizeArabic(p.status || p.condition || p.state || "");
+  if (statusText.includes("تالف") || statusText.includes("damaged")) {
+    return getProductStock(p);
+  }
+  return 0;
+}
+
+function calcDaysBetween(dateStr, refDateStr) {
+  if (!dateStr) return null;
+  const clean = String(dateStr).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return null;
+  const a = new Date(clean + "T00:00:00").getTime();
+  const b = new Date(refDateStr + "T00:00:00").getTime();
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.max(0, Math.floor((b - a) / 86400000));
+}
+
+function selectStatusCard(statusValue) {
+  const sel = document.getElementById("cmbStatusFilter");
+  sel.value = statusValue;
+  syncStatusCards(statusValue);
+  runInventoryAudit();
+}
+
+function onStatusFilterChange() {
+  const val = document.getElementById("cmbStatusFilter").value;
+  syncStatusCards(val);
+  runInventoryAudit();
+}
+
+function syncStatusCards(activeVal) {
+  document.querySelectorAll(".status-card-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-status") === activeVal);
+  });
+}
+
+function updateQuickLookupPreview(queryRaw, allProducts) {
+  const bar = document.getElementById("quickLookupBar");
+  const chip = document.getElementById("lookupResultChip");
+  const q = normalizeArabic(queryRaw || "");
+  if (!q) {
+    chip.textContent = "لا يوجد بحث نشط";
+    bar.innerHTML = `<span>معاينة الكود التلقائية: اكتب رقم الكود أو اسم الصنف لعرض بياناته فوراً</span><span class="lookup-chip" id="lookupResultChip">لا يوجد بحث نشط</span>`;
+    return;
+  }
+
+  const exact = allProducts.find(p => {
+    const code = normalizeArabic(getProductCode(p));
+    const id = normalizeArabic(p.id);
+    return code === q || id === q;
+  });
+
+  const match = exact || allProducts.find(p => {
+    const code = normalizeArabic(getProductCode(p));
+    const name = normalizeArabic(p.name);
+    return code.includes(q) || name.includes(q);
+  });
+
+  if (!match) {
+    bar.innerHTML = `<span>لم يتم العثور على صنف مطابق للكود/الاسم: <strong>${queryRaw}</strong></span><span class="lookup-chip">غير موجود</span>`;
+    return;
+  }
+
+  const stock = getProductStock(match);
+  const damaged = getDamagedQty(match);
+  const retail = getOfficialPrice(match);
+  bar.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <span class="lookup-chip">الكود: ${getProductCode(match) || "-"}</span>
+      <span>الاسم: <strong>${match.name || "-"}</strong></span>
+      <span class="lookup-chip">الكمية/الرصيد: ${stock}</span>
+      ${damaged > 0 ? `<span class="lookup-chip" style="background:#fee2e2; color:#991b1b;">تالف: ${damaged}</span>` : ""}
+      <span class="lookup-chip">سعر البيع: ${formatMoney(retail)}</span>
+    </div>
+    <span class="lookup-chip">${exact ? "تطابق مباشر للكود" : "أقرب نتيجة"}</span>
+  `;
+}
+
+function handleItemLookupAndAudit() {
+  runInventoryAudit();
+}
+
+function runInventoryAudit() {
+  const periodType = document.getElementById("cmbPeriodType").value;
+  const refDate = document.getElementById("txtReferenceDate").value || getTodayISO();
+  const stagnantThreshold = Math.max(1, Number(document.getElementById("txtStagnantDays").value || 30));
+  const [startDate, endDate] = resolveRange(periodType, refDate);
+  const selectedCat = document.getElementById("cmbCategoryFilter").value;
+  const selectedStatus = document.getElementById("cmbStatusFilter").value;
+  const queryRaw = document.getElementById("txtSearchItem").value || "";
+  const query = normalizeArabic(queryRaw);
+
+  const soldInPeriod = new Map();
+  const boughtInPeriod = new Map();
+  const lastMoveDateByKey = new Map();
+
+  const recordMovement = (key, dt) => {
+    if (!key || !dt) return;
+    const prev = lastMoveDateByKey.get(key);
+    if (!prev || dt > prev) lastMoveDateByKey.set(key, dt);
+  };
+
+  (db.sales || []).forEach(inv => {
+    const dt = String(inv.date || "").slice(0, 10);
+    if (Array.isArray(inv.items)) {
+      inv.items.forEach(it => {
+        const key = String(it.productId ?? it.product_id ?? it.code ?? it.name ?? "").trim();
+        const q = Number(it.qty ?? it.quantity ?? 0);
+        if (key && q > 0) recordMovement(key, dt);
+        if (dt >= startDate && dt <= endDate && key && q > 0) {
+          soldInPeriod.set(key, (soldInPeriod.get(key) || 0) + q);
+        }
+      });
+    }
+  });
+
+  (db.salesReturns || []).forEach(ret => {
+    const dt = String(ret.date || "").slice(0, 10);
+    if (Array.isArray(ret.items)) {
+      ret.items.forEach(it => {
+        const key = String(it.productId ?? it.product_id ?? it.code ?? it.name ?? "").trim();
+        const q = Number(it.qty ?? it.quantity ?? 0);
+        if (key && q > 0) recordMovement(key, dt);
+        if (dt >= startDate && dt <= endDate && key && q > 0) {
+          soldInPeriod.set(key, Math.max(0, (soldInPeriod.get(key) || 0) - q));
+        }
+      });
+    }
+  });
+
+  (db.purchases || []).forEach(inv => {
+    const dt = String(inv.date || "").slice(0, 10);
+    if (Array.isArray(inv.items)) {
+      inv.items.forEach(it => {
+        const key = String(it.productId ?? it.product_id ?? it.code ?? it.name ?? "").trim();
+        const q = Number(it.qty ?? it.quantity ?? 0);
+        if (key && q > 0) recordMovement(key, dt);
+        if (dt >= startDate && dt <= endDate && key && q > 0) {
+          boughtInPeriod.set(key, (boughtInPeriod.get(key) || 0) + q);
+        }
+      });
+    }
+  });
+
+  const todayStr = getTodayISO();
+  const nearExpDate = new Date(new Date(refDate + "T00:00:00").getTime() + 30 * 86400000);
+  const nearExpStr = `${nearExpDate.getFullYear()}-${String(nearExpDate.getMonth() + 1).padStart(2, "0")}-${String(nearExpDate.getDate()).padStart(2, "0")}`;
+
+  const products = (db.products || []).filter(Boolean);
+  updateQuickLookupPreview(queryRaw, products);
+
+  const counts = {
+    all: 0,
+    damaged: 0,
+    expired: 0,
+    nearExp: 0,
+    idle: 0,
+    low: 0
+  };
+
+  const enriched = products.map(p => {
+    const id = String(p.id ?? "").trim();
+    const code = getProductCode(p);
     const name = String(p.name || "").trim();
     const cat = String(p.category || "عام").trim() || "عام";
-    const stock = Math.max(0, Number(p.quantity || 0));
-    const minLimit = Math.max(0, Number(p.min_limit || 3));
-    const unitCost = Math.max(0, Math.round(Number(p.cost_price || 0)));
+    const stock = getProductStock(p);
+    const damagedQty = getDamagedQty(p);
+    const minLimit = Math.max(0, Number(p.min_limit ?? p.minLimit ?? 3));
+    const unitCost = Math.max(0, Math.round(Number(p.cost_price ?? p.cost ?? 0)));
     const unitRetail = Math.max(0, getOfficialPrice(p));
-    const soldQty = soldInPeriod.get(id) || 0;
-    const boughtQty = boughtInPeriod.get(id) || 0;
-    const expDate = String(p.expiry_date || "").trim();
+    const expDate = String(p.expiry_date || p.expiryDate || "").trim();
 
+    const soldQty = (soldInPeriod.get(id) || 0) + (code && code !== id ? (soldInPeriod.get(code) || 0) : 0);
+    const boughtQty = (boughtInPeriod.get(id) || 0) + (code && code !== id ? (boughtInPeriod.get(code) || 0) : 0);
+
+    const lastMove =
+      lastMoveDateByKey.get(id) ||
+      lastMoveDateByKey.get(code) ||
+      String(p.last_movement_date || p.last_sale_date || p.updated_at || p.created_at || "").slice(0, 10);
+
+    const stagnationDays = lastMove ? calcDaysBetween(lastMove, refDate) : null;
+
+    const isDamaged = damagedQty > 0;
+    const isExpired = Boolean(expDate && expDate < refDate);
+    const isNearExp = Boolean(!isExpired && expDate && expDate <= nearExpStr);
     const isLowOrOut = stock <= minLimit;
-    const isNearOrExpired = Boolean(expDate && expDate <= nearExpStr);
-    const isStagnant = stock > 0 && soldQty === 0 && boughtQty === 0;
+    const isStagnant = stock > 0 && soldQty === 0 && (stagnationDays === null || stagnationDays >= stagnantThreshold);
 
     let diag = "سليم ونشط";
     let badgeClass = "st-ok";
-    if (stock === 0) {
-      diag = "نافد فوراً";
-      badgeClass = "st-danger";
-    } else if (expDate && expDate < todayStr) {
+    if (isDamaged) {
+      diag = "تالف";
+      badgeClass = "st-damaged";
+    } else if (isExpired) {
       diag = "منتهي الصلاحية";
       badgeClass = "st-danger";
-    } else if (isNearOrExpired) {
+    } else if (isNearExp) {
       diag = "قريب الانتهاء";
       badgeClass = "st-warn";
+    } else if (stock === 0) {
+      diag = "نافد فوراً";
+      badgeClass = "st-danger";
     } else if (isLowOrOut) {
       diag = "رصيد منخفض";
       badgeClass = "st-warn";
     } else if (isStagnant) {
-      diag = "راكد في الفترة";
+      diag = "راكد / بلا حركة";
       badgeClass = "st-idle";
     }
 
     const matchesCat = selectedCat === "الكل" || cat === selectedCat;
     if (matchesCat) {
-      totalSkuCount++;
-      totalUnits += stock;
-      totalCostVal += unitCost * stock;
-      totalRetailVal += unitRetail * stock;
-      if (isLowOrOut) {
-        lowOrOutCount++;
-        urgentReorderNames.push(`${name} (${stock})`);
-      }
-      if (isNearOrExpired) {
-        expiryAlertCount++;
-        expiryNames.push(`${name} [${expDate}]`);
-      }
-      if (isStagnant) stagnantCount++;
-      if (soldQty > 0) topSoldNames.push(`${name} (${soldQty})`);
+      counts.all++;
+      if (isDamaged) counts.damaged++;
+      if (isExpired) counts.expired++;
+      if (isNearExp) counts.nearExp++;
+      if (isStagnant) counts.idle++;
+      if (isLowOrOut) counts.low++;
     }
 
     const matchesQuery = !query ||
       normalizeArabic(name).includes(query) ||
-      String(id).includes(query);
+      normalizeArabic(code).includes(query) ||
+      normalizeArabic(id).includes(query);
 
-    const matchesStatus = selectedStatus === "الكل" ||
-      (selectedStatus === "منخفض أو نافد" && isLowOrOut) ||
-      (selectedStatus === "قريب الانتهاء أو منتهي" && isNearOrExpired) ||
+    const matchesStatus =
+      selectedStatus === "الكل" ||
+      (selectedStatus === "تالف" && isDamaged) ||
+      (selectedStatus === "منتهي الصلاحية" && isExpired) ||
+      (selectedStatus === "قريب الانتهاء" && isNearExp) ||
       (selectedStatus === "راكد / بلا حركة" && isStagnant) ||
-      (selectedStatus === "سليم ونشط" && !isLowOrOut && !isNearOrExpired && !isStagnant);
+      (selectedStatus === "منخفض أو نافد" && isLowOrOut) ||
+      (selectedStatus === "سليم ونشط" && !isDamaged && !isExpired && !isNearExp && !isLowOrOut && !isStagnant);
 
-    if (matchesCat && matchesQuery && matchesStatus) {
-      filteredRows.push({
-        id,
-        name,
-        cat,
-        stock,
-        soldQty,
-        boughtQty,
-        expDate: expDate || "-",
-        costTotal: unitCost * stock,
-        retailTotal: unitRetail * stock,
-        diag,
-        badgeClass
-      });
-    }
+    const effectiveQty = isDamaged && selectedStatus === "تالف" ? damagedQty : stock;
+
+    return {
+      id,
+      code: code || id || "-",
+      name,
+      cat,
+      stock,
+      damagedQty,
+      stagnationText: stagnationDays !== null ? `${stagnationDays} يوم` : `≥ ${stagnationDays ?? stagnantThreshold} يوم`,
+      stagnationDays,
+      expDate: expDate || "-",
+      costTotal: unitCost * effectiveQty,
+      retailTotal: unitRetail * effectiveQty,
+      diag,
+      badgeClass,
+      isDamaged,
+      isExpired,
+      isNearExp,
+      isStagnant,
+      isLowOrOut,
+      matchesCat,
+      matchesQuery,
+      matchesStatus
+    };
   });
 
+  document.getElementById("cntAll").textContent = counts.all;
+  document.getElementById("cntDamaged").textContent = counts.damaged;
+  document.getElementById("cntExpired").textContent = counts.expired;
+  document.getElementById("cntNearExp").textContent = counts.nearExp;
+  document.getElementById("cntIdle").textContent = counts.idle;
+  document.getElementById("cntLow").textContent = counts.low;
+
+  const filteredRows = enriched.filter(r => r.matchesCat && r.matchesQuery && r.matchesStatus);
+
+  const totalUnits = filteredRows.reduce((s, r) => s + (selectedStatus === "تالف" ? r.damagedQty : r.stock), 0);
+  const totalCostVal = filteredRows.reduce((s, r) => s + r.costTotal, 0);
+  const totalRetailVal = filteredRows.reduce((s, r) => s + r.retailTotal, 0);
+
   document.getElementById("kpiTotalItems").innerHTML =
-    `<div class="kpi-sub">الأصناف: ${totalSkuCount} \vert{} الوحدات: ${totalUnits}</div><div class="kpi-val">جرد المخزون</div>`;
+    `<div class="kpi-sub">الأصناف: ${filteredRows.length} | الوحدات: ${totalUnits}</div><div class="kpi-val">${selectedStatus}</div>`;
   document.getElementById("kpiStockCost").innerHTML =
-    `<div class="kpi-sub">قيمة المخزون بالتكلفة</div><div class="kpi-val">${formatMoney(totalCostVal)}</div>`;
+    `<div class="kpi-sub">قيمة الحالة بالتكلفة</div><div class="kpi-val">${formatMoney(totalCostVal)}</div>`;
   document.getElementById("kpiStockRetail").innerHTML =
-    `<div class="kpi-sub">قيمة المخزون بسعر البيع</div><div class="kpi-val">${formatMoney(totalRetailVal)}</div>`;
+    `<div class="kpi-sub">قيمة الحالة بسعر البيع</div><div class="kpi-val">${formatMoney(totalRetailVal)}</div>`;
   document.getElementById("kpiAlerts").innerHTML =
-    `<div class="kpi-sub">نواقص: ${lowOrOutCount} \vert{} انتهاء: ${expiryAlertCount}</div><div class="kpi-val">راكد: ${stagnantCount}</div>`;
+    `<div class="kpi-sub">تالف: ${counts.damaged} | انتهاء: ${counts.expired}</div><div class="kpi-val">راكد: ${counts.idle}</div>`;
 
   document.getElementById("auditRowsCount").textContent = filteredRows.length;
   const tbody = document.getElementById("auditTableBody");
   tbody.innerHTML = filteredRows.length
     ? filteredRows.map(r => `
         <tr>
-          <td>${r.id}</td>
+          <td>${r.code}</td>
           <td><strong>${r.name}</strong></td>
           <td>${r.cat}</td>
           <td>${r.stock}</td>
-          <td>${r.soldQty}</td>
-          <td>${r.boughtQty}</td>
+          <td>${r.damagedQty}</td>
+          <td>${r.stagnationText}</td>
           <td>${r.expDate}</td>
           <td>${formatMoney(r.costTotal)}</td>
           <td>${formatMoney(r.retailTotal)}</td>
           <td><span class="status-badge ${r.badgeClass}">${r.diag}</span></td>
         </tr>
       `).join("")
-    : `<tr><td colspan="10" style="padding:18px; color:#64748b;">لا توجد أصناف مطابقة للفلاتر المحددة</td></tr>`;
+    : `<tr><td colspan="10" style="padding:18px; color:#64748b;">لا توجد أصناف مطابقة للحالة أو الفلاتر المحددة</td></tr>`;
 
   const expectedMargin = Math.max(0, totalRetailVal - totalCostVal);
-  const lines = [];
-  lines.push(`• فترة الجرد (${periodType}): من ${startDate} إلى ${endDate}`); lines.push(`• هامش الربح الكامن في المخزون الحالي: ${formatMoney(expectedMargin)}`);
-  lines.push("");
+  const lines = [
+    `• نوع الجرد الكلي: ${selectedStatus}`,
+    `• الفترة (${periodType}): من ${startDate} إلى ${endDate}`,
+    `• حد الركود المعتمد: ${stagnantThreshold} يوم`,
+    `• عدد الأصناف في النتيجة: ${filteredRows.length} | إجمالي الوحدات: ${totalUnits}`,
+    `• إجمالي التكلفة: ${formatMoney(totalCostVal)} | إجمالي البيع: ${formatMoney(totalRetailVal)}`,
+    `• فرق/هامش القيمة: ${formatMoney(expectedMargin)}`,
+    "",
+    `• ملخص الحالات الكلي (للفئة المحددة):`,
+    `  - تالف: ${counts.damaged} صنف`,
+    `  - منتهي الصلاحية: ${counts.expired} صنف`,
+    `  - قريب الانتهاء: ${counts.nearExp} صنف`,
+    `  - راكد / بلا حركة: ${counts.idle} صنف`,
+    `  - منخفض أو نافد: ${counts.low} صنف`
+  ];
 
-  if (urgentReorderNames.length) {
-    lines.push(`• أصناف تحتاج إعادة طلب عاجلة (${urgentReorderNames.length}):`); lines.push(`  ${urgentReorderNames.slice(0, 6).join("، ")}`);
-    lines.push("");
-  }
+  const idleTop = filteredRows
+    .filter(r => r.isStagnant)
+    .sort((a, b) => (b.stagnationDays || 0) - (a.stagnationDays || 0))
+    .slice(0, 5)
+    .map(r => `${r.name} (${r.stagnationText})`);
 
-  if (expiryNames.length) {
-    lines.push(`• تنبيه صلاحية خلال 30 يوماً أو منتهية (${expiryNames.length}):`); lines.push(`  ${expiryNames.slice(0, 6).join("، ")}`);
-    lines.push("");
-  }
-
-  if (topSoldNames.length) {
-    lines.push(`• أصناف تحركت في الفترة:`);
-    lines.push(`  ${topSoldNames.slice(0, 6).join("، ")}`); lines.push(""); }  lines.push("• توصية ذكية:"); if (expiryAlertCount > 0) { lines.push("  ابدأ بتصريف الأصناف القريبة من الانتهاء عبر عروض ترويجية أو ربطها بالهدايا لتفادي الخسارة."); } if (stagnantCount > 0) { lines.push(`  يوجد ${stagnantCount} صنفاً بلا حركة خلال الفترة؛ أعد تقييم تسعيرها أو عرضها في واجهة المحل.`);
-  }
-  if (lowOrOutCount > 0) {
-    lines.push("  جهّز فاتورة مشتريات للأصناف المنخفضة والنافدة الأكثر طلباً قبل نفادها بالكامل.");
+  if (idleTop.length) {
+    lines.push("", `• أطول الأصناف ركوداً:`, `  ${idleTop.join("، ")}`);
   }
 
   const insightsText = lines.join("\n");
@@ -808,14 +1137,13 @@ function resolveRange(periodType, refStr) {
     startDate,
     endDate,
     selectedCat,
-    totalSkuCount,
+    selectedStatus,
+    totalSkuCount: filteredRows.length,
     totalUnits,
     totalCostVal,
     totalRetailVal,
     expectedMargin,
-    lowOrOutCount,
-    expiryAlertCount,
-    stagnantCount,
+    counts,
     rows: filteredRows,
     insightsText
   };
@@ -824,12 +1152,12 @@ function resolveRange(periodType, refStr) {
 function buildPrintableAuditHtml(rep) {
   const rowsHtml = (rep.rows || []).map(r => `
     <tr>
-      <td>${r.id}</td>
+      <td>${r.code}</td>
       <td>${r.name}</td>
       <td>${r.cat}</td>
       <td>${r.stock}</td>
-      <td>${r.soldQty}</td>
-      <td>${r.boughtQty}</td>
+      <td>${r.damagedQty}</td>
+      <td>${r.stagnationText}</td>
       <td>${r.expDate}</td>
       <td>${formatMoney(r.costTotal)}</td>
       <td>${formatMoney(r.retailTotal)}</td>
@@ -841,15 +1169,15 @@ function buildPrintableAuditHtml(rep) {
     <div class="p-head">
       <div>
         <h2 style="margin:0; color:#006699;">${rep.storeName}</h2>
-        <div style="font-size:12px;">كشف الجرد والتحليل الذكي للمخزون (${rep.periodType})</div>
+        <div style="font-size:12px;">كشف الجرد الكلي حسب الحالة (${rep.selectedStatus})</div>
       </div>
       <div style="text-align:left; font-size:12px; font-weight:700;">
         <div>الفترة: ${rep.startDate} إلى ${rep.endDate}</div>
-        <div>الفئة: ${rep.selectedCat} | الأصناف: ${rep.totalSkuCount} \vert{} الوحدات: ${rep.totalUnits}</div>
+        <div>الفئة: ${rep.selectedCat} | الأصناف: ${rep.totalSkuCount} | الوحدات: ${rep.totalUnits}</div>
       </div>
     </div>
     <div style="margin-bottom:10px; font-size:12.5px; font-weight:700;">
-      قيمة التكلفة: ${formatMoney(rep.totalCostVal)} | قيمة البيع: ${formatMoney(rep.totalRetailVal)} \vert{} هامش الربح الكامن: ${formatMoney(rep.expectedMargin)}
+      قيمة التكلفة: ${formatMoney(rep.totalCostVal)} | قيمة البيع: ${formatMoney(rep.totalRetailVal)} | الفرق: ${formatMoney(rep.expectedMargin)}
     </div>
     <table class="p-table">
       <thead>
@@ -858,12 +1186,12 @@ function buildPrintableAuditHtml(rep) {
           <th>الصنف</th>
           <th>الفئة</th>
           <th>الرصيد</th>
-          <th>مباع</th>
-          <th>مشتراة</th>
+          <th>تالف</th>
+          <th>مدة الركود</th>
           <th>الانتهاء</th>
           <th>التكلفة</th>
           <th>البيع</th>
-          <th>التشخيص</th>
+          <th>الحالة</th>
         </tr>
       </thead>
       <tbody>${rowsHtml || `<tr><td colspan="10">لا توجد بيانات</td></tr>`}</tbody>
@@ -881,5 +1209,80 @@ function printOrSavePdf() {
 
 function buildAuditTextSummary(rep) {
   const itemLines = (rep.rows || []).slice(0, 25).map((r, i) =>
-    `${i + 1}.${r.name} | رصيد: ${r.stock} \vert{} مباع: ${r.soldQty} | ${r.diag}` ).join("\n");  return ( `*كشف الجرد والتحليل الذكي — ${rep.storeName}*\n` +
-    `الفترة (${rep.periodType}):${rep.startDate} إلى ${rep.endDate}\n` + `الأصناف: ${rep.totalSkuCount} | إجمالي الوحدات: ${rep.totalUnits}\n` + `قيمة التكلفة: ${format
+    `${i + 1}. ${r.name} [${r.code}] | رصيد: ${r.stock} | ركود: ${r.stagnationText} | ${r.diag}`
+  ).join("\n");
+
+  return (
+    `*كشف الجرد الكلي حسب الحالة (${rep.selectedStatus}) — ${rep.storeName}*\n` +
+    `الفترة (${rep.periodType}): ${rep.startDate} إلى ${rep.endDate}\n` +
+    `الأصناف: ${rep.totalSkuCount} | إجمالي الوحدات: ${rep.totalUnits}\n` +
+    `قيمة التكلفة: ${formatMoney(rep.totalCostVal)} | قيمة البيع: ${formatMoney(rep.totalRetailVal)}\n` +
+    `------------------\n` +
+    (itemLines || "لا توجد أصناف مطابقة")
+  );
+}
+
+async function saveAuditToChosenPath() {
+  if (!lastAuditReport) runInventoryAudit();
+  const content = buildAuditTextSummary(lastAuditReport);
+  const fileName = `audit_${lastAuditReport.selectedStatus}_${getTodayISO()}.txt`;
+
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: "ملف نصي", accept: { "text/plain": [".txt"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+      showToast("تم حفظ الكشف في المسار المحدد");
+      return;
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+    }
+  }
+
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("تم تنزيل ملف الكشف");
+}
+
+function sendAuditViaWhatsApp() {
+  if (!lastAuditReport) runInventoryAudit();
+  const text = encodeURIComponent(buildAuditTextSummary(lastAuditReport));
+  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    db = loadState();
+    populateCategories();
+    runInventoryAudit();
+  }
+});
+
+window.addEventListener("online", () => {
+  setCloudStatus("عاد الاتصال، جاري المزامنة...");
+  pullFromCloud(false);
+});
+
+window.addEventListener("offline", () => {
+  setCloudStatus("وضع أوفلاين (محفوظ محلياً)");
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+  document.getElementById("txtReferenceDate").value = getTodayISO();
+  populateCategories();
+  syncStatusCards(document.getElementById("cmbStatusFilter").value);
+  runInventoryAudit();
+  await pullFromCloud(false);
+});
+</script>
+</body>
+</html>
