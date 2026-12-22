@@ -1100,7 +1100,7 @@ function recomputeOfficialTotalAndPriceDifferenceGifts() {
 function updateDiffGiftHintText() {
   const enabled = isStoreGiftEnabled();
   const pct = getStoreGiftPercent();
-  const pctStr = pct === Math.rint(pct) ? String(Math.round(pct)) : String(pct);
+  const pctStr = pct === Math.round(pct) ? String(Math.round(pct)) : String(pct);
   const statusText = enabled ? `مفتوح ${pctStr}%` : "مغلق";
   document.getElementById("tvPriceDiffGiftHint").textContent =
     `هدية فرق السعر (${statusText}): ${toWholeAmount(priceDifferenceGifts)} ${getCurrencyLabel()} | هدية الكروت: ${toWholeAmount(cardsGiftAmount)} ${getCurrencyLabel()}`;
