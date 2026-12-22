@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
   <script src="./offline-db.js" defer></script>
 
   <link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#093256" />
+  <meta name="theme-color" content="#093256" />
 
   <style>
     * {
@@ -320,6 +320,7 @@
     const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jamal_store_state.json";
 
     let isSyncing = false;
+    let lastLocalSaveAt = 0;
 
     function normalizeNumericInput(input) {
       if (input === null || input === undefined) return "";
@@ -333,7 +334,7 @@
     function formatNumberCleanly(val) {
       const num = Number(val);
       if (!Number.isFinite(num)) return "0";
-      if (Math.abs(num - Math.rint(num)) < 1e-9) {
+      if (Math.abs(num - Math.round(num)) < 1e-9) {
         return String(Math.round(num));
       }
       return String(num);
@@ -353,6 +354,16 @@
     function setCloudBadge(text) {
       const el = document.getElementById("cloudSyncBadge");
       if (el) el.textContent = text;
+    }
+
+    function countActiveModelsInMap(configMap) {
+      if (!configMap || typeof configMap !== "object") return 0;
+      let count = 0;
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        const pair = Array.isArray(configMap[i]) ? configMap[i] : [0, 0];
+        if (Number(pair[0]) > 0) count++;
+      }
+      return count;
     }
 
     function mapToArrayModels(configMap) {
@@ -390,13 +401,25 @@
     }
 
     function persistConfigEverywhere(configMap, bumpTimestamp = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(configMap));
-      const mainDb = loadMainDb();
-      mainDb.giftCardModels = mapToArrayModels(configMap);
-      if (bumpTimestamp) {
-        mainDb.updatedAt = Date.now();
+      const normalizedMap = arrayModelsToMap(mapToArrayModels(configMap));
+      const nowTs = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizedMap));
+      } catch (e) {
+        showToast("تعذر الحفظ في التخزين المحلي (تحقق من مساحة المتصفح)", true);
       }
-      localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mainDb));
+
+      const mainDb = loadMainDb();
+      mainDb.giftCardModels = mapToArrayModels(normalizedMap);
+      if (bumpTimestamp) {
+        mainDb.updatedAt = nowTs;
+        lastLocalSaveAt = nowTs;
+      }
+      try {
+        localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mainDb));
+      } catch (e) {
+        showToast("تعذر تحديث قاعدة البيانات المحلية", true);
+      }
       return mainDb;
     }
 
@@ -441,20 +464,34 @@
         const remote = await res.json();
         if (remote && typeof remote === "object") {
           const localMain = loadMainDb();
-          const localTime = Number(localMain.updatedAt || 0);
+          const localMap = getGiftCardConfigByModel();
+          const localActive = countActiveModelsInMap(localMap);
+          const localTime = Math.max(Number(localMain.updatedAt || 0), lastLocalSaveAt);
           const remoteTime = Number(remote.updatedAt || 0);
 
           if (remoteTime > localTime && Array.isArray(remote.giftCardModels)) {
-            const mergedMain = { ...localMain, ...remote };
-            localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mergedMain));
             const remoteMap = arrayModelsToMap(remote.giftCardModels);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteMap));
-            buildTwentyModelCards(remoteMap);
-            updateActiveCountBadge();
-            setCloudBadge("تم التحديث من السحابة ✓");
-            if (notifyUser) showToast("تم جلب أحدث إعدادات الكروت من السحابة");
-            return true;
-          } else if (localTime > remoteTime) {
+            const remoteActive = countActiveModelsInMap(remoteMap);
+
+            // لا تمسح النماذج الفعّالة المحلية بنسخة سحابية فارغة
+            if (remoteActive > 0 || localActive === 0) {
+              const mergedMain = {
+                ...localMain,
+                ...remote,
+                giftCardModels: mapToArrayModels(remoteMap),
+                updatedAt: remoteTime
+              };
+              localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mergedMain));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteMap));
+              buildTwentyModelCards(remoteMap);
+              updateActiveCountBadge();
+              setCloudBadge("تم التحديث من السحابة ✓");
+              if (notifyUser) showToast("تم جلب أحدث إعدادات الكروت من السحابة");
+              return true;
+            } else {
+              await pushConfigToCloud(false);
+            }
+          } else if (localTime > remoteTime && localActive > 0) {
             await pushConfigToCloud(false);
           }
         }
@@ -472,8 +509,7 @@
     }
 
     async function syncNow() {
-      await pullConfigFromCloud(false);
-      persistConfigEverywhere(getGiftCardConfigByModel(), true);
+      persistConfigEverywhere(collectCurrentFormMap(), true);
       await pushConfigToCloud(true);
     }
 
@@ -506,34 +542,65 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (typeof parsed === "object" && parsed !== null) return parsed;
+          if (Array.isArray(parsed)) return arrayModelsToMap(parsed);
+          if (typeof parsed === "object" && parsed !== null) {
+            const map = arrayModelsToMap([]);
+            for (let i = 0; i < MODEL_COUNT; i++) {
+              if (Array.isArray(parsed[i])) {
+                map[i] = [
+                  Math.max(0, Number(parsed[i][0]) || 0),
+                  Math.max(0, Number(parsed[i][1]) || 0)
+                ];
+              }
+            }
+            return map;
+          }
         }
         const mainDb = loadMainDb();
         if (Array.isArray(mainDb.giftCardModels)) {
           return arrayModelsToMap(mainDb.giftCardModels);
         }
-        return {};
+        return arrayModelsToMap([]);
       } catch (e) {
-        return {};
+        return arrayModelsToMap([]);
       }
     }
 
+    function collectCurrentFormMap() {
+      const updatedMap = {};
+      for (let i = 0; i < MODEL_COUNT; i++) {
+        const cardEl = document.getElementById(`txtCard_${i}`);
+        const giftEl = document.getElementById(`txtGift_${i}`);
+        const cardRaw = cardEl ? normalizeNumericInput(cardEl.value) : "";
+        const giftRaw = giftEl ? normalizeNumericInput(giftEl.value) : "0";
+
+        let cardVal = cardRaw === "" ? 0 : parseFloat(cardRaw);
+        let giftVal = giftRaw === "" ? 0 : parseFloat(giftRaw);
+
+        if (!Number.isFinite(cardVal) || cardVal < 0) cardVal = 0;
+        if (!Number.isFinite(giftVal) || giftVal < 0) giftVal = 0;
+        updatedMap[i] = [cardVal, giftVal];
+      }
+      return updatedMap;
+    }
+
     function buildTwentyModelCards(savedData) {
+      const normalized = arrayModelsToMap(
+        Array.isArray(savedData) ? savedData : Object.keys(savedData || {}).map(k => ({
+          modelIndex: Number(k),
+          cardAmount: savedData[k]?.[0] ?? 0,
+          giftAmount: savedData[k]?.[1] ?? 0
+        }))
+      );
+
       const grid = document.getElementById("modelsGrid");
       grid.innerHTML = "";
 
       for (let i = 0; i < MODEL_COUNT; i++) {
-        let cardValStr = "";
-        let giftValStr = "0";
-
-        if (Object.prototype.hasOwnProperty.call(savedData, i) && Array.isArray(savedData[i])) {
-          const cardAmt = Number(savedData[i][0]) || 0;
-          const giftAmt = Number(savedData[i][1]) || 0;
-          if (cardAmt > 0) {
-            cardValStr = formatNumberCleanly(cardAmt);
-          }
-          giftValStr = formatNumberCleanly(giftAmt);
-        }
+        const cardAmt = Number(normalized[i][0]) || 0;
+        const giftAmt = Number(normalized[i][1]) || 0;
+        const cardValStr = cardAmt > 0 ? formatNumberCleanly(cardAmt) : "";
+        const giftValStr = formatNumberCleanly(giftAmt);
 
         const cardBox = document.createElement("div");
         cardBox.className = "model-card";
@@ -670,27 +737,19 @@
     }
 
     async function saveAllModelsConfig() {
-      const updatedMap = {};
+      const updatedMap = collectCurrentFormMap();
       let savedCount = 0;
 
       for (let i = 0; i < MODEL_COUNT; i++) {
-        const cardRaw = normalizeNumericInput(document.getElementById(`txtCard_${i}`).value);
-        const giftRaw = normalizeNumericInput(document.getElementById(`txtGift_${i}`).value);
-
-        let cardVal = cardRaw === "" ? 0.0 : parseFloat(cardRaw);
-        let giftVal = giftRaw === "" ? 0.0 : parseFloat(giftRaw);
-
-        if (!Number.isFinite(cardVal) || cardVal < 0.0) cardVal = 0.0;
-        if (!Number.isFinite(giftVal) || giftVal < 0.0) giftVal = 0.0;
-
-        updatedMap[i] = [cardVal, giftVal];
+        const cardVal = updatedMap[i][0];
+        const giftVal = updatedMap[i][1];
 
         document.getElementById(`txtCard_${i}`).value = cardVal > 0 ? formatNumberCleanly(cardVal) : "";
         document.getElementById(`txtGift_${i}`).value = formatNumberCleanly(giftVal);
 
         updateSingleCardPreview(i);
 
-        if (cardVal > 0.0) {
+        if (cardVal > 0) {
           savedCount++;
         }
       }
@@ -725,8 +784,15 @@
             showToast("ملف JSON غير صالح.", true);
             return;
           }
-          persistConfigEverywhere(imported, true);
-          buildTwentyModelCards(imported);
+          const normalized = Array.isArray(imported)
+            ? arrayModelsToMap(imported)
+            : arrayModelsToMap(Object.keys(imported).map(k => ({
+                modelIndex: Number(k),
+                cardAmount: imported[k]?.[0] ?? imported[k]?.cardAmount ?? 0,
+                giftAmount: imported[k]?.[1] ?? imported[k]?.giftAmount ?? 0
+              })));
+          persistConfigEverywhere(normalized, true);
+          buildTwentyModelCards(normalized);
           updateActiveCountBadge();
           showToast("تم استيراد وتحديث الإعدادات محلياً وجاري الرفع للسحابة...");
           await pushConfigToCloud(false);
@@ -761,4 +827,3 @@
   </script>
 </body>
 </html>
-
