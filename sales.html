@@ -908,16 +908,15 @@ async function confirmInvoiceAndGoToCustomer() {
     items: invoiceItems.map(it => ({ ...it })),
     createdAt: Date.now()
   };
-
   localStorage.setItem(DRAFT_SALES_KEY, JSON.stringify(draftPayload));
   db.pendingSalesDraft = draftPayload;
   db.updatedAt = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  await pushToCloud(false);
 
-  window.location.href = `./sales-checkout.html?inv=${encodeURIComponent(invNo)}`;
+  pushToCloud(false).catch(() => {});
+  window.location.assign(`./sales-checkout.html?inv=${encodeURIComponent(invNo)}`);
 }
-
+  
 function goHome() {
   db.updatedAt = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
