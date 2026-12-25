@@ -642,7 +642,7 @@ const FIREBASE_DB_URL = "https://jamal-wafi-soft-default-rtdb.firebaseio.com/jam
 function createDefaultState() {
   return {
     updatedAt: 0,
-    store: { name: "جمال الوافي سوفت", currency: "ريال", roundStep: 0 },
+    store: { name:" جمال الوافي ", currency: "ريال", roundStep: 0 },
     products: [],
     customers: [],
     sales: [],
@@ -1274,9 +1274,8 @@ async function confirmAndSaveInvoice() {
   lastSavedInvoiceSnapshot = saleRecord;
   refreshCustomerBalanceSummary(customerName);
   showToast(`تم حفظ الفاتورة رقم (${invNo}) باسم (${customerName}) محلياً...`);
-  await pushToCloud(false);
-
   openPostInvoiceModal(saleRecord);
+  pushToCloud(false).catch(() => {});
 }
 
 /* ================= تصدير الفاتورة كملف PDF منظم (بدون سعر البيع الحقيقي) ================= */
@@ -1294,7 +1293,7 @@ function buildPdfInvoiceHtml(inv) {
   return `
     <div class="pdf-header">
       <div>
-        <h2>${db.store?.name || "جمال الوافي سوفت"}</h2>
+        <h2>${db.store?.name || " جمال الوافي "}</h2>
         <div style="font-size:12px; color:#475569;">فاتورة مبيعات رسمية</div>
       </div>
       <div style="text-align:left; font-size:12.5px; font-weight:700;">
