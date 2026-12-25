@@ -1,4 +1,4 @@
-const CACHE_NAME = "jamal-wafi-soft-offline-cache";
+const CACHE_NAME = "jamal-wafi-soft-offline-cache-v2";
 
 const APP_SHELL_FILES = [
   "./",
@@ -65,32 +65,34 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cachedResponse) => {
-        if (cachedResponse) {
-          fetch(req)
-            .then((networkRes) => {
-              if (networkRes && networkRes.status === 200 && networkRes.type === "basic") {
-                caches.open(CACHE_NAME).then((cache) => cache.put(req, networkRes.clone()));
-              }
-            })
-            .catch(() => {});
-          return cachedResponse;
-        }
-
-        return fetch(req)
+      caches.match(req, { ignoreSearch: true }).then((cachedResponse) => {
+        const networkFetch = fetch(req)
           .then((networkRes) => {
             if (networkRes && networkRes.status === 200 && networkRes.type === "basic") {
               const copy = networkRes.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
             }
             return networkRes;
           })
-          .catch(() => {
-            if (req.mode === "navigate") {
-              return caches.match("./index.html");
-            }
-            return new Response("", { status: 503, statusText: "Offline" });
-          });
+          .catch(() => null);
+
+        if (cachedResponse) {
+          networkFetch.catch(() => {});
+          return cachedResponse;
+        }
+
+        return networkFetch.then(async (res) => {
+          if (res) return res;
+          if (req.mode === "navigate") {
+            const cache = await caches.open(CACHE_NAME);
+            return (
+              (await cache.match("./sales-checkout.html")) ||
+              (await cache.match("./sales.html")) ||
+              (await cache.match("./index.html"))
+            );
+          }
+          return new Response("", { status: 503, statusText: "Offline" });
+        });
       })
     );
   }
