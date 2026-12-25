@@ -678,7 +678,8 @@
     <button type="button" class="top-quick-btn c-custdebt" data-iface="debts" onclick="openInterface('debts')">بحث ديون العملاء</button>
     <button type="button" class="top-quick-btn c-redeem" data-iface="giftcards" onclick="openInterface('giftcards')">استبدال الكروت</button>
     <button type="button" class="top-quick-btn c-cardsdb" style="max-width:none; padding:6px 12px; font-size:12px;" data-iface="giftcards-db" onclick="openInterface('giftcards-db')">قاعدة البيانات (الكروت والهدايا)</button>
-  </div>
+    <button type="button" class="top-quick-btn" style="background:#0f766e;" data-iface="add-customer" onclick="openInterface('add-customer')">تسجيل عميل جديد</button>
+ </div>
 
   <div class="sub-nav">
     <button type="button" class="sub-nav-btn active" data-panel="launcher" onclick="switchPanel('launcher')">لوحة التحكم الرئيسية</button>
@@ -906,6 +907,7 @@ const INTERFACE_CATALOG = [
   { key: "inventory",         label: "تسجيل الأصناف",           url: "./inventory.html" },
   { key: "stock-analysis",    label: "الجرد والتحليل",           url: "./stock-analysis.html" },
   { key: "profits",           label: "حساب الارباح",            url: "./profits.html" }
+  { key: "add-customer",      label: "تسجيل عميل جديد",          url: "./add-customer.html" },
 ];
 
 const INTERFACE_ROUTES = Object.fromEntries(INTERFACE_CATALOG.map(item => [item.key, item.url]));
